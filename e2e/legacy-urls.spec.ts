@@ -98,21 +98,61 @@ const FROM_SEARCH_CONSOLE: [string, string][] = [
 ]
 
 /**
- * Never in the old sitemap, but held by search engines or reached by trimming a
- * URL: the old search page's copies of the taxonomy pages (one came back in a
- * web search on 2026-12-10), and the folders above pages that exist.
+ * Never in the old sitemap, but held by Google: the old theme's listing pages took
+ * their filters as path segments (`/search-page/offer_cat/disk/location/…/`), in
+ * any order. These are Search Console's whole "Δεν βρέθηκε (404)" list of
+ * 2026-12-10, bar the two that stay gone, and a few from its other lists. A
+ * filtered search goes to its category's job, else to its area, else home.
  */
-const OUTSIDE_THE_SITEMAP: [string, string][] = [
-  ['/search-page/offer_cat/imantas-xronismou/', '/offer/set-imantas-xronismou/'],
-  ['/search-page/offer_cat/auto-service/', '/offer/service-auto/'],
+const FILTERED_LISTINGS: [string, string][] = [
+  ['/search-page/offer_view/list/offer_cat/disk/location/dititka-proastia/', '/offer/set_disk_all_cars/'],
+  ['/search-page/offer_view/list/offer_cat/aisthitires-parking/location/north-athens/', '/location/north-athens/'],
+  ['/search-page/offer_cat/moto/location/north-athens/', '/location/north-athens/'],
+  ['/search-page/offer_cat/automotive/location/north-athens/', '/location/north-athens/'],
+  ['/search-page/offer_view/grid/offer_cat/aisthitires-parking/location/north-athens/', '/location/north-athens/'],
+  ['/search-page/offer_sort/offer_expire-asc/offer_cat/aisthitires-parking/location/north-athens/', '/location/north-athens/'],
+  ['/search-page/offer_cat/auto-service/location/north-athens/', '/offer/service-auto/'],
+  ['/search-page/offer_cat/%ce%bf%ce%bb%ce%b9%ce%ba%ce%ae-%ce%b2%ce%b1%cf%86%ce%ae/location/north-athens/', '/offer/vafi-oliki/'],
+  ['/search-page/offer_cat/takakia/location/north-athens/', '/offer/service-auto/'],
+  ['/search-page/offer_cat/disk/location/north-athens/', '/offer/set_disk_all_cars/'],
   ['/search-page/offer_cat/%ce%bf%ce%bb%ce%b9%ce%ba%ce%ae-%ce%b2%ce%b1%cf%86%ce%ae/', '/offer/vafi-oliki/'],
-  ['/search-page/offer_tag/vafi-tmimatos-auto/', '/offer/vafi-profylaktira-portas/'],
+  ['/search-page/offer_cat/auto-service/', '/offer/service-auto/'],
+  ['/store/george-force/offer_type/deal/', '/locations/'],
+  ['/search-page/offer_cat/automotive/location/notia-proastia/offer_view/grid/offer_sort/offer_expire-asc/deal/2895/', '/location/notia-proastia/'],
+  ['/search-page/offer_view/grid/deal/3199/', '/'],
+  ['/search-page/offer_cat/moto/deal/3199/', '/'],
   ['/search-page/offer_tag/smart/', '/'],
-  ['/search-page/location/athens/', '/'],
+  ['/search-page/offer_tag/smart-service/', '/offer/service-auto/'],
+  ['/search-page/deal/3199/page/2/', '/'],
+  ['/search-page/offer_view/list/', '/'],
+  ['/search-page/offer_cat/takakia/', '/offer/service-auto/'],
+  ['/search-page/page/2/', '/'],
+  ['/deals/offer_sort/date-asc/page/4/', '/'],
+  ['/search-page/deal/2895/', '/'],
+  ['/search-page/location/dititka-proastia/deal/3199/', '/location/dititka-proastia/'],
+  ['/search-page/offer_cat/%ce%b3%cf%85%ce%ac%ce%bb%ce%b9%cf%83%ce%bc%ce%b1-%ce%b1%cf%85%cf%84%ce%bf%ce%ba%ce%b9%ce%bd%ce%ae%cf%84%ce%bf%cf%85/location/dititka-proastia/', '/location/dititka-proastia/'],
+  ['/search-page/offer_sort/rate-asc/offer_cat/disk/location/dititka-proastia/offer_view/list/', '/offer/set_disk_all_cars/'],
+  ['/search-page/offer_cat/automotive/location/notia-proastia/deal/3199/', '/location/notia-proastia/'],
+  ['/offer/service-allagi-ladion/', '/offer/service-auto/'],
+  ['/offer/set-imantas-ford-peristeri/', '/offer/set-imantas-xronismou/'],
+  ['/offer/set-imanta-xronismou-ford/', '/offer/set-imantas-xronismou/'],
+  ['/offer/set-disk-toyota-peristeri/', '/offer/set_disk_all_cars/'],
+  ['/search-page/location/athens-center/offer_view/grid/offer_sort/rate-asc/', '/location/athens-center/'],
+  ['/search-page/offer_cat/imantas-xronismou/location/north-athens/offer_sort/rate-asc/', '/offer/set-imantas-xronismou/'],
+  ['/search-page/offer_cat/takakia/offer_tag/smart/location/dititka-proastia/offer_view/grid/offer_sort/date-asc/', '/offer/service-auto/'],
+  ['/search-page/location/north-athens/offer_cat/imantas-xronismou/', '/offer/set-imantas-xronismou/'],
+  ['/search-page/location/notia-proastia/deal/2895/', '/location/notia-proastia/'],
+]
+
+/** The folders above pages that exist: what is left when a URL is trimmed. */
+const PARENT_FOLDERS: [string, string][] = [
   ['/offer/', '/'],
   ['/location/', '/locations/'],
   ['/store/', '/locations/'],
 ]
+
+/** The old site had already taken this offer down, and nothing here stands in for it. */
+const ALREADY_GONE = ['/offer/service-ac-symplirosi-freon/']
 
 /**
  * Left to 404 on purpose: WordPress theme demo pages, never real content, and
@@ -138,7 +178,7 @@ test.describe('Old URLs Google knows keep working', () => {
     })
   }
 
-  for (const [from, to] of [...REDIRECTED, ...FROM_SEARCH_CONSOLE, ...OUTSIDE_THE_SITEMAP]) {
+  for (const [from, to] of [...REDIRECTED, ...FROM_SEARCH_CONSOLE, ...FILTERED_LISTINGS, ...PARENT_FOLDERS]) {
     test(`${decodeURIComponent(from)} → ${to}`, async ({ request }) => {
       // One permanent hop, straight to the final page: a chain leaks ranking.
       const res = await request.get(from, { maxRedirects: 0 })
@@ -158,7 +198,7 @@ test.describe('Old URLs Google knows keep working', () => {
     })
   }
 
-  for (const path of GONE) {
+  for (const path of [...GONE, ...ALREADY_GONE]) {
     test(`${path} is gone`, async ({ request }) => {
       expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(404)
     })

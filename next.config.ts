@@ -67,6 +67,14 @@ const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
   // Not in the old sitemap (WordPress already 404'd it) but still in Search
   // Console with clicks: the misspelt slug of an earlier at-home service offer.
   { source: "/offer/στο-χώρο-σαυ-αυτοκινήτου-με-εργασία-και-", destination: "/offer/service-auto/" },
+  // Offers the old site had already taken down, which Search Console still
+  // lists as 404 (2026-12-10): each goes to the job of the same kind. Its
+  // air-conditioning offer (/offer/service-ac-symplirosi-freon) has none, and
+  // stays a 404.
+  { source: "/offer/service-allagi-ladion", destination: "/offer/service-auto/" },
+  { source: "/offer/set-imantas-ford-peristeri", destination: "/offer/set-imantas-xronismou/" },
+  { source: "/offer/set-imanta-xronismou-ford", destination: "/offer/set-imantas-xronismou/" },
+  { source: "/offer/set-disk-toyota-peristeri", destination: "/offer/set_disk_all_cars/" },
   { source: "/offer/60e-εργασία-και-ανταλλακτικάτο-ένα-ζευγ", destination: "/" },
   { source: "/offer/vstrom-service-μοτοσυκλετας", destination: "/" },
 
@@ -130,20 +138,39 @@ const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
 ];
 
 /**
- * The old theme's search page also answered under `/search-page/<taxonomy>/<term>/`
- * (`/search-page/offer_cat/imantas-xronismou/`): the taxonomy page again, as a
- * filtered search. None of these were in the sitemap, but search engines hold
- * them — one came back in a web search on 2026-12-10, six weeks after the
- * cutover. Each follows its taxonomy page; any other path under /search-page
- * goes where /search-page itself goes. Order matters: the first match wins.
+ * The old theme's listing pages took their filters as path segments, in any
+ * order and any number: `/search-page/offer_view/list/offer_cat/disk/location/
+ * dititka-proastia/`, `/deals/offer_sort/date-asc/page/4/`, `/store/george-force/
+ * offer_type/deal/`. None of these were in the sitemap, but Google holds
+ * dozens — Search Console's 404 list of 2026-12-10 was 28 of them out of 34,
+ * and its "alternate page" and "crawled, not indexed" lists hold more.
+ *
+ * A filtered search goes to what it was filtered by: the job page of its
+ * category or tag when that has one, else the area page of its location, else
+ * home, where /search-page itself goes. A filtered copy of any other listing
+ * follows that listing. Order matters: the first match wins.
+ *
+ * Built from the already-encoded list: `:before*` must not be percent-encoded.
  */
-const SEARCH_PAGE_REDIRECTS: { source: string; destination: string }[] = [
-  ...LEGACY_REDIRECTS.filter((r) => /^\/offer_(cat|tag)\//.test(r.source)).map((r) => ({
-    source: `/search-page${r.source}`,
-    destination: r.destination,
-  })),
-  { source: "/search-page/:path+", destination: "/" },
-];
+const SEARCH_PAGE_AREAS = ["north-athens", "notia-proastia", "dititka-proastia", "athens-center"];
+
+function filteredListingRedirects(
+  legacy: { source: string; destination: string }[]
+): { source: string; destination: string }[] {
+  const taxonomy = legacy.filter((r) => /^\/offer_(cat|tag)\//.test(r.source));
+  const listings = legacy.filter((r) => /^\/(store|offer_cat|offer_tag)\/|^\/(deals|stores)$/.test(r.source));
+  return [
+    ...taxonomy
+      .filter((r) => r.destination !== "/")
+      .map((r) => ({ source: `/search-page/:before*${r.source}/:after*`, destination: r.destination })),
+    ...SEARCH_PAGE_AREAS.map((slug) => ({
+      source: `/search-page/:before*/location/${slug}/:after*`,
+      destination: `/location/${slug}/`,
+    })),
+    { source: "/search-page/:path+", destination: "/" },
+    ...listings.map((r) => ({ source: `${r.source}/:filters+`, destination: r.destination })),
+  ];
+}
 
 /**
  * Expands every non-ASCII `source` into the percent-encoded forms a crawler
@@ -323,7 +350,8 @@ const nextConfig: NextConfig = {
     SITE_URL: process.env.SITE_URL,
   },
   async redirects() {
-    return withEncodedVariants([...LEGACY_REDIRECTS, ...SEARCH_PAGE_REDIRECTS]).map((r) => ({ ...r, permanent: true }))
+    const legacy = withEncodedVariants(LEGACY_REDIRECTS)
+    return [...legacy, ...filteredListingRedirects(legacy)].map((r) => ({ ...r, permanent: true }))
   },
   async headers() {
     return [
