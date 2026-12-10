@@ -1,8 +1,9 @@
 import HeroSection from './components/HeroSection'
 import OffersSection from './components/OffersSection'
 import FAQSection from './components/FAQSection'
+import type { Offer } from '@/lib/offers'
 
-export default function LandingPage() {
+export default function LandingPage({ offers }: { offers: Offer[] }) {
   return (
     <div className="relative landing-page overflow-x-hidden">
       {/* Single fixed background image for the entire page */}
@@ -28,7 +29,7 @@ export default function LandingPage() {
       {/* Server-rendered: its useSearchParams sits behind a boundary of its
           own inside HeroSection, so the h1 and the categories are in the HTML. */}
       <HeroSection />
-      <OffersSection />
+      <OffersSection initialOffers={offers} />
       <FAQSection />
     </div>
   )

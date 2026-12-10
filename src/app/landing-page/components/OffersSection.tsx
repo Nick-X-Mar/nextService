@@ -24,8 +24,11 @@ interface Offer {
   workType: string
   duration: string
   icon: string
-  popular: boolean
+  popular?: boolean
 }
+
+/** A deal from the table is keyed by `dealId`; the shipped ones by `id`. */
+const withIds = (deals: Offer[]): Offer[] => deals.map((d) => ({ ...d, id: d.dealId || d.id }))
 
 const GAP = 24
 /** A swipe counts past either of these: far enough, or a quick flick. */
@@ -33,8 +36,13 @@ const SWIPE_DISTANCE = 50
 const SWIPE_VELOCITY = 300
 const MAX_CARDS_PER_SWIPE = 3
 
-export default function OffersSection() {
-  const [offers, setOffers] = useState<Offer[]>(staticOffers)
+/**
+ * `initialOffers` are the server's (the page reads the table), so the jobs are
+ * in the HTML as the admin has them. The fetch below then only refreshes a copy
+ * that sat in a cache.
+ */
+export default function OffersSection({ initialOffers }: { initialOffers?: Offer[] }) {
+  const [offers, setOffers] = useState<Offer[]>(() => withIds(initialOffers?.length ? initialOffers : staticOffers))
   const N = offers.length
   const extendedOffers = [...offers, ...offers, ...offers]
 
@@ -65,7 +73,7 @@ export default function OffersSection() {
         if (res.ok) {
           const data = await res.json()
           if (Array.isArray(data) && data.length > 0) {
-            setOffers(data.map((d: Offer) => ({ ...d, id: d.dealId || d.id })))
+            setOffers(withIds(data))
             physicalRef.current = data.length
             setActivePhysical(data.length)
           }

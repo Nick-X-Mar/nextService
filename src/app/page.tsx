@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import LandingPage from './landing-page/LandingPage'
 import { collectFaqItems, getSitePage } from '@/lib/site-content'
+import { getAllOffers } from '@/lib/offers'
 import { toPlainText } from '@/components/content/RichText'
 import { SITE_URL } from '@/lib/site-url'
 import { faqJsonLd, graphJsonLd, jsonLdScript } from '@/lib/seo'
@@ -47,7 +48,10 @@ export const revalidate = 60
 export default async function Home() {
   // The FAQ schema follows the FAQ the page shows — the admin's copy, not the
   // shipped one — so the two never disagree. Markup is stripped for it.
-  const page = await getSitePage('home-faq')
+  // The jobs too: the HTML used to carry the five that ship in offers.json, and
+  // the browser swapped in the admin's afterwards — so a search engine or an AI
+  // crawler read other jobs, titles and prices than a visitor saw.
+  const [page, offers] = await Promise.all([getSitePage('home-faq'), getAllOffers()])
   const items = collectFaqItems(page.blocks).map((item) => ({
     question: toPlainText(item.question),
     answer: toPlainText(item.answer),
@@ -55,7 +59,7 @@ export default async function Home() {
   return (
     <>
       <script {...jsonLdScript(graphJsonLd([faqJsonLd(items)]))} />
-      <LandingPage />
+      <LandingPage offers={offers} />
     </>
   )
 }

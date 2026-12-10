@@ -40,8 +40,9 @@ export const metadata: Metadata = {
     default: "NextService — Βρες συνεργείο αυτοκινήτου με την καλύτερη τιμή",
     template: "%s | NextService",
   },
+  // Under 155 characters: Google cuts a longer one mid-sentence in the results.
   description:
-    "Στείλε δωρεάν αίτημα service και πάρε προσφορές από συνεργεία που εξυπηρετούν την περιοχή σου. Δες πραγματικές τιμές από ολοκληρωμένες εργασίες σε service, συμπλέκτη, ιμάντα χρονισμού και φανοποιεία.",
+    "Στείλε δωρεάν αίτημα και πάρε προσφορές από συνεργεία στην Αττική. Δες πραγματικές τιμές για service, συμπλέκτη, ιμάντα χρονισμού και φανοποιεία.",
   applicationName: "NextService",
   icons: {
     icon: "/favicon.ico",

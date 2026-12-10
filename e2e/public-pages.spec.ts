@@ -127,4 +127,21 @@ test.describe('Completed-job pages', () => {
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { name: 'Η εργασία δεν βρέθηκε' })).toBeVisible()
   })
+
+  // The homepage used to ship the jobs of offers.json in its HTML and swap in
+  // the admin's after load, and llms.txt was a typed file: a crawler read five
+  // jobs where a visitor saw six, under other titles.
+  test('The homepage HTML and llms.txt list the jobs the admin has live', async ({ request }) => {
+    const deals: { slug: string; title: string; price: string }[] = await (await request.get('/api/hot-deals/')).json()
+    expect(deals.length).toBeGreaterThan(0)
+    const home = await (await request.get('/')).text()
+    const llmsResponse = await request.get('/llms.txt')
+    expect(llmsResponse.headers()['content-type']).toContain('text/plain')
+    const llms = await llmsResponse.text()
+    for (const deal of deals) {
+      expect(home, `homepage: ${deal.slug}`).toContain(`href="/offer/${deal.slug}/"`)
+      expect(llms, `llms.txt: ${deal.slug}`).toContain(`/offer/${deal.slug}/)`)
+      expect(llms, `llms.txt: ${deal.title}`).toContain(`[${deal.title} — ${deal.price} + ΦΠΑ`)
+    }
+  })
 })

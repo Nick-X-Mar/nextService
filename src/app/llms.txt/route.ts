@@ -1,11 +1,30 @@
-# NextService
+import { getAllOffers, type Offer } from '@/lib/offers'
+import { SITE_URL } from '@/lib/site-url'
+import { withPlusVat } from '@/utils/vat'
 
-> Πλατφόρμα συνεργείων αυτοκινήτου στην Αττική. NextService is a Greek car service marketplace connecting vehicle owners with vetted garages: customers submit service requests with vehicle details and photos, receive offers from local garages, chat in real-time, and book online. Completed jobs are published with the real price a garage charged for that specific car, as a reference point — they are not a fixed price list.
+/**
+ * /llms.txt — the site described for AI assistants and their crawlers, which
+ * the root layout links to.
+ *
+ * It was a file in public/, with the jobs and their prices typed in. The admin
+ * adds and reprices jobs, so the file told an assistant about five jobs while the
+ * site showed six. The jobs now come from where the pages read them; the rest
+ * is copy, and changes here.
+ *
+ * Regenerated like the pages that list the jobs, and by `revalidateOfferPages()`
+ * on every admin write.
+ */
+export const dynamic = 'force-static'
+export const revalidate = 60
+
+const text = (jobs: Offer[]) => `# NextService
+
+> Πλατφόρμα συνεργείων αυτοκινήτου στην Αττική. NextService is a Greek car service platform connecting vehicle owners with vetted garages: customers submit service requests with vehicle details and photos, receive offers from local garages, chat in real-time, and book online. Completed jobs are published with the real price a garage charged for that specific car, as a reference point — they are not a fixed price list.
 
 ## Τι προσφέρουμε / What we offer
 
 - **Δωρεάν αιτήματα service** — Στέλνετε στοιχεία οχήματος και εργασία, και λαμβάνετε προσφορές από συνεργεία που εξυπηρετούν την περιοχή σας.
-- **Ολοκληρωμένες εργασίες** — Πραγματικές τιμές από εργασίες που έγιναν μέσω της πλατφόρμας, σε συγκεκριμένα αυτοκίνητα: μεγάλο service 100€ (Seat Ibiza 1000cc), ιμάντας χρονισμού με αντλία νερού 180€ (Ford Focus 1600cc), δίσκος-πλατό 200€ (Daewoo Matiz 1000cc), μερική βαφή/φανοποιεία 120€ (VW Golf 4), ολική βαφή 1.100€ (Mercedes SLK), όλες χωρίς ΦΠΑ. Περιλάμβαναν εργασία και επώνυμα ανταλλακτικά. Δεν είναι τιμοκατάλογος ούτε τυποποιημένα πακέτα — για άλλο όχημα η τιμή διαφέρει.
+- **Ολοκληρωμένες εργασίες** — Πραγματικές τιμές από εργασίες που έγιναν μέσω της πλατφόρμας, σε συγκεκριμένα αυτοκίνητα: ${jobs.map((o) => `${o.title} ${o.price} (${o.subtitle})`).join(', ')}, όλες χωρίς ΦΠΑ. Περιλάμβαναν εργασία και επώνυμα ανταλλακτικά. Δεν είναι τιμοκατάλογος ούτε τυποποιημένα πακέτα — για άλλο όχημα η τιμή διαφέρει.
 - **Real-time chat** με τα συνεργεία για διευκρινίσεις πριν την κράτηση.
 - **Δωρεάν για τους πελάτες** — εγγραφή, αιτήματα, συνομιλία και κράτηση δεν χρεώνονται. Το NextService δεν εισπράττει χρήματα από τον πελάτη· η εργασία πληρώνεται απευθείας στο συνεργείο. Για τα συνεργεία δεν υπάρχει μηνιαία συνδρομή ούτε κόστος ανά click.
 - **Κάλυψη** — Συνεργεία στην Αττική. Αιτήματα γίνονται δεκτά από οποιαδήποτε περιοχή, και απαντούν όσα συνεργεία μπορούν να εξυπηρετήσουν.
@@ -17,33 +36,29 @@
 
 ## Κύριες σελίδες / Key pages
 
-- [Αρχική / Home](https://www.nextservice.gr/) — Ολοκληρωμένες εργασίες με πραγματικές τιμές, και αποστολή αιτήματος service.
-- [Σχετικά / About](https://www.nextservice.gr/about/) — Τι είναι το NextService, πώς λειτουργεί, πώς ελέγχονται τα συνεργεία.
-- [Συχνές ερωτήσεις / FAQ](https://www.nextservice.gr/faq/) — Τιμές, χρόνοι απάντησης, ανταλλακτικά, εγγύηση, ακυρώσεις.
-- [Περιοχές / Locations](https://www.nextservice.gr/locations/) — Συνεργεία ανά περιοχή.
-- [Εγγραφή συνεργείου / Register as garage](https://www.nextservice.gr/register-professional/) — Onboarding για επαγγελματίες.
-- [Επικοινωνία / Contact](https://www.nextservice.gr/contact/)
-- [Σύνδεση / Login](https://www.nextservice.gr/login/)
-- [Πολιτική απορρήτου / Privacy](https://www.nextservice.gr/privacy/)
-- [Όροι χρήσης / Terms](https://www.nextservice.gr/terms/)
+- [Αρχική / Home](${SITE_URL}/) — Ολοκληρωμένες εργασίες με πραγματικές τιμές, και αποστολή αιτήματος service.
+- [Σχετικά / About](${SITE_URL}/about/) — Τι είναι το NextService, πώς λειτουργεί, πώς ελέγχονται τα συνεργεία.
+- [Συχνές ερωτήσεις / FAQ](${SITE_URL}/faq/) — Τιμές, χρόνοι απάντησης, ανταλλακτικά, εγγύηση, ακυρώσεις.
+- [Περιοχές / Locations](${SITE_URL}/locations/) — Συνεργεία ανά περιοχή.
+- [Εγγραφή συνεργείου / Register as garage](${SITE_URL}/register-professional/) — Onboarding για επαγγελματίες.
+- [Επικοινωνία / Contact](${SITE_URL}/contact/)
+- [Σύνδεση / Login](${SITE_URL}/login/)
+- [Πολιτική απορρήτου / Privacy](${SITE_URL}/privacy/)
+- [Όροι χρήσης / Terms](${SITE_URL}/terms/)
 
 ## Ολοκληρωμένες εργασίες / Completed jobs
 
 Πραγματικές εργασίες που έγιναν μέσω NextService, με την τιμή που δόθηκε για το συγκεκριμένο αυτοκίνητο. Ενδεικτικές — δεν αποτελούν τιμοκατάλογο.
 
-- [Μεγάλο Service Αυτοκινήτου — 100€ + ΦΠΑ, Seat Ibiza 1000cc Βενζίνη](https://www.nextservice.gr/offer/service-auto/)
-- [Ιμάντας Χρονισμού με Αντλία Νερού — 180€ + ΦΠΑ, Ford Focus 1600cc Βενζίνη](https://www.nextservice.gr/offer/set-imantas-xronismou/)
-- [Δίσκος Πλατό — 200€ + ΦΠΑ, Daewoo Matiz 1000cc Βενζίνη](https://www.nextservice.gr/offer/set_disk_all_cars/)
-- [Μερική Βαφή / Φανοποιεία — 120€ + ΦΠΑ, VW Golf 4](https://www.nextservice.gr/offer/vafi-profylaktira-portas/)
-- [Ολική Βαφή — 1.100€ + ΦΠΑ, Mercedes SLK](https://www.nextservice.gr/offer/vafi-oliki/)
+${jobs.map((o) => `- [${o.title} — ${withPlusVat(o.price)}, ${o.subtitle}](${SITE_URL}/offer/${o.slug}/)`).join('\n')}
 
 ## Περιοχές / Areas covered
 
-- [Κέντρο Αθήνας](https://www.nextservice.gr/location/athens-center/) — Παγκράτι, Αμπελόκηποι, Κυψέλη, Εξάρχεια, Κουκάκι, Πετράλωνα, Ζωγράφου.
-- [Βόρεια Προάστια](https://www.nextservice.gr/location/north-athens/) — Μαρούσι, Κηφισιά, Χαλάνδρι, Αγία Παρασκευή, Νέα Ιωνία, Χολαργός.
-- [Νότια Προάστια](https://www.nextservice.gr/location/notia-proastia/) — Ηλιούπολη, Δάφνη, Νέα Σμύρνη, Καλλιθέα, Άλιμος, Γλυφάδα.
-- [Δυτικά Προάστια](https://www.nextservice.gr/location/dititka-proastia/) — Περιστέρι, Αιγάλεω, Ίλιον, Πετρούπολη, Χαϊδάρι.
-- [Πειραιάς](https://www.nextservice.gr/location/peiraias/) — Πειραιάς, Νίκαια, Κορυδαλλός, Δραπετσώνα, Πέραμα.
+- [Κέντρο Αθήνας](${SITE_URL}/location/athens-center/) — Παγκράτι, Αμπελόκηποι, Κυψέλη, Εξάρχεια, Κουκάκι, Πετράλωνα, Ζωγράφου.
+- [Βόρεια Προάστια](${SITE_URL}/location/north-athens/) — Μαρούσι, Κηφισιά, Χαλάνδρι, Αγία Παρασκευή, Νέα Ιωνία, Χολαργός.
+- [Νότια Προάστια](${SITE_URL}/location/notia-proastia/) — Ηλιούπολη, Δάφνη, Νέα Σμύρνη, Καλλιθέα, Άλιμος, Γλυφάδα.
+- [Δυτικά Προάστια](${SITE_URL}/location/dititka-proastia/) — Περιστέρι, Αιγάλεω, Ίλιον, Πετρούπολη, Χαϊδάρι.
+- [Πειραιάς](${SITE_URL}/location/peiraias/) — Πειραιάς, Νίκαια, Κορυδαλλός, Δραπετσώνα, Πέραμα.
 
 ## Πώς λειτουργεί / How it works
 
@@ -67,3 +82,10 @@
 ## Επικοινωνία / Contact
 
 info@nextservice.gr
+`
+
+export async function GET() {
+  return new Response(text(await getAllOffers()), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  })
+}
