@@ -6,13 +6,33 @@ import { styles } from '@/styles/styles'
 import InstallApp from './components/InstallApp'
 
 const URL = `${SITE_URL}/app/`
+const DESCRIPTION = 'Βάλε το NextService στο κινητό ή στον υπολογιστή σου: μένεις συνδεδεμένος και σε ειδοποιούμε για προσφορές και μηνύματα. Δωρεάν, χωρίς App Store.'
 
 export const metadata: Metadata = {
   // Bare, without the «| NextService» template: an iPhone offers the title of
   // the page it is on as the name under the icon, whatever the manifest says.
   title: { absolute: 'NextService' },
-  description: 'Βάλε το NextService στο κινητό ή στον υπολογιστή σου: μένεις συνδεδεμένος και σε ειδοποιούμε για προσφορές και μηνύματα. Δωρεάν, χωρίς App Store.',
+  description: DESCRIPTION,
   alternates: { canonical: URL },
+  // Its own share tags, since this is the link we hand out. Without them the
+  // page took the homepage's title and address, and its picture was the root
+  // opengraph-image's own URL, which has no trailing slash and so redirects:
+  // Facebook and Messenger do not follow that, and showed the link bare.
+  openGraph: {
+    type: 'website',
+    url: URL,
+    siteName: 'NextService',
+    locale: 'el_GR',
+    title: 'Η εφαρμογή NextService',
+    description: DESCRIPTION,
+    images: [{ url: `${SITE_URL}/opengraph-image/`, width: 1200, height: 630, alt: 'NextService', type: 'image/png' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Η εφαρμογή NextService',
+    description: DESCRIPTION,
+    images: [`${SITE_URL}/opengraph-image/`],
+  },
 }
 
 const BENEFITS = [
