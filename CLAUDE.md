@@ -252,6 +252,8 @@ Path alias: `@/` maps to `src/`.
 
 The app uses a complete Material Design 3 system: Inter (latin + greek subsets), Material Symbols Outlined icons, MD3 color tokens in `tailwind.config.js`, and class-string constants in `src/styles/styles.ts`. Light mode only.
 
+**An icon's name is never text in the page.** `Icon` puts it in `data-icon` and `globals.css` draws it (`.material-symbols-outlined[data-icon]::before`); written as the span's text, "arrow_forward" and "check_circle" were read by search snippets, AI crawlers and copy/paste as part of the page (77 of the homepage's 1,000 words). Use `<Icon>`, or `data-icon` on a hand-written span; `e2e/icons.spec.ts` fails a public page that has one as text. The admin's older spans still carry the name as text, which is fine behind the login.
+
 **Before writing or restyling any UI, load the `nextservice-design` skill** (`.claude/skills/nextservice-design/SKILL.md`) — it has the full token set, type ramp, component API and signature elements. Never hardcode hex values or duplicate a shared component. `src/styles/` is in Tailwind's `content` (`tailwind.config.js`): it was not, and a class only `styles.ts` used was silently never generated.
 
 The optimised `/_next/image` copies are cached for a day (`images.minimumCacheTTL`, AVIF then WebP), so **replace a picture under a new file name** and update what points at it (`src/data/offers.json`, the `HotDeals` rows); the same name can show the old one for up to a day. Files under `public/` are served by Amplify itself with `max-age=5`: `headers()` in `next.config.ts` does not reach them (that takes Amplify `customHeaders`, i.e. the CDK app).

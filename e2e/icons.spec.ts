@@ -35,6 +35,8 @@ function iconsInCode(): Map<string, string> {
     }
     // <span className="material-symbols-outlined">x</span>
     for (const m of code.matchAll(/material-symbols-outlined[^>]*>\s*([a-z0-9_]+)\s*</g)) add(m[1], file)
+    // <span className="material-symbols-outlined" data-icon="x" />
+    for (const m of code.matchAll(/\bdata-icon="([a-z0-9_]+)"/g)) add(m[1], file)
     // { icon: 'x' } in config arrays and data, and "icon": "x" in JSON
     for (const m of code.matchAll(/\bicon\s*:\s*['"]([a-z0-9_]+)['"]/g)) add(m[1], file)
     for (const m of code.matchAll(/"icon"\s*:\s*"([a-z0-9_]+)"/g)) add(m[1], file)
@@ -61,6 +63,46 @@ test('The icon set is sorted, as Google requires, and the self-hosted font match
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1])
   const css = (await Promise.all(sheets.map(async (href) => (await request.get(href)).text()))).join('\n')
   expect(css).toMatch(/@font-face\s*{[^}]*materialSymbols[^}]*\.woff2/)
+})
+
+test('No public page has an icon\'s name in its text', async ({ request }) => {
+  // An icon written as text ("arrow_forward") is read out by everything that
+  // reads the page as text: search snippets, AI crawlers, copy and paste. The
+  // name belongs in data-icon, which CSS draws (`Icon` does it).
+  const deals: { slug: string }[] = await (await request.get('/api/hot-deals/')).json()
+  const slug = deals[0]?.slug ?? 'service-auto'
+  const paths = ['/', `/offer/${slug}/`, '/faq/', '/about/', '/contact/', '/locations/', '/location/peiraias/',
+    '/register-professional/', '/login/', '/app/', '/terms/', '/privacy/']
+  for (const path of paths) {
+    const html = await (await request.get(path)).text()
+    expect(html, path).toContain('data-icon="')
+    const asText = [...html.matchAll(/<span[^>]*class="[^"]*material-symbols-outlined[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])
+    expect(asText, `${path}: use <Icon>, or data-icon on the span`).toEqual([])
+  }
+})
+
+test('An icon drawn from data-icon is the glyph, at the size of one', async ({ page }) => {
+  await page.goto('/faq/')
+  // Inside the page, not the header: its menu icon is hidden on a wide screen.
+  const icon = page.locator('main .material-symbols-outlined[data-icon]:visible').first()
+  await expect(icon).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const drawn = await icon.evaluate((el) => {
+    const before = getComputedStyle(el, '::before')
+    const box = el.getBoundingClientRect()
+    return {
+      content: before.content,
+      text: el.textContent,
+      square: Math.abs(box.width - box.height) < 1,
+      // The font turns the whole name into one glyph, as wide as the box. Spelt
+      // out in letters it would overflow the box several times over.
+      overflow: el.scrollWidth - el.clientWidth,
+    }
+  })
+  expect(drawn.content).toBe(`"${await icon.getAttribute('data-icon')}"`)
+  expect(drawn.text).toBe('')
+  expect(drawn.square).toBe(true)
+  expect(drawn.overflow).toBeLessThanOrEqual(1)
 })
 
 test('The admin cannot save an icon that is not in the set', async ({ request }) => {

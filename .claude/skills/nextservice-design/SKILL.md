@@ -45,6 +45,8 @@ import Icon from '@/components/ui/Icon'
 ```
 `size`: `sm` (text-sm) | `md` (text-xl, default) | `lg` (text-2xl) | `xl` (text-4xl). `filled` flips the FILL axis to 1.
 
+`Icon` writes the name into `data-icon` and CSS draws it, so no page's text contains "arrow_forward". A hand-written span does the same: `<span className="material-symbols-outlined" data-icon="star" />` — never the name as its text on a public page.
+
 `react-icons` is installed and used in a few older spots — do **not** add new usages. New icons go through `Icon`.
 
 ## Color — MD3 tokens

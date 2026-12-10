@@ -270,9 +270,9 @@ export default function OffersSection() {
                             fontSize: 80,
                             fontVariationSettings: "'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 48",
                           }}
-                        >
-                          {offer.icon}
-                        </span>
+                          data-icon={offer.icon}
+                          aria-hidden="true"
+                        />
                       </div>
                     )}
 

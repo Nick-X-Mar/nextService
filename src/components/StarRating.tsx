@@ -41,9 +41,8 @@ export default function StarRating({
               star <= value ? 'text-primary-container' : 'text-outline-variant/50'
             }`}
             style={star <= value ? { fontVariationSettings: "'FILL' 1" } : undefined}
-          >
-            star
-          </span>
+            data-icon="star"
+          />
         ))}
       </span>
     )
@@ -74,9 +73,8 @@ export default function StarRating({
               star <= shown ? 'text-primary-container' : 'text-outline-variant/60'
             }`}
             style={star <= shown ? { fontVariationSettings: "'FILL' 1" } : undefined}
-          >
-            star
-          </span>
+            data-icon="star"
+          />
         </button>
       ))}
     </div>
@@ -102,9 +100,8 @@ export function RatingSummary({
         aria-hidden="true"
         className="material-symbols-outlined text-[16px] text-primary-container"
         style={{ fontVariationSettings: "'FILL' 1" }}
-      >
-        star
-      </span>
+        data-icon="star"
+      />
       <span className="font-bold">{average.toFixed(1)}</span>
       <span className="text-on-surface-variant">({count})</span>
     </span>

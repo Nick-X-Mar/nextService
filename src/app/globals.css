@@ -70,6 +70,13 @@ html[data-consent-settled] [data-consent-banner] {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
+/* How `Icon` draws its glyph: the ligature name comes from the attribute, so it
+   is in no page's text. A span with the name as its text still works (the admin
+   pages have some), but nothing public may: e2e/icons.spec.ts checks. */
+.material-symbols-outlined[data-icon]::before {
+  content: attr(data-icon);
+}
+
 /*
  * Height of the space a page actually gets to fill: the viewport minus the app
  * shell chrome (sticky TopHeader above, fixed BottomNav below on mobile).
