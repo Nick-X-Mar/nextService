@@ -98,6 +98,23 @@ const FROM_SEARCH_CONSOLE: [string, string][] = [
 ]
 
 /**
+ * Never in the old sitemap, but held by search engines or reached by trimming a
+ * URL: the old search page's copies of the taxonomy pages (one came back in a
+ * web search on 2026-12-10), and the folders above pages that exist.
+ */
+const OUTSIDE_THE_SITEMAP: [string, string][] = [
+  ['/search-page/offer_cat/imantas-xronismou/', '/offer/set-imantas-xronismou/'],
+  ['/search-page/offer_cat/auto-service/', '/offer/service-auto/'],
+  ['/search-page/offer_cat/%ce%bf%ce%bb%ce%b9%ce%ba%ce%ae-%ce%b2%ce%b1%cf%86%ce%ae/', '/offer/vafi-oliki/'],
+  ['/search-page/offer_tag/vafi-tmimatos-auto/', '/offer/vafi-profylaktira-portas/'],
+  ['/search-page/offer_tag/smart/', '/'],
+  ['/search-page/location/athens/', '/'],
+  ['/offer/', '/'],
+  ['/location/', '/locations/'],
+  ['/store/', '/locations/'],
+]
+
+/**
  * Left to 404 on purpose: WordPress theme demo pages, never real content, and
  * offers that no longer hold (the 160€ clutch price), which no page should stand in for.
  */
@@ -121,7 +138,7 @@ test.describe('Old URLs Google knows keep working', () => {
     })
   }
 
-  for (const [from, to] of [...REDIRECTED, ...FROM_SEARCH_CONSOLE]) {
+  for (const [from, to] of [...REDIRECTED, ...FROM_SEARCH_CONSOLE, ...OUTSIDE_THE_SITEMAP]) {
     test(`${decodeURIComponent(from)} → ${to}`, async ({ request }) => {
       // One permanent hop, straight to the final page: a chain leaks ranking.
       const res = await request.get(from, { maxRedirects: 0 })

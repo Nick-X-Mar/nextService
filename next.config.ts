@@ -116,10 +116,33 @@ const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
   { source: "/letter/kentro-athens", destination: "/location/athens-center/" },
   { source: "/letter/notia-athens", destination: "/location/notia-proastia/" },
 
+  // ── The folders above pages that exist ───────────────────
+  // What is left when someone trims a URL, and what the old site's archives
+  // answered at. The jobs are listed on the homepage, the areas on /locations/.
+  { source: "/offer", destination: "/" },
+  { source: "/location", destination: "/locations/" },
+  { source: "/store", destination: "/locations/" },
+
   // ── Yoast sitemap index ──────────────────────────────────
   // Google already knows this URL; keep it pointing at the real sitemap so the
   // known entry point doesn't 404 while Search Console catches up.
   { source: "/sitemap_index.xml", destination: "/sitemap.xml" },
+];
+
+/**
+ * The old theme's search page also answered under `/search-page/<taxonomy>/<term>/`
+ * (`/search-page/offer_cat/imantas-xronismou/`): the taxonomy page again, as a
+ * filtered search. None of these were in the sitemap, but search engines hold
+ * them — one came back in a web search on 2026-12-10, six weeks after the
+ * cutover. Each follows its taxonomy page; any other path under /search-page
+ * goes where /search-page itself goes. Order matters: the first match wins.
+ */
+const SEARCH_PAGE_REDIRECTS: { source: string; destination: string }[] = [
+  ...LEGACY_REDIRECTS.filter((r) => /^\/offer_(cat|tag)\//.test(r.source)).map((r) => ({
+    source: `/search-page${r.source}`,
+    destination: r.destination,
+  })),
+  { source: "/search-page/:path+", destination: "/" },
 ];
 
 /**
@@ -300,7 +323,7 @@ const nextConfig: NextConfig = {
     SITE_URL: process.env.SITE_URL,
   },
   async redirects() {
-    return withEncodedVariants(LEGACY_REDIRECTS).map((r) => ({ ...r, permanent: true }))
+    return withEncodedVariants([...LEGACY_REDIRECTS, ...SEARCH_PAGE_REDIRECTS]).map((r) => ({ ...r, permanent: true }))
   },
   async headers() {
     return [
