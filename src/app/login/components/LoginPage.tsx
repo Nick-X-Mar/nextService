@@ -88,10 +88,14 @@ export default function LoginPage() {
       const response = await fetch('/api/auth/login/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password, userType })
+        // `anyAccountType`: these credentials may open the other kind of
+        // account than the switch says (a garage that left it on «Πελάτης»).
+        // The answer's `userType` is the account that opened.
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password, userType, anyAccountType: true })
       })
 
       const data = await response.json()
+      const openedType: string = data.userType === 'garage' || data.userType === 'client' ? data.userType : userType
 
       if (data.success && data.pendingValidation) {
         // Still under review — send them to the dashboard, which shows the
@@ -105,8 +109,9 @@ export default function LoginPage() {
 
       if (data.success && data.user) {
         const user = data.user
+        setUserType(openedType)
 
-        if (userType === 'garage') {
+        if (openedType === 'garage') {
           localStorage.removeItem('clientId')
           localStorage.setItem('garageId', user.id)
           success('Επιτυχής Σύνδεση', `Καλώς ήρθατε, ${user.companyName}!`)

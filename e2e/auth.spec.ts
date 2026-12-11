@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { loginViaAPI, TEST_GARAGE } from './helpers'
+import { loginViaAPI, registerClient, TEST_GARAGE } from './helpers'
+import { newGuest } from './b-helpers'
 import { adminPost, adminSession, api, createClientWithRequest, emailLogsFor, getRow, makeLegacyGuest, registerPendingGarage } from './a-helpers'
 import { clientEmailLogs, publishedSiteOrigin } from './r-helpers'
 import { TABLES } from '../src/lib/tables'
@@ -285,4 +286,63 @@ test('Signing in opens the account in a fresh page, not through the router', asy
 
   await page.waitForURL(`**/garage-dashboard/${TEST_GARAGE.id}/**`)
   expect(await page.evaluate(() => (window as unknown as { signedOutTab?: boolean }).signedOutTab)).toBeUndefined()
+})
+
+test.describe('Credentials typed under the other kind of account', () => {
+  // The login page opens on «Πελάτης». A garage that typed its own email and
+  // password without moving the switch was told they were wrong — eight times
+  // in a row for one real garage, which then asked whether the database was down.
+
+  test('The login page opens a garage account from the «Πελάτης» side', async ({ page }) => {
+    await page.goto('/login/')
+    await page.locator('input[type=email]').fill(TEST_GARAGE.email)
+    await page.locator('input[type=password]').fill(TEST_GARAGE.password)
+    await page.getByRole('button', { name: 'Σύνδεση' }).last().click()
+
+    await page.waitForURL(`**/garage-dashboard/${TEST_GARAGE.id}/**`)
+    const me = await (await page.request.get('/api/auth/me/')).json()
+    expect(me.userType).toBe('garage')
+    expect(me.user.id).toBe(TEST_GARAGE.id)
+  })
+
+  test('…and a client account from the «Συνεργείο» side', async ({ page, request }) => {
+    const address = `other-side-${Date.now()}@test.com`
+    const password = 'other-side-pass-1'
+    const { client } = await registerClient(request, address, password)
+
+    await page.goto('/login/')
+    await page.getByRole('button', { name: 'Συνεργείο', exact: true }).click()
+    await page.locator('input[type=email]').fill(address)
+    await page.locator('input[type=password]').fill(password)
+    await page.getByRole('button', { name: 'Σύνδεση' }).last().click()
+
+    await page.waitForURL(`**/requests/${client.id}/**`)
+    const me = await (await page.request.get('/api/auth/me/')).json()
+    expect(me.userType).toBe('client')
+  })
+
+  test('The answer names the account that opened; a wrong password opens neither', async ({ playwright }) => {
+    const guest = await newGuest(playwright)
+    const login = (password: string) => guest.post('/api/auth/login/', {
+      data: { email: TEST_GARAGE.email, password, userType: 'client', anyAccountType: true },
+    })
+
+    const wrong = await login(`${TEST_GARAGE.password}-not`)
+    expect(wrong.status()).toBe(401)
+    expect((await wrong.json()).error).toBe('Λάθος email ή κωδικός πρόσβασης')
+    expect(wrong.headers()['set-cookie'] || '').not.toContain('auth-token=')
+
+    const opened = await login(TEST_GARAGE.password)
+    expect(opened.status()).toBe(200)
+    expect((await opened.json()).userType).toBe('garage')
+    await guest.dispose()
+  })
+
+  test('A caller that can only carry on as a client is not handed a garage session', async ({ request }) => {
+    // The request form's login and the merge page store what comes back as the
+    // client's id. They do not ask for any account, and get none.
+    const { status, token } = await loginViaAPI(request, TEST_GARAGE.email, TEST_GARAGE.password, 'client')
+    expect(status).toBe(401)
+    expect(token).toBe('')
+  })
 })

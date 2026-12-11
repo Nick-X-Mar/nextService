@@ -59,6 +59,8 @@ Client submits request → Garages see it → Garage sends offer → Client acce
    - **Client**: "Δημιουργία Νέου Λογαριασμού" (Create Account) — creates account with email, auto-logs in
    - **Garage**: "Εγγραφή ως Συνεργείο" (Register as Garage) — redirects to `/register-professional`
 
+**The user type is where the form starts, not a gate:** an email and password that belong to the other kind of account sign in to that account (a garage that left the control on "Πελάτης" lands on its dashboard). The page sends `anyAccountType: true`; the response's `userType` says which account opened. A miss shows the same "Λάθος email ή κωδικός πρόσβασης" either way.
+
 **Rate Limiting:** 5 login attempts per IP per hour, 3 per email per hour.
 
 ### 2.3 Client Registration

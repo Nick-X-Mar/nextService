@@ -24,13 +24,15 @@ interface AuthUser {
   phoneNumber?: string
 }
 
+type AccountType = 'client' | 'garage'
+
 const checkIPRate = createRateLimiter('login-ip', 10, 3600000)
 const checkEmailRate = createRateLimiter('login-email', 5, 3600000)
 
 async function _POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { email, password, userType = 'client' } = body
+    const { email, password, userType: requestedType = 'client', anyAccountType } = body
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: 'Το email είναι υποχρεωτικό' }, { status: 400 })
@@ -40,7 +42,7 @@ async function _POST(request: NextRequest) {
       return NextResponse.json({ error: 'Ο κωδικός είναι υποχρεωτικός' }, { status: 400 })
     }
 
-    if (!['client', 'garage'].includes(userType)) {
+    if (requestedType !== 'client' && requestedType !== 'garage') {
       return NextResponse.json({ error: 'Μη έγκυρος τύπος λογαριασμού' }, { status: 400 })
     }
 
@@ -64,14 +66,33 @@ async function _POST(request: NextRequest) {
     // the whole table on every attempt, making cost and latency grow with
     // signups — and giving an unauthenticated caller a cheap way to burn read
     // capacity.
-    const result = await dynamoDB.send(new QueryCommand({
-      TableName: userType === 'garage' ? TABLES.Garages : TABLES.Clients,
-      IndexName: 'EmailIndex',
-      KeyConditionExpression: 'email = :email',
-      ExpressionAttributeValues: { ':email': normalizedEmail },
-      Limit: 1
-    }))
-    const user = result.Items?.[0] as AuthUser | undefined
+    const accountWithPassword = async (type: AccountType): Promise<AuthUser | null> => {
+      const result = await dynamoDB.send(new QueryCommand({
+        TableName: type === 'garage' ? TABLES.Garages : TABLES.Clients,
+        IndexName: 'EmailIndex',
+        KeyConditionExpression: 'email = :email',
+        ExpressionAttributeValues: { ':email': normalizedEmail },
+        Limit: 1
+      }))
+      const found = result.Items?.[0] as AuthUser | undefined
+      if (!found?.passwordHash) return null
+      return (await verifyAccountPassword(password, found.passwordHash)) ? found : null
+    }
+
+    // The login page opens on «Πελάτης», and a garage that types its own email
+    // and password without moving the switch was told they were wrong: its
+    // account is in the other table. With `anyAccountType` the page asks for
+    // whichever account these credentials open, the chosen kind first. The
+    // password decides, exactly as before, so this says nothing about an email
+    // that a second attempt on the other tab would not. Callers that can only
+    // carry on as a client (the request form, the merge page) do not send it.
+    let userType: AccountType = requestedType
+    let user = await accountWithPassword(userType)
+    if (!user && anyAccountType === true) {
+      const otherType: AccountType = userType === 'garage' ? 'client' : 'garage'
+      user = await accountWithPassword(otherType)
+      if (user) userType = otherType
+    }
 
     // One generic message for "no such account", "account has no password" and
     // "wrong password". Distinguishing them turns the login form into an
@@ -83,12 +104,7 @@ async function _POST(request: NextRequest) {
       error: 'Λάθος email ή κωδικός πρόσβασης'
     }, { status: 401 })
 
-    if (!user || !user.passwordHash) {
-      return invalidCredentials
-    }
-
-    const passwordValid = await verifyAccountPassword(password, user.passwordHash)
-    if (!passwordValid) {
+    if (!user) {
       return invalidCredentials
     }
 
@@ -107,6 +123,7 @@ async function _POST(request: NextRequest) {
         const pendingResponse = NextResponse.json({
           success: true,
           pendingValidation: true,
+          userType,
           user: {
             id: user.id,
             companyName: user.companyName,
@@ -129,6 +146,7 @@ async function _POST(request: NextRequest) {
       const token = await signToken({ userId: user.id, userType: 'garage' })
       const response = NextResponse.json({
         success: true,
+        userType,
         user: {
           id: user.id,
           companyName: user.companyName,
@@ -153,6 +171,7 @@ async function _POST(request: NextRequest) {
       const token = await signToken({ userId: user.id, userType: 'client' })
       const response = NextResponse.json({
         success: true,
+        userType,
         user: {
           id: user.id,
           firstName: user.firstName,
