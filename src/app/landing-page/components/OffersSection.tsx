@@ -44,7 +44,16 @@ const MAX_CARDS_PER_SWIPE = 3
 export default function OffersSection({ initialOffers }: { initialOffers?: Offer[] }) {
   const [offers, setOffers] = useState<Offer[]>(() => withIds(initialOffers?.length ? initialOffers : staticOffers))
   const N = offers.length
-  const extendedOffers = [...offers, ...offers, ...offers]
+  // The row turns without an end because a copy of it sits on either side.
+  // Those copies are for the hand only, so they are added once the page runs:
+  // the server's HTML holds each job once, where it used to hold three of each
+  // and that is what a crawler that runs no script read. Until then the one
+  // copy already carries the middle copy's indexes (and keys), so its cards
+  // stay where they are when the other two arrive around them.
+  const [looping, setLooping] = useState(false)
+  useEffect(() => setLooping(true), [])
+  const shownOffers = looping ? [...offers, ...offers, ...offers] : offers
+  const firstShownIndex = looping ? 0 : N
 
   const containerRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -72,16 +81,21 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
         const res = await fetch('/api/hot-deals/')
         if (res.ok) {
           const data = await res.json()
-          if (Array.isArray(data) && data.length > 0) {
-            setOffers(withIds(data))
-            physicalRef.current = data.length
-            setActivePhysical(data.length)
-          }
+          if (Array.isArray(data) && data.length > 0) setOffers(withIds(data))
         }
       } catch { /* keep static fallback */ }
     }
     fetchDeals()
   }, [])
+
+  // A different number of jobs moves every index, so the row starts over from
+  // the first. The same number leaves it where the visitor has brought it: the
+  // refresh above used to send the row back to the start whenever it landed
+  // after a first swipe.
+  useEffect(() => {
+    physicalRef.current = N
+    setActivePhysical(N)
+  }, [N])
 
   useEffect(() => {
     const measure = () => {
@@ -248,7 +262,8 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
             onPan={handlePan}
             onPanEnd={handlePanEnd}
           >
-          {extendedOffers.map((offer, extIndex) => {
+          {shownOffers.map((offer, shownIndex) => {
+            const extIndex = firstShownIndex + shownIndex
             const isRevealed = revealedIndex === extIndex
 
             return (

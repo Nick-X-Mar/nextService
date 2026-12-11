@@ -139,9 +139,51 @@ test.describe('Completed-job pages', () => {
     expect(llmsResponse.headers()['content-type']).toContain('text/plain')
     const llms = await llmsResponse.text()
     for (const deal of deals) {
-      expect(home, `homepage: ${deal.slug}`).toContain(`href="/offer/${deal.slug}/"`)
+      // Once: the row's copies on either side, which let it turn without an
+      // end, are the browser's. The HTML used to carry every job three times.
+      expect(home.split(`href="/offer/${deal.slug}/"`).length - 1, `homepage: ${deal.slug}`).toBe(1)
       expect(llms, `llms.txt: ${deal.slug}`).toContain(`/offer/${deal.slug}/)`)
       expect(llms, `llms.txt: ${deal.title}`).toContain(`[${deal.title} — ${deal.price} + ΦΠΑ`)
     }
+  })
+
+  test("The homepage's row of jobs still turns past its last card, and a refresh of the list leaves it where it is", async ({ page, request }) => {
+    const deals: unknown[] = await (await request.get('/api/hot-deals/')).json()
+    // The page refreshes the list once it runs. Held back here until the row
+    // has been moved: landing after a first swipe, it used to send the row
+    // back to its first card.
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    await page.route('**/api/hot-deals/', async (route) => {
+      await held
+      await route.continue()
+    })
+    const refreshed = page.waitForResponse('**/api/hot-deals/')
+
+    await page.goto('/')
+    const section = page.locator('#offers')
+    await section.scrollIntoViewIfNeeded()
+    // The copies arrive with the script; the row is three times the jobs then.
+    await expect(section.locator('a[href^="/offer/"]')).toHaveCount(deals.length * 3, { timeout: 30_000 })
+
+    const dot = (n: number) => section.getByRole('button', { name: `Εργασία ${n}`, exact: true })
+    const next = section.getByRole('button', { name: 'Επόμενη εργασία' })
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+    await next.click()
+    await expect(dot(2)).toHaveAttribute('aria-current', 'true')
+    release()
+    await refreshed
+    await page.waitForTimeout(600)
+    await expect(dot(2)).toHaveAttribute('aria-current', 'true')
+
+    for (let i = 2; i <= deals.length; i++) {
+      await next.click()
+      await expect(dot((i % deals.length) + 1)).toHaveAttribute('aria-current', 'true')
+      // The row steps back into its middle copy before the next press.
+      await page.waitForTimeout(600)
+    }
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+    await section.getByRole('button', { name: 'Προηγούμενη εργασία' }).click()
+    await expect(dot(deals.length)).toHaveAttribute('aria-current', 'true')
   })
 })
