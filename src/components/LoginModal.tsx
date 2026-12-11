@@ -91,6 +91,7 @@ export default function LoginModal({ isOpen, onClose, email, firstName, onLoginS
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Απόκρυψη κωδικού' : 'Εμφάνιση κωδικού'}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50 hover:text-on-surface transition-colors"
             >
               <Icon name={showPassword ? 'visibility_off' : 'visibility'} size="md" />

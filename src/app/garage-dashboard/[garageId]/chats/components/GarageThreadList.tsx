@@ -278,6 +278,7 @@ export function GarageChatsHeader({
         <div className="flex items-center gap-4 py-4">
           <button
             onClick={() => navigate(dashboard)}
+            aria-label="Πίσω"
             disabled={isNavigating(dashboard)}
             className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors disabled:opacity-60"
           >

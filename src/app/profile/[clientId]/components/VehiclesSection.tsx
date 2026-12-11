@@ -229,6 +229,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
                 <div className="flex items-center gap-1">
                   <button
                     onClick={handlePrevious}
+                    aria-label="Προηγούμενο όχημα"
                     disabled={currentVehicleIndex === 0}
                     className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                       currentVehicleIndex === 0
@@ -240,6 +241,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
                   </button>
                   <button
                     onClick={handleNext}
+                    aria-label="Επόμενο όχημα"
                     disabled={currentVehicleIndex === vehicles.length - 1}
                     className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                       currentVehicleIndex === vehicles.length - 1

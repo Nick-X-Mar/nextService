@@ -782,6 +782,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                         {/* Send button */}
                         <button
                           onClick={sendMessage}
+                          aria-label="Αποστολή μηνύματος"
                           disabled={(!newMessage.trim() && !attachments.hasPending) || sending}
                           className="w-10 h-10 rounded-full machined-gradient flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shadow-lg shadow-primary/20 flex-shrink-0 mb-0.5"
                         >

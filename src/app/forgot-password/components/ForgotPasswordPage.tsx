@@ -106,8 +106,9 @@ export default function ForgotPasswordPage() {
             />
 
             <div className="space-y-1.5">
-              <label className={styles.labelUpper}>Email</label>
+              <label htmlFor="forgot-email" className={styles.labelUpper}>Email</label>
               <input
+                id="forgot-email"
                 type="email"
                 value={email}
                 onChange={(e) => {

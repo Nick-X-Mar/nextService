@@ -78,6 +78,7 @@ export default function Modal({
           {showCloseButton && (
             <button
               onClick={onClose}
+              aria-label="Κλείσιμο"
               className="p-2 rounded-full text-secondary hover:text-on-surface hover:bg-surface-container transition-colors"
             >
               <Icon name="close" size="md" />

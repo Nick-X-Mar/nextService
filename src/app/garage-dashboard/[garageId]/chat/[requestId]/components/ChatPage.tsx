@@ -491,6 +491,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
           <div className="flex items-center gap-3 py-3">
             <button
               onClick={back}
+              aria-label="Πίσω"
               disabled={isNavigating('__back__')}
               className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors flex-shrink-0 disabled:opacity-60"
             >
@@ -688,6 +689,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
               />
               <button
                 onClick={handleSendMessage}
+                aria-label="Αποστολή μηνύματος"
                 disabled={(!newMessage.trim() && !attachments.hasPending) || isSending}
                 className="w-10 h-10 rounded-full machined-gradient flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shadow-lg shadow-primary/20 flex-shrink-0 mb-0.5"
               >

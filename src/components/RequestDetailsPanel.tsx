@@ -156,6 +156,7 @@ export default function RequestDetailsPanel({ request, onUpdate, allowEdit = tru
                 e.stopPropagation()
                 setIsEditing(!isEditing)
               }}
+              aria-label="Επεξεργασία"
               className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors"
             >
               <Icon name="edit" size="sm" className="text-on-surface-variant" />
