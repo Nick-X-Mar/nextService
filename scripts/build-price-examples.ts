@@ -616,6 +616,8 @@ const payload = {
   generatedFrom: Object.keys(sourceRows),
   generatedRows: sourceRows,
   yearsWindow: YEARS_WINDOW,
+  // The price pages (/kostos/) say which years the quotes are from, and date themselves by it.
+  generatedAt: new Date().toISOString().slice(0, 10),
   examples: examples.map((e) => ({
     c: e.category,
     b: canonBrand(e.brand),

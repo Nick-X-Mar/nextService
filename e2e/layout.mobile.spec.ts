@@ -47,7 +47,9 @@ async function signInClient(page: Page, client: Party) {
 }
 
 test.describe('Public pages fit the screen', () => {
-  for (const path of ['/', '/about/', '/faq/', '/locations/', '/location/peiraias/', '/offer/set_disk_all_cars/', '/terms/', '/login/', '/register-professional/']) {
+  for (const path of ['/', '/about/', '/faq/', '/locations/', '/location/peiraias/', '/offer/set_disk_all_cars/', '/terms/', '/login/', '/register-professional/',
+    // The price pages are tables; a table is the first thing to push a phone sideways.
+    '/kostos/', '/kostos/allagi-symplekti/', '/kostos/allagi-imanta-xronismou/ford/', '/kostos/allagi-symplekti/toyota/yaris/']) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path)
       await page.waitForLoadState('networkidle').catch(() => {})

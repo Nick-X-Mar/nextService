@@ -20,6 +20,7 @@ const footerLinks = [
   { label: 'Σχετικά', href: '/about/' },
   { label: 'Συχνές Ερωτήσεις', href: '/faq/' },
   { label: 'Περιοχές', href: '/locations/' },
+  { label: 'Κόστος εργασιών', href: '/kostos/' },
   { label: 'Όροι Χρήσης', href: '/terms/' },
   { label: 'Πολιτική Απορρήτου', href: '/privacy/' },
   { label: 'Επικοινωνία', href: '/contact/' },

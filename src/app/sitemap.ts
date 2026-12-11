@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllOffers } from '@/lib/offers'
 import { getAllAreas } from '@/lib/site-content'
+import { QUOTES_DATE, catalogPaths } from '@/lib/price-catalog'
 import { SITE_URL } from '@/lib/site-url'
 
 /**
@@ -67,5 +68,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // If offer loading fails, keep sitemap valid with static routes only
   }
 
-  return [...staticRoutes, ...areaRoutes, ...offerRoutes]
+  // The price pages change only when the dataset is rebuilt, and are dated by it.
+  const priceRoutes: MetadataRoute.Sitemap = catalogPaths().map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: safeDate(QUOTES_DATE, CONTENT_LAST_MODIFIED),
+    changeFrequency: 'monthly' as const,
+    // The index and the jobs' pages lead; a brand's or a model's page is one level down.
+    priority: path.split('/').length <= 4 ? 0.8 : 0.6,
+  }))
+
+  return [...staticRoutes, ...areaRoutes, ...offerRoutes, ...priceRoutes]
 }
