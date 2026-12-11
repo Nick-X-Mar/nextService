@@ -73,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}${path}`,
     lastModified: safeDate(QUOTES_DATE, CONTENT_LAST_MODIFIED),
     changeFrequency: 'monthly' as const,
-    // The index and the jobs' pages lead; a brand's or a model's page is one level down.
+    // The index and the jobs' pages lead; a model's page is one level down.
     priority: path.split('/').length <= 4 ? 0.8 : 0.6,
   }))
 

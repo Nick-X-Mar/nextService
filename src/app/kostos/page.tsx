@@ -3,43 +3,42 @@ import Icon from '@/components/ui/Icon'
 import PlusVat from '@/components/PlusVat'
 import { graphJsonLd, jsonLdScript, faqJsonLd } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site-url'
-import { QUOTES_PERIOD, getCatalog, modelsLabel, quotesLabel } from '@/lib/price-catalog'
-import { OWN_CAR_FAQ, PriceCrumbs, PriceCta, PriceFaq, PriceNote, VAT_FAQ, type PriceFaqItem } from './components/PriceParts'
+import { QUOTES_PERIOD, getCatalog, quotesLabel, type CatalogFaq } from '@/lib/price-catalog'
+import { OWN_CAR_FAQ, PriceCrumbs, PriceCta, PriceFaq, PriceNote, VAT_FAQ } from './components/PriceParts'
 import { HOME_CRUMB, PRICES_CRUMB, crumbsJsonLd, priceMetadata, pricePageJsonLd } from './price-seo'
 
 /**
- * /kostos/ — what a job costs, from the quotes garages really gave.
+ * /kostos/ — what a job usually costs, from the quotes garages really gave.
  *
  * The pages under it are built from src/data/price-examples.json (see
  * src/lib/price-catalog.ts), a file of the build, so all of them are static.
  */
 const PATH = '/kostos/'
-const TITLE = 'Κόστος εργασιών συνεργείου: τιμές από πραγματικές προσφορές'
+const TITLE = 'Πόσο κοστίζει συνήθως μια δουλειά στο συνεργείο'
 
 const catalog = getCatalog()
-const totalQuotes = catalog.reduce((n, entry) => n + entry.quoteCount, 0)
-const jobPhrases = catalog.map((entry) => entry.job.phrase).join(' ή ')
 
 export const metadata = priceMetadata({
   title: TITLE,
-  description: `Πόσο κοστίζει η ${jobPhrases} στο αυτοκίνητό σου: ${totalQuotes} προσφορές συνεργείων ανά μοντέλο, έτος και κινητήρα, χωρίς ΦΠΑ.`,
+  description:
+    'Πόσο κοστίζει συνήθως η αλλαγή συμπλέκτη, ο ιμάντας χρονισμού και η βαφή αυτοκινήτου, από πραγματικές προσφορές συνεργείων της Αττικής. Χωρίς ΦΠΑ.',
   path: PATH,
 })
 
-const faqs: PriceFaqItem[] = [
+const faqs: CatalogFaq[] = [
   {
-    question: 'Από πού είναι οι τιμές;',
-    answer: `Από τις προσφορές που έδωσαν συνεργεία σε πελάτες του NextService την περίοδο ${QUOTES_PERIOD}. Για κάθε αίτημα γράφουμε τη χαμηλότερη προσφορά που πήρε ο πελάτης, μαζί με το μοντέλο, το έτος και τον κινητήρα του αυτοκινήτου του.`,
+    question: 'Από πού βγαίνουν τα ποσά;',
+    answer: `Από τις προσφορές που έδωσαν συνεργεία σε πελάτες του NextService την περίοδο ${QUOTES_PERIOD}. Για κάθε αίτημα μετράμε τη χαμηλότερη προσφορά που πήρε ο πελάτης. Το «συνήθως από» είναι το ποσό που έφταναν ή ξεπερνούσαν τουλάχιστον τρεις στις τέσσερις από αυτές, όχι η φθηνότερη που δόθηκε ποτέ.`,
   },
   {
     question: 'Είναι τιμοκατάλογος;',
     answer:
-      'Όχι. Είναι τιμές που δόθηκαν τότε, για εκείνα τα αυτοκίνητα, και δείχνουν πού κινείται το κόστος. Για το δικό σου αυτοκίνητο ισχύει μόνο η προσφορά που θα πάρεις στο αίτημά σου.',
+      'Όχι. Δείχνει πού κινείται συνήθως το κόστος. Για το δικό σου αυτοκίνητο ισχύει μόνο η προσφορά που θα πάρεις στο αίτημά σου.',
   },
   {
     question: 'Γιατί δεν βλέπω το αυτοκίνητό μου;',
     answer:
-      'Γράφουμε τιμή μόνο όπου υπάρχει πραγματική προσφορά για το μοντέλο· δεν υπολογίζουμε τιμές για όσα λείπουν. Στείλε αίτημα και θα πάρεις προσφορά για το δικό σου.',
+      'Γράφουμε ποσό για ένα μοντέλο μόνο όταν έχουμε αρκετές προσφορές για να λέγεται «συνήθως». Για τα υπόλοιπα δεν υπολογίζουμε τίποτα: στείλε αίτημα και θα πάρεις προσφορά για το δικό σου.',
   },
   VAT_FAQ,
   OWN_CAR_FAQ,
@@ -73,12 +72,11 @@ export default function PricesPage() {
 
           <header className="mb-8">
             <h1 className="text-3xl font-black tracking-tight text-on-surface sm:text-5xl">
-              Πόσο κοστίζει μια δουλειά στο <span className="text-primary">συνεργείο</span>
+              Πόσο κοστίζει συνήθως μια δουλειά στο <span className="text-primary">συνεργείο</span>
             </h1>
             <p className="mt-4 text-base leading-relaxed text-secondary">
-              Τιμές από {totalQuotes} προσφορές που έδωσαν συνεργεία σε πελάτες του NextService, ανά
-              εργασία, μοντέλο, έτος και κινητήρα. Καμία δεν είναι υπολογισμένη: κάθε τιμή είναι μια
-              προσφορά που δόθηκε.
+              Για τις δουλειές που μας ζητούν πιο συχνά, το ποσό από το οποίο ξεκινούν συνήθως οι
+              προσφορές των συνεργείων, και όσα αξίζει να ξέρεις πριν ζητήσεις τη δική σου.
             </p>
           </header>
 
@@ -92,17 +90,13 @@ export default function PricesPage() {
                   <div className="mb-2 flex items-center gap-2">
                     <Icon name={entry.job.icon} size="sm" className="text-primary" />
                     <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
-                      {quotesLabel(entry.quoteCount)} · {modelsLabel(entry.modelCount)}
+                      Από {quotesLabel(entry.quoteCount)}
                     </span>
                   </div>
                   <h2 className="text-lg font-bold text-on-surface">{entry.job.name}</h2>
                   <p className="mt-2 text-sm text-secondary">
-                    από <strong className="text-2xl font-black text-primary">{entry.from}€</strong>
+                    συνήθως από <strong className="text-2xl font-black text-primary">{entry.from}€</strong>
                     <PlusVat className="text-on-surface-variant" />
-                  </p>
-                  <p className="mt-3 text-xs text-on-surface-variant">
-                    {entry.brands.slice(0, 5).map((brand) => brand.name).join(' · ')}
-                    {entry.brands.length > 5 && ` + ${entry.brands.length - 5} ακόμη`}
                   </p>
                 </Link>
               </li>
@@ -114,7 +108,7 @@ export default function PricesPage() {
           </div>
 
           <section className="mt-12">
-            <h2 className="text-2xl font-bold tracking-tight text-on-surface">Άλλη δουλειά ή άλλο αυτοκίνητο;</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-on-surface">Άλλη δουλειά;</h2>
             <p className="mb-5 mt-2 text-base leading-relaxed text-secondary">
               Για ό,τι δεν είναι εδώ, η τιμή έρχεται με την προσφορά: γράψε τι χρειάζεσαι και τα
               συνεργεία σου απαντούν για το δικό σου αυτοκίνητο.

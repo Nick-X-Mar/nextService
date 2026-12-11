@@ -400,13 +400,13 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
         ))}
       </div>
 
-      {/* These are six jobs on six cars; the price pages have every quote, by model. */}
+      {/* These are six jobs on six cars; the price pages say what a job usually costs. */}
       <div className="mt-8 flex justify-center px-8">
         <Link
           href="/kostos/"
           className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur transition-colors duration-200 hover:bg-white/20"
         >
-          Τιμές για το δικό σου μοντέλο
+          Πόσο κοστίζει συνήθως
           <Icon name="arrow_forward" size="sm" />
         </Link>
       </div>

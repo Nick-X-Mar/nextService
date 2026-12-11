@@ -8,11 +8,10 @@
  * them; these pages print names, so they print only what is listed here.
  *
  * Each brand is keyed by the dataset's canonical brand (`b`); each model lists
- * the canonical model keys (`m`) that are that model. A quote whose key is not
- * listed stays out of the pages — a dropped quote costs one row, a wrong name
- * or somebody's surname in a page title costs far more. After rebuilding the
- * dataset, `npx tsx scripts/price-catalog-report.ts` prints the keys that are
- * not listed yet.
+ * the canonical model keys (`m`) that are that model. A key that is not listed
+ * counts toward its brand's and its job's figure, which print no model name,
+ * and toward no model's. After rebuilding the dataset,
+ * `npx tsx scripts/price-catalog-report.ts` prints the keys not listed yet.
  */
 export interface CatalogModel {
   /** The model as the page writes it. */

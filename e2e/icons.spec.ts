@@ -73,7 +73,7 @@ test('No public page has an icon\'s name in its text', async ({ request }) => {
   const slug = deals[0]?.slug ?? 'service-auto'
   const paths = ['/', `/offer/${slug}/`, '/faq/', '/about/', '/contact/', '/locations/', '/location/peiraias/',
     '/register-professional/', '/login/', '/app/', '/terms/', '/privacy/',
-    '/kostos/', '/kostos/allagi-symplekti/', '/kostos/allagi-symplekti/toyota/', '/kostos/allagi-symplekti/toyota/yaris/']
+    '/kostos/', '/kostos/allagi-symplekti/', '/kostos/oliki-vafi-aftokinitou/', '/kostos/allagi-symplekti/toyota-yaris/']
   for (const path of paths) {
     const html = await (await request.get(path)).text()
     expect(html, path).toContain('data-icon="')

@@ -1,28 +1,26 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Icon from '@/components/ui/Icon'
 import { graphJsonLd, jsonLdScript, faqJsonLd } from '@/lib/seo'
 import {
   QUOTES_PERIOD,
   getCatalog,
   getCatalogJob,
-  modelsLabel,
-  modelsWithPages,
+  modelsOf,
   quotesLabel,
+  type CatalogFaq,
   type CatalogJobEntry,
 } from '@/lib/price-catalog'
 import { PLUS_VAT } from '@/utils/vat'
 import {
-  ModelCard,
-  ModelTable,
+  BrandTable,
+  Guide,
   OWN_CAR_FAQ,
   PriceCrumbs,
   PriceCta,
   PriceFaq,
   PriceLinks,
   PriceNote,
+  TypicalPrice,
   VAT_FAQ,
-  type PriceFaqItem,
 } from '../components/PriceParts'
 import { HOME_CRUMB, PRICES_CRUMB, crumbsJsonLd, fitDescription, priceMetadata, pricePageJsonLd } from '../price-seo'
 
@@ -37,16 +35,14 @@ export function generateStaticParams() {
   return getCatalog().map((entry) => ({ job: entry.job.slug }))
 }
 
-/** How many of the most-quoted models the page leads with. */
-const TOP_MODELS = 8
-
-/** How many brands, most quotes first, start with their models showing. */
-const OPEN_BRANDS = 3
-
 const pathOf = (entry: CatalogJobEntry) => `/kostos/${entry.job.slug}/`
-const titleOf = (entry: CatalogJobEntry) => `${entry.job.name}: κόστος από ${entry.from}€ ${PLUS_VAT}`
+const titleOf = (entry: CatalogJobEntry) => `${entry.job.name}: κόστος συνήθως από ${entry.from}€ ${PLUS_VAT}`
 const jobWithAlias = (entry: CatalogJobEntry) =>
   entry.job.alias ? `${entry.job.phrase} (${entry.job.alias})` : entry.job.phrase
+
+/** "Toyota Yaris από 200€", the job's most-quoted models. */
+const modelExamples = (entry: CatalogJobEntry, count: number) =>
+  modelsOf(entry).slice(0, count).map((model) => `${model.brandName} ${model.name} από ${model.from}€`)
 
 export async function generateMetadata({ params }: PageProps) {
   const entry = getCatalogJob((await params).job)
@@ -54,29 +50,26 @@ export async function generateMetadata({ params }: PageProps) {
   return priceMetadata({
     title: titleOf(entry),
     description: fitDescription(
-      `${quotesLabel(entry.quoteCount)} συνεργείων για ${jobWithAlias(entry)} σε ${modelsLabel(entry.modelCount)}, από ${entry.from}€ ${PLUS_VAT}.`,
-      [],
-      'Πραγματικές τιμές ανά μάρκα, μοντέλο, έτος και κινητήρα.'
+      `Η ${jobWithAlias(entry)} κοστίζει συνήθως από ${entry.from}€ ${PLUS_VAT}, από ${quotesLabel(entry.quoteCount)} συνεργείων.`,
+      modelExamples(entry, 2),
+      'Τι αλλάζει την τιμή και τι να προσέξεις.'
     ),
     path: pathOf(entry),
   })
 }
 
-function buildFaqs(entry: CatalogJobEntry): PriceFaqItem[] {
-  const examples = modelsWithPages(entry)
-    .slice(0, 5)
-    .map((model) => `${model.brandName} ${model.name} από ${model.from}€`)
+function buildFaqs(entry: CatalogJobEntry): CatalogFaq[] {
+  const examples = modelExamples(entry, 5)
   return [
     {
       question: `Πόσο κοστίζει η ${entry.job.phrase};`,
       answer:
-        `Εξαρτάται από το αυτοκίνητο. Στις ${quotesLabel(entry.quoteCount)} που έδωσαν συνεργεία μέσω NextService την περίοδο ${QUOTES_PERIOD}, η χαμηλότερη ήταν ${entry.from}€ ${PLUS_VAT}.` +
-        (examples.length ? ` Στα μοντέλα με τις περισσότερες προσφορές: ${examples.join(', ')}, όλα χωρίς ΦΠΑ.` : ''),
+        `Συνήθως από ${entry.from}€ ${PLUS_VAT}: τόσο ή περισσότερο ήταν τουλάχιστον τρεις στις τέσσερις από τις ${quotesLabel(entry.quoteCount)} που έδωσαν συνεργεία μέσω NextService την περίοδο ${QUOTES_PERIOD}.` +
+        (examples.length ? ` Ανά μοντέλο, συνήθως: ${examples.join(', ')}, όλα χωρίς ΦΠΑ.` : '') +
+        ' Για το δικό σου αυτοκίνητο ισχύει η προσφορά που θα πάρεις στο αίτημά σου.',
     },
-    {
-      question: 'Γιατί αλλάζει η τιμή από αυτοκίνητο σε αυτοκίνητο;',
-      answer: `${entry.job.what} ${entry.job.priceFactors}`,
-    },
+    { question: 'Γιατί δεν είναι ίδια η τιμή για όλους;', answer: entry.job.priceFactors },
+    ...entry.job.faqs,
     VAT_FAQ,
     OWN_CAR_FAQ,
   ]
@@ -90,7 +83,6 @@ export default async function JobPricesPage({ params }: PageProps) {
   const path = pathOf(entry)
   const crumbs = [HOME_CRUMB, PRICES_CRUMB, { name: job.name, path }]
   const faqs = buildFaqs(entry)
-  const top = modelsWithPages(entry).slice(0, TOP_MODELS)
   const otherJobs = getCatalog().filter((other) => other.job.slug !== job.slug)
 
   return (
@@ -110,93 +102,45 @@ export default async function JobPricesPage({ params }: PageProps) {
               Πόσο κοστίζει η <span className="text-primary">{job.phrase}</span>
             </h1>
             <p className="mt-4 text-base leading-relaxed text-secondary">
-              {quotesLabel(entry.quoteCount)} συνεργείων για {jobWithAlias(entry)} σε{' '}
-              {modelsLabel(entry.modelCount)}, από <strong className="text-on-surface">{entry.from}€ {PLUS_VAT}</strong>.
-              Είναι οι τιμές που έδωσαν συνεργεία σε πελάτες του NextService για το δικό τους
-              αυτοκίνητο.
+              Το ποσό από το οποίο ξεκινούν συνήθως οι προσφορές των συνεργείων για {jobWithAlias(entry)},
+              και όσα αξίζει να ξέρεις πριν ζητήσεις τη δική σου.
             </p>
-            <div className="mt-6">
-              <PriceCta label="Ζήτα προσφορά για το αυτοκίνητό σου" category={job.category} />
-            </div>
           </header>
 
-          <PriceNote />
+          <TypicalPrice from={entry.from} quoteCount={entry.quoteCount} />
 
-          {top.length > 0 && (
+          <div className="mt-6">
+            <PriceCta label="Ζήτα προσφορά για το αυτοκίνητό σου" category={job.category} />
+          </div>
+
+          <div className="mt-8">
+            <PriceNote />
+          </div>
+
+          {entry.brands.length > 0 && (
             <section className="mt-12">
-              <h2 className="mb-4 text-2xl font-bold tracking-tight text-on-surface">
-                Τα μοντέλα με τις περισσότερες προσφορές
-              </h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {top.map((model) => (
-                  <li key={`${model.brandSlug}/${model.slug}`}>
-                    <ModelCard model={model} jobSlug={job.slug} />
-                  </li>
-                ))}
-              </ul>
+              <h2 className="text-2xl font-bold tracking-tight text-on-surface">Ανά μάρκα και μοντέλο</h2>
+              <p className="mb-4 mt-2 text-sm text-on-surface-variant">
+                Ποσό γράφουμε μόνο όπου οι προσφορές είναι αρκετές για να λέγεται «συνήθως». Αν το
+                αυτοκίνητό σου δεν είναι εδώ, η τιμή του έρχεται με την προσφορά.
+              </p>
+              <BrandTable
+                brands={entry.brands}
+                jobSlug={job.slug}
+                caption={`${job.name}: από πόσο ξεκινούν συνήθως οι προσφορές, ανά μάρκα και μοντέλο`}
+              />
             </section>
           )}
 
           <section className="mt-12">
-            <h2 className="text-2xl font-bold tracking-tight text-on-surface">Τιμές ανά μάρκα και μοντέλο</h2>
-            <p className="mb-4 mt-2 text-sm text-on-surface-variant">
-              Δίπλα σε κάθε μοντέλο, τα έτη των αυτοκινήτων για τα οποία δόθηκαν οι προσφορές. Όπου
-              το μοντέλο είναι σύνδεσμος, η σελίδα του έχει κάθε προσφορά με έτος και κινητήρα.
-            </p>
-
-            {/* Every brand is in the HTML; all but the first few start closed,
-                or the page runs to nineteen screens on a phone. */}
-            <div className="space-y-3">
-              {entry.brands.map((brand, i) => (
-                <details
-                  key={brand.slug}
-                  id={brand.slug}
-                  open={i < OPEN_BRANDS}
-                  className="group scroll-mt-20 overflow-hidden rounded-xl border border-outline-variant/10 bg-surface-container-lowest shadow-[0_4px_24px_rgba(27,28,28,0.04)]"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
-                    <span>
-                      <h3 className="text-base font-bold text-on-surface">{brand.name}</h3>
-                      <span className="mt-0.5 block text-xs text-on-surface-variant">
-                        {quotesLabel(brand.quoteCount)} · από {brand.from}€ {PLUS_VAT}
-                      </span>
-                    </span>
-                    <Icon
-                      name="expand_more"
-                      size="md"
-                      className="shrink-0 text-on-surface-variant transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <div className="border-t border-outline-variant/20">
-                    <ModelTable
-                      bare
-                      models={brand.models}
-                      jobSlug={job.slug}
-                      caption={`${job.name} ${brand.name}: προσφορές ανά μοντέλο`}
-                    />
-                    {brand.hasPage && (
-                      <p className="border-t border-outline-variant/10 px-4 py-3 text-sm">
-                        <Link
-                          href={`${path}${brand.slug}/`}
-                          className="font-bold text-primary underline-offset-2 hover:underline"
-                        >
-                          {job.name} {brand.name}: όλες οι προσφορές
-                        </Link>
-                      </p>
-                    )}
-                  </div>
-                </details>
-              ))}
-            </div>
+            <h2 className="mb-3 text-2xl font-bold tracking-tight text-on-surface">Τι αλλάζει την τιμή</h2>
+            <p className="text-base leading-relaxed text-secondary">{job.priceFactors}</p>
           </section>
 
+          <Guide sections={job.guide} />
+
           <section className="mt-12">
-            <h2 className="mb-3 text-2xl font-bold tracking-tight text-on-surface">Τι αλλάζει την τιμή</h2>
-            <p className="text-base leading-relaxed text-secondary">{job.what}</p>
-            <p className="mt-3 text-base leading-relaxed text-secondary">{job.priceFactors}</p>
-            <div className="mt-6">
-              <PriceCta label="Ζήτα προσφορά για το αυτοκίνητό σου" category={job.category} />
-            </div>
+            <PriceCta label="Ζήτα προσφορά για το αυτοκίνητό σου" category={job.category} />
           </section>
 
           <PriceFaq faqs={faqs} />

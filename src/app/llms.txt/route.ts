@@ -1,6 +1,6 @@
 import { getAllOffers, type Offer } from '@/lib/offers'
 import { SITE_URL } from '@/lib/site-url'
-import { QUOTES_PERIOD, getCatalog, modelsLabel, modelsWithPages, quotesLabel } from '@/lib/price-catalog'
+import { QUOTES_PERIOD, getCatalog, modelsOf, quotesLabel } from '@/lib/price-catalog'
 import { withPlusVat } from '@/utils/vat'
 
 /**
@@ -26,11 +26,11 @@ const priceLines = () =>
   getCatalog()
     .map((entry) => {
       const base = `${SITE_URL}/kostos/${entry.job.slug}/`
-      const models = modelsWithPages(entry)
+      const models = modelsOf(entry)
         .slice(0, LISTED_MODELS)
-        .map((model) => `  - [${entry.job.name} ${model.brandName} ${model.name} — ${quotesLabel(model.quotes.length)}, από ${withPlusVat(`${model.from}€`)}](${base}${model.brandSlug}/${model.slug}/)`)
+        .map((model) => `  - [${entry.job.name} ${model.brandName} ${model.name} — συνήθως από ${withPlusVat(`${model.from}€`)}](${base}${model.slug}/)`)
       return [
-        `- [${entry.job.name} — ${quotesLabel(entry.quoteCount)} σε ${modelsLabel(entry.modelCount)}, από ${withPlusVat(`${entry.from}€`)}](${base})`,
+        `- [${entry.job.name} — συνήθως από ${withPlusVat(`${entry.from}€`)}, από ${quotesLabel(entry.quoteCount)}](${base})`,
         ...models,
       ].join('\n')
     })
@@ -57,7 +57,7 @@ const text = (jobs: Offer[]) => `# NextService
 
 - [Αρχική / Home](${SITE_URL}/) — Ολοκληρωμένες εργασίες με πραγματικές τιμές, και αποστολή αιτήματος service.
 - [Σχετικά / About](${SITE_URL}/about/) — Τι είναι το NextService, πώς λειτουργεί, πώς ελέγχονται τα συνεργεία.
-- [Κόστος εργασιών / Prices by car model](${SITE_URL}/kostos/) — Οι προσφορές που έδωσαν συνεργεία, ανά εργασία, μοντέλο, έτος και κινητήρα.
+- [Κόστος εργασιών / What a job usually costs](${SITE_URL}/kostos/) — Από πόσο ξεκινούν συνήθως οι προσφορές για συμπλέκτη, ιμάντα χρονισμού και βαφή, και τι να ξέρεις για κάθε δουλειά.
 - [Συχνές ερωτήσεις / FAQ](${SITE_URL}/faq/) — Τιμές, χρόνοι απάντησης, ανταλλακτικά, εγγύηση, ακυρώσεις.
 - [Περιοχές / Locations](${SITE_URL}/locations/) — Συνεργεία ανά περιοχή.
 - [Εγγραφή συνεργείου / Register as garage](${SITE_URL}/register-professional/) — Onboarding για επαγγελματίες.
@@ -72,9 +72,9 @@ const text = (jobs: Offer[]) => `# NextService
 
 ${jobs.map((o) => `- [${o.title} — ${withPlusVat(o.price)}, ${o.subtitle}](${SITE_URL}/offer/${o.slug}/)`).join('\n')}
 
-## Κόστος εργασιών ανά μοντέλο / Prices by car model
+## Πόσο κοστίζει συνήθως / What a job usually costs
 
-Οι προσφορές που έδωσαν συνεργεία σε πελάτες του NextService την περίοδο ${QUOTES_PERIOD}: για κάθε αίτημα η χαμηλότερη προσφορά που πήρε ο πελάτης, με το μοντέλο, το έτος και τον κινητήρα του αυτοκινήτου του. Όλες χωρίς ΦΠΑ. Καμία τιμή δεν είναι υπολογισμένη ή μέσος όρος, και δεν αποτελούν τιμοκατάλογο: «από» σημαίνει τη χαμηλότερη προσφορά που δόθηκε για το μοντέλο.
+Από τις προσφορές που έδωσαν συνεργεία σε πελάτες του NextService την περίοδο ${QUOTES_PERIOD}, χωρίς ΦΠΑ. «Συνήθως από» σημαίνει ότι τουλάχιστον τρεις στις τέσσερις προσφορές ήταν αυτό το ποσό ή περισσότερο· δεν είναι η χαμηλότερη που δόθηκε ούτε τιμοκατάλογος. Δεσμευτική είναι μόνο η προσφορά που λαμβάνει ο πελάτης στο δικό του αίτημα. Κάθε σελίδα εργασίας εξηγεί και τι περιλαμβάνει η δουλειά και τι αλλάζει την τιμή.
 
 ${priceLines()}
 

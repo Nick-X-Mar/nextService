@@ -204,7 +204,7 @@ export default async function OfferPage({ params }: PageProps) {
 
   const url = `${SITE_URL}/offer/${offer.slug}/`
   const faqs = buildOfferFaqs(offer)
-  // This page is one job on one car; the job's price page has every quote, by model.
+  // This page is one job on one car; the job's price page says what it usually costs.
   const priceJob = getCatalog().find((entry) => entry.job.category === offer.category)?.job
   const crumbs = breadcrumbJsonLd([
     { name: 'Αρχική', url: `${SITE_URL}/` },
@@ -264,7 +264,7 @@ export default async function OfferPage({ params }: PageProps) {
                 className="inline-flex border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-container px-4 py-2.5 rounded-lg text-sm font-bold transition-colors duration-200 items-center gap-2"
               >
                 <Icon name="euro" size="sm" />
-                {priceJob.name}: τιμές ανά μοντέλο
+                {priceJob.name}: πόσο κοστίζει συνήθως
               </Link>
             )}
             <Link
