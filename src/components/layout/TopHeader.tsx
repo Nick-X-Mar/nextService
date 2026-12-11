@@ -10,6 +10,11 @@ import Spinner from '@/components/Spinner'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
 import { clearFormData } from '@/utils/formStorage'
 import NewRequestBell from './NewRequestBell'
+// Imported, not linked from /images/: the build gives an imported file a hashed
+// name under /_next/static/, which browsers keep for a year. Amplify serves
+// public/ with max-age=5, so the logo was asked for again on every page.
+import logo from '../../../public/images/next_logo.svg'
+import logoOnDark from '../../../public/images/next_logo_on_dark.svg'
 
 export default function TopHeader() {
   const { userType, client, garage, logout } = useAuth()
@@ -39,7 +44,7 @@ export default function TopHeader() {
           </button>
           <Link href={userType === 'garage' && garage ? `/garage-dashboard/${garage.id}` : '/'} className="flex items-center">
             <Image
-              src={isLanding ? '/images/next_logo_on_dark.svg' : '/images/next_logo.svg'}
+              src={isLanding ? logoOnDark : logo}
               alt="NextService"
               width={142}
               height={48}

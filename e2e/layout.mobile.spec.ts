@@ -59,9 +59,10 @@ test.describe('Public pages fit the screen', () => {
   test('The header logo is the light one on the photo and the dark one on the plain header', async ({ page }) => {
     const logo = page.locator('header img[alt="NextService"]')
     await page.goto('/')
-    await expect(logo).toHaveAttribute('src', /next_logo_on_dark\.svg/)
+    // Imported files: the build adds a hash before the extension.
+    await expect(logo).toHaveAttribute('src', /next_logo_on_dark\.\w+\.svg/)
     await page.goto('/about/')
-    await expect(logo).toHaveAttribute('src', /next_logo\.svg/)
+    await expect(logo).toHaveAttribute('src', /next_logo\.\w+\.svg/)
   })
 })
 

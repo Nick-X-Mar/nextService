@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import Icon from '@/components/ui/Icon'
 import { OPEN_CONSENT_EVENT, isMeasuredHost } from '@/lib/analytics'
+// Imported for its hashed, long-cached address (see TopHeader).
+import logo from '../../../public/images/next_logo.svg'
 
 const socialLinks = [
   { icon: 'mail', label: 'Email', href: 'mailto:info@nextservice.gr' },
@@ -50,7 +52,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-8">
           <Link href="/" className="shrink-0">
             <Image
-              src="/images/next_logo.svg"
+              src={logo}
               alt="NextService"
               width={118}
               height={40}

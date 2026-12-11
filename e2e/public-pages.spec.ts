@@ -168,6 +168,20 @@ test.describe('Completed-job pages', () => {
     }
   })
 
+  // Amplify serves public/ with max-age=5, so the logo was asked for again on
+  // every page and the photo on every visit. An imported file is served under
+  // a hashed name from /_next/static/, which a browser keeps for a year.
+  test("The logo and the homepage's photo come from the build's hashed files", async ({ request }) => {
+    const home = await (await request.get('/')).text()
+    const sources = [...new Set([...home.matchAll(/(?:srcSet|srcset|src)="(\/_next\/static\/media\/[^"]+)"/g)].map((m) => m[1]))]
+    for (const name of [/road-mobile\.\w+\.avif$/, /road-desktop\.\w+\.avif$/, /road-desktop\.\w+\.webp$/, /next_logo_on_dark\.\w+\.svg$/]) {
+      expect(sources.some((s) => name.test(s)), String(name)).toBe(true)
+    }
+    for (const source of sources) expect((await request.get(source)).status(), source).toBe(200)
+    expect(home).not.toContain('"/images/home/')
+    expect(home).not.toContain('"/images/next_logo')
+  })
+
   test("The homepage's row of jobs still turns past its last card, and a refresh of the list leaves it where it is", async ({ page, request }) => {
     const deals: unknown[] = await (await request.get('/api/hot-deals/')).json()
     // The page refreshes the list once it runs. Held back here until the row
