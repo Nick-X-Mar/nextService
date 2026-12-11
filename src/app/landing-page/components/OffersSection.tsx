@@ -364,7 +364,10 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
                       className="flex items-center justify-center gap-2 w-full py-3 rounded-xl machined-gradient text-on-primary font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-transform"
                     >
                       <Icon name="build" size="sm" className="text-on-primary" />
-                      Δες την εργασία
+                      {/* Six links reading only «Δες την εργασία» tell a screen
+                          reader, and a crawler reading link text, nothing about
+                          where each goes. */}
+                      <span>Δες την εργασία<span className="sr-only">: {offer.title}</span></span>
                     </Link>
                   </div>
                 </div>

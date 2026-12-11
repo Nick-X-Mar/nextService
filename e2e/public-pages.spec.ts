@@ -147,6 +147,27 @@ test.describe('Completed-job pages', () => {
     }
   })
 
+  // Four of the six live deals had a description of 171-193 characters, which a
+  // results page cuts mid-word, and all six homepage links read the same
+  // «Δες την εργασία», to a screen reader and to a crawler alike.
+  test("A job's description fits a results page, and the homepage's link to it names the job", async ({ page, request }) => {
+    const deals: { slug: string; title: string }[] = await (await request.get('/api/hot-deals/')).json()
+    expect(deals.length).toBeGreaterThan(0)
+    for (const deal of deals) {
+      await page.goto(`/offer/${deal.slug}/`)
+      const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? ''
+      expect(description, deal.slug).toContain(deal.title)
+      expect(description.length, `${deal.slug}: ${description}`).toBeLessThanOrEqual(160)
+    }
+    await page.goto('/')
+    for (const deal of deals) {
+      const link = page.locator(`a[href="/offer/${deal.slug}/"]`).first()
+      await expect(link).toHaveText(`Δες την εργασία: ${deal.title}`)
+      // The icon beside the words is decoration: its name stays out of the link's.
+      await expect(link).not.toHaveAccessibleName(/build/)
+    }
+  })
+
   test("The homepage's row of jobs still turns past its last card, and a refresh of the list leaves it where it is", async ({ page, request }) => {
     const deals: unknown[] = await (await request.get('/api/hot-deals/')).json()
     // The page refreshes the list once it runs. Held back here until the row

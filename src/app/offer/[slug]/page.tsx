@@ -71,8 +71,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // one car lost those searches. The car is in the description and the page.
   const title = `${categoryLabelFor(offer.category) ?? offer.title}: ${withPlusVat(offer.price)}`
   const ogTitle = `${title} | NextService`
-  // Description 110-160 chars.
-  const description = `${offer.title} σε ${offer.subtitle}: ${withPlusVat(offer.price)}. Πραγματική τιμή από εργασία που έγινε μέσω NextService. ${offer.details.slice(0, 2).join(' · ')}.`
+  // A results page cuts a description at about 160 characters. The job, the
+  // car and the price lead; the job's parts follow only while they fit (four
+  // of the six live deals ran to 171-193 and ended mid-word).
+  const lead = `${offer.title} σε ${offer.subtitle}: ${withPlusVat(offer.price)}. Πραγματική τιμή από εργασία που έγινε μέσω NextService.`
+  let parts = offer.details.slice(0, 2)
+  while (parts.length > 0 && `${lead} ${parts.join(' · ')}.`.length > 160) parts = parts.slice(0, -1)
+  const description = parts.length > 0 ? `${lead} ${parts.join(' · ')}.` : lead
 
   // Explicit OG image URL WITH trailing slash. Without this, Next.js generates
   // /opengraph-image (no slash) which 308-redirects under trailingSlash:true,
