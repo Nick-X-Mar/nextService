@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'crypto'
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, GetCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { TABLES } from '../src/lib/tables'
+import { BASE_URL } from './base-url'
 
 /**
  * Fixtures for the guest → account merge flow (agent A).
@@ -24,7 +25,6 @@ const ddb = DynamoDBDocumentClient.from(
   })
 )
 
-const BASE_URL = 'http://localhost:3000'
 
 export async function getRow(table: string, id: string): Promise<Record<string, unknown> | undefined> {
   const res = await ddb.send(new GetCommand({ TableName: table, Key: { id }, ConsistentRead: true }))

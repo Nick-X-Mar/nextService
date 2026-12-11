@@ -21,6 +21,7 @@ import {
 } from './b-helpers'
 import { loginAdmin } from './E-helpers'
 import { TABLES } from '../src/lib/tables'
+import { BASE_URL } from './base-url'
 
 const CLIENT_EMAIL = `e2e-sr-${Date.now()}@test.com`
 const CLIENT_PASSWORD = 'TestPass123'
@@ -688,7 +689,7 @@ test.describe('Request funnel in the browser', () => {
     await expect(page.getByRole('button', { name: 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ' })).toBeDisabled()
 
     // A visitor who is not signed in gets the same treatment on step 1.
-    const guestContext = await browser.newContext({ baseURL: 'http://localhost:3000' })
+    const guestContext = await browser.newContext({ baseURL: BASE_URL })
     const guestPage = await guestContext.newPage()
     await seedDraft(guestPage, leftover, '/car-details/')
     // Claimed for this tab's own anonymous visitor (`guest:<id>`), not the leftover's owner.

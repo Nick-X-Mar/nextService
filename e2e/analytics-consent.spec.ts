@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { BASE_URL } from './base-url'
 
 /**
  * Google Analytics runs only on the real host and only after the visitor accepts.
@@ -16,7 +17,7 @@ async function openAsProduction(page: Page, path = '/') {
     const url = new URL(route.request().url())
     // The dev server's long-lived connections (hot reload) have no place here.
     if (url.pathname.startsWith('/_next/webpack-hmr')) return route.abort()
-    const response = await route.fetch({ url: `http://localhost:3000${url.pathname}${url.search}` }).catch(() => null)
+    const response = await route.fetch({ url: `${BASE_URL}${url.pathname}${url.search}` }).catch(() => null)
     if (response) await route.fulfill({ response })
     else await route.abort().catch(() => {})
   })

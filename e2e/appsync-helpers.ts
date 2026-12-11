@@ -1,6 +1,7 @@
 import WebSocket from 'ws'
 import type { Page } from '@playwright/test'
 import { TEST_GARAGE } from './helpers'
+import { BASE_URL } from './base-url'
 
 // Local AppSync mock endpoint, also used by the app in development.
 // APPSYNC_MOCK_PORT points the suite at a second instance — the way to try
@@ -11,7 +12,7 @@ const MOCK_PORT = Number(process.env.APPSYNC_MOCK_PORT || 3002)
 const APPSYNC_WS_URL = `ws://localhost:${MOCK_PORT}/graphql`
 const APPSYNC_HEALTH_URL = `http://localhost:${MOCK_PORT}/health`
 const APPSYNC_PUBLISH_URL = `http://localhost:${MOCK_PORT}/publish`
-const APP_URL = 'http://localhost:3000'
+const APP_URL = BASE_URL
 
 /**
  * A realtime token for TEST_GARAGE, minted by the app exactly as a browser

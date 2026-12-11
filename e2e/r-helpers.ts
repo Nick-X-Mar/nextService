@@ -1,6 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { TABLES } from '../src/lib/tables'
+import { BASE_URL } from './base-url'
 
 /**
  * Fixtures for the realtime / auth hardening specs (agent R).
@@ -106,7 +107,7 @@ export async function clientEmailLogs(clientId: string, templateName: string): P
 
 /** The canonical site origin the app publishes (robots.txt `Host:`, built from SITE_URL). */
 export async function publishedSiteOrigin(): Promise<string> {
-  const res = await fetch('http://localhost:3000/robots.txt')
+  const res = await fetch(`${BASE_URL}/robots.txt`)
   const host = (await res.text()).match(/^Host:\s*(\S+)/im)?.[1]
   if (!host) throw new Error('robots.txt carries no Host line')
   return new URL(host).origin

@@ -9,6 +9,7 @@ import {
 import type { APIRequestContext, Page } from '@playwright/test'
 import { loginViaAPI, registerClient, setAuthCookie } from './helpers'
 import { TABLES } from '../src/lib/tables'
+import { BASE_URL } from './base-url'
 
 /**
  * Direct reads of DynamoDB Local for the request-funnel specs: "nothing was written"
@@ -217,5 +218,5 @@ export const TINY_PNG = Buffer.from(
  * "guest" POST through it would quietly be an authenticated one.
  */
 export async function newGuest(playwright: PlaywrightLike) {
-  return playwright.request.newContext({ baseURL: 'http://localhost:3000' })
+  return playwright.request.newContext({ baseURL: BASE_URL })
 }

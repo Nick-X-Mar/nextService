@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { BASE_URL } from './e2e/base-url'
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,7 +10,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     // The service worker (public/sw.js) stays out of every spec but the PWA
     // ones, which allow it: requests a worker handles never reach page.route.
@@ -21,7 +22,7 @@ export default defineConfig({
     storageState: {
       cookies: [],
       origins: [{
-        origin: 'http://localhost:3000',
+        origin: BASE_URL,
         localStorage: [
           { name: 'pushPrompt.dismissedAt', value: '99999999999999' },
           { name: 'installNudge.dismissedAt', value: '99999999999999' },

@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { freshClient, mechanicalRequest } from './b-helpers'
 import { emailsAbout, emailsTo } from './E-helpers'
+import { BASE_URL } from './base-url'
 
 /**
  * The email editor: every email the platform sends is listed, an admin can
@@ -158,7 +159,7 @@ test.describe.serial('Admin email editor', () => {
 
   test('The editor page shows the live preview and saves', async ({ page, context }) => {
     const [name, value] = adminCookie.split('=')
-    await context.addCookies([{ name, value, url: 'http://localhost:3000' }])
+    await context.addCookies([{ name, value, url: BASE_URL }])
     await page.goto(`/admin/emails/templates/${TEMPLATE}/`)
     await expect(page.getByRole('heading', { name: 'Επιβεβαίωση αιτήματος' })).toBeVisible()
 

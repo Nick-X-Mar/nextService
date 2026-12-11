@@ -5,6 +5,7 @@ import { DynamoDBDocumentClient, PutCommand, UpdateCommand } from '@aws-sdk/lib-
 import { setAuthCookie } from './helpers'
 import { athensToday } from '../src/utils/athensTime'
 import { TABLES } from '../src/lib/tables'
+import { BASE_URL } from './base-url'
 
 /**
  * Fixtures for the winner-only PII spec.
@@ -19,7 +20,6 @@ import { TABLES } from '../src/lib/tables'
  * fixtures created are ever written.
  */
 
-const BASE_URL = 'http://localhost:3000'
 export const PASSWORD = 'TestPass123'
 
 const ddb = DynamoDBDocumentClient.from(

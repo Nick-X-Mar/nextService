@@ -3,6 +3,7 @@ import { createECDH, randomBytes } from 'crypto'
 import { cookie, newClient, newGarage, signInGarage } from './E-helpers'
 import { newGuest } from './b-helpers'
 import { pushSubscriptionsOf } from './dynamo-helpers'
+import { BASE_URL } from './base-url'
 
 /**
  * The site as an installed app (src/app/manifest.ts, public/sw.js) and its
@@ -269,7 +270,7 @@ test.describe('Push subscriptions', () => {
     await expect.poll(() => pushSubscriptionsOf('garage', garage.id)).toEqual([sub.endpoint])
 
     await page.getByRole('button', { name: 'Αποσύνδεση' }).first().click()
-    await page.waitForURL('http://localhost:3000/')
+    await page.waitForURL(`${BASE_URL}/`)
     await expect.poll(() => pushSubscriptionsOf('garage', garage.id)).toEqual([])
   })
 
