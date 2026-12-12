@@ -6,6 +6,7 @@ import { withMetrics } from '@/utils/withMetrics'
 import { isKnownIcon } from '@/lib/icons'
 import { TABLES } from '@/lib/tables'
 import { revalidateOfferPages } from '@/lib/offers'
+import { notifyIndexNow } from '@/lib/indexnow'
 
 // GET — single deal
 async function _GET(
@@ -66,14 +67,22 @@ async function _PUT(
       }
     }
 
-    await dynamoDB.send(new UpdateCommand({
+    const updated = await dynamoDB.send(new UpdateCommand({
       TableName: TABLES.HotDeals,
       Key: { dealId },
       UpdateExpression: `SET ${updateParts.join(', ')}`,
       ExpressionAttributeValues: values,
-      ...(Object.keys(names).length > 0 ? { ExpressionAttributeNames: names } : {})
+      ...(Object.keys(names).length > 0 ? { ExpressionAttributeNames: names } : {}),
+      ReturnValues: 'ALL_OLD'
     }))
     revalidateOfferPages()
+    // A changed slug moves the page: the old address goes too.
+    const oldSlug = updated.Attributes?.slug as string | undefined
+    const newSlug = (body.slug as string | undefined) ?? oldSlug
+    await notifyIndexNow([
+      ...[oldSlug, newSlug].filter((x): x is string => !!x).map((x) => `/offer/${x}/`),
+      '/',
+    ])
 
     return NextResponse.json({ success: true })
   } catch (error) {
@@ -91,11 +100,14 @@ async function _DELETE(
     await ensureHotDealsTable()
     const { dealId } = await params
 
-    await dynamoDB.send(new DeleteCommand({
+    const deleted = await dynamoDB.send(new DeleteCommand({
       TableName: TABLES.HotDeals,
-      Key: { dealId }
+      Key: { dealId },
+      ReturnValues: 'ALL_OLD'
     }))
     revalidateOfferPages()
+    const slug = deleted.Attributes?.slug as string | undefined
+    await notifyIndexNow([...(slug ? [`/offer/${slug}/`] : []), '/'])
 
     return NextResponse.json({ success: true })
   } catch (error) {

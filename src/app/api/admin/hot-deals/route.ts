@@ -7,6 +7,7 @@ import { withMetrics } from '@/utils/withMetrics'
 import { isKnownIcon } from '@/lib/icons'
 import { TABLES } from '@/lib/tables'
 import { revalidateOfferPages } from '@/lib/offers'
+import { notifyIndexNow } from '@/lib/indexnow'
 
 // GET — list all deals (sorted by sortOrder)
 async function _GET() {
@@ -74,6 +75,8 @@ async function _POST(request: NextRequest) {
       Item: deal
     }))
     revalidateOfferPages()
+    // The homepage lists the deals too.
+    await notifyIndexNow([`/offer/${slug}/`, '/'])
 
     return NextResponse.json({ success: true, deal })
   } catch (error) {

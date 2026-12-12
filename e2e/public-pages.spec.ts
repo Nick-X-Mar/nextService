@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { registerClient, loginViaAPI, setAuthCookie } from './helpers'
+import { INDEXNOW_KEY } from '../src/lib/indexnow'
+import { loginAdmin } from './E-helpers'
 
 /**
  * Browser-level checks for the public pages: the one accordion rule the whole app
@@ -220,5 +222,40 @@ test.describe('Completed-job pages', () => {
     await expect(dot(1)).toHaveAttribute('aria-current', 'true')
     await section.getByRole('button', { name: 'Προηγούμενη εργασία' }).click()
     await expect(dot(deals.length)).toHaveAttribute('aria-current', 'true')
+  })
+})
+
+test.describe('IndexNow', () => {
+  // Bing fetches the key from the site root before it accepts a submission
+  // (src/lib/indexnow.ts); without the file every submission is a 403.
+  test('The key file is served at the root and holds the key', async ({ request }) => {
+    const res = await request.get(`/${INDEXNOW_KEY}.txt`, { maxRedirects: 0 })
+    expect(res.status()).toBe(200)
+    expect((await res.text()).trim()).toBe(INDEXNOW_KEY)
+  })
+
+  // Each write also tells IndexNow (a no-op off production): reading the old
+  // slug back from the write must not get in the way of the write itself.
+  test('The admin can still add, rename and remove a deal', async ({ request }) => {
+    const Cookie = await loginAdmin(request)
+    const stamp = Date.now()
+    const created = await request.post('/api/admin/hot-deals/', {
+      headers: { Cookie },
+      data: { title: `E2E IndexNow ${stamp}`, category: 'service', isActive: false },
+    })
+    expect(created.status()).toBe(200)
+    const { deal } = await created.json()
+    try {
+      const renamed = await request.put(`/api/admin/hot-deals/${deal.dealId}/`, {
+        headers: { Cookie },
+        data: { slug: `e2e-indexnow-${stamp}` },
+      })
+      expect(renamed.status()).toBe(200)
+      const read = await request.get(`/api/admin/hot-deals/${deal.dealId}/`, { headers: { Cookie } })
+      expect((await read.json()).slug).toBe(`e2e-indexnow-${stamp}`)
+    } finally {
+      const removed = await request.delete(`/api/admin/hot-deals/${deal.dealId}/`, { headers: { Cookie } })
+      expect(removed.status()).toBe(200)
+    }
   })
 })
