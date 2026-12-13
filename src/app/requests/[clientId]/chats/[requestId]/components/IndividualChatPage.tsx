@@ -501,7 +501,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                   <button
                     onClick={() => navigate(`/requests/${clientId}/chats/`)}
                     disabled={isNavigating(`/requests/${clientId}/chats/`)}
-                    className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-60"
+                    className="w-11 h-11 -m-1 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-60"
                   >
                     {isNavigating(`/requests/${clientId}/chats/`)
                       ? <Spinner size="md" className="text-on-surface" />
@@ -603,7 +603,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                       <button
                         onClick={() => navigate(`/requests/${clientId}/chats/`)}
                         disabled={isNavigating(`/requests/${clientId}/chats/`)}
-                        className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors md:hidden disabled:opacity-60"
+                        className="w-11 h-11 -m-1 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors md:hidden disabled:opacity-60"
                       >
                         {isNavigating(`/requests/${clientId}/chats/`)
                           ? <Spinner size="md" className="text-on-surface" />
@@ -772,6 +772,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                               }
                             }}
                             placeholder={attachments.hasPending ? 'Προσθέστε λεζάντα (προαιρετικά)...' : 'Γράψτε μήνυμα...'}
+                aria-label={attachments.hasPending ? 'Λεζάντα φωτογραφίας' : 'Μήνυμα'}
                             rows={1}
                             maxLength={MAX_CHAT_MESSAGE_LENGTH}
                             className="w-full bg-surface-container-low border-0 rounded-2xl px-4 py-2.5 text-sm font-medium text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all resize-none max-h-24"

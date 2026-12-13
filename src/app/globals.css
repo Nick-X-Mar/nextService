@@ -62,6 +62,9 @@ html[data-consent-settled] [data-consent-banner] {
      a second row and shift the page when they snap back. */
   width: 1em;
   height: 1em;
+  /* An icon beside a long line in a flex row was squeezed to a sliver (the
+     register page's «info» showed half a circle). */
+  flex-shrink: 0;
   overflow: hidden;
   white-space: nowrap;
   word-wrap: normal;
@@ -195,6 +198,9 @@ input[type='number']::-webkit-outer-spin-button {
   --rdp-accent-color: theme('colors.primary');
   --rdp-accent-background-color: theme('colors.primary-fixed');
   --rdp-today-color: theme('colors.primary');
+  /* The month arrows: 44px to the finger (its default is 36). */
+  --rdp-nav_button-width: 2.75rem;
+  --rdp-nav_button-height: 2.75rem;
 }
 
 /*

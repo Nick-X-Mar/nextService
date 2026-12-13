@@ -90,18 +90,17 @@ export default function BottomNav() {
                 {!!item.badge && item.badge > 0 && (
                   <span
                     aria-label={`${item.badge} ${item.badgeLabel ?? 'νέα'}`}
-                    className="absolute -top-1 -right-2 bg-primary text-on-primary text-[9px] font-bold leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center"
+                    className="absolute -top-1 -right-2 bg-primary text-on-primary text-[10px] font-bold leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center"
                   >
                     {item.badge > 9 ? '9+' : item.badge}
                   </span>
                 )}
               </span>
-              {/* Below 390px the garage's five Greek labels don't fit at the
-                  normal size — at 360px, the most common Android width,
-                  ΠΡΟΣΦΟΡΕΣ and ΜΗΝΥΜΑΤΑ ended in an ellipsis — so they drop a
-                  point and give up their letter spacing. From 390px up
-                  (current iPhones) nothing changes. */}
-              <span className="font-body text-[9px] tracking-normal min-[390px]:text-[10px] min-[390px]:tracking-[0.05em] uppercase font-bold mt-1 max-w-full truncate">
+              {/* 10px, the app's smallest label (9px was below what reads on a
+                  phone). Below 390px the five Greek labels fit only without
+                  letter spacing — at 360px, the most common Android width,
+                  ΠΡΟΣΦΟΡΕΣ and ΜΗΝΥΜΑΤΑ ended in an ellipsis with it. */}
+              <span className="font-body text-[10px] tracking-normal min-[390px]:tracking-[0.05em] uppercase font-bold mt-1 max-w-full truncate">
                 {item.label}
               </span>
             </Link>

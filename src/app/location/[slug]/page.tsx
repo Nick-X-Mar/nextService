@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Breadcrumb from '@/components/content/Breadcrumb'
 import { notFound } from 'next/navigation'
 import Icon from '@/components/ui/Icon'
 import PlusVat from '@/components/PlusVat'
@@ -141,23 +142,7 @@ export default async function LocationPage({ params }: PageProps) {
       <div className="min-h-screen bg-surface pb-16">
         <div className="max-w-4xl mx-auto px-5 md:px-8 pt-8">
           {/* Breadcrumb — visible, matching the schema above */}
-          <nav aria-label="Διαδρομή πλοήγησης" className="mb-6">
-            <ol className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
-              <li>
-                <Link href="/" className="hover:text-primary transition-colors">
-                  Αρχική
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link href="/locations/" className="hover:text-primary transition-colors">
-                  Περιοχές
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li className="text-primary">{area.name}</li>
-            </ol>
-          </nav>
+          <Breadcrumb trail={[{ name: 'Περιοχές', href: '/locations/' }]} label={area.name} />
 
           <header className="mb-8">
             <h1 className="text-4xl font-black tracking-tight text-on-surface sm:text-5xl">
@@ -300,7 +285,7 @@ export default async function LocationPage({ params }: PageProps) {
                   <li key={a.slug}>
                     <Link
                       href={`/location/${a.slug}/`}
-                      className="inline-block border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-container px-4 py-2 rounded-lg text-sm font-bold transition-colors duration-200"
+                      className="inline-flex items-center min-h-11 border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-container px-4 py-2 rounded-lg text-sm font-bold transition-colors duration-200"
                     >
                       {a.name}
                     </Link>

@@ -192,7 +192,7 @@ export default function HeroSection() {
                     onClick={toggleMenu}
                     aria-label={isOpen ? 'Κλείσιμο επιλογών' : 'Άνοιγμα επιλογών'}
                     aria-expanded={isOpen}
-                    className="w-9 h-10 mb-2.5 flex-shrink-0 rounded-lg text-on-surface-variant flex items-center justify-center hover:bg-surface-container-high active:scale-95 transition-colors"
+                    className="w-10 h-10 mb-2.5 flex-shrink-0 rounded-lg text-on-surface-variant flex items-center justify-center hover:bg-surface-container-high active:scale-95 transition-colors"
                   >
                     <Icon name={isOpen ? 'expand_less' : 'expand_more'} size="md" />
                   </button>

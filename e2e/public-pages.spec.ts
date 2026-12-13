@@ -12,32 +12,48 @@ import { loginAdmin } from './E-helpers'
 test.describe('FAQ accordion', () => {
   test('Opening one answer closes the previous one', async ({ page }) => {
     await page.goto('/faq/')
-    const cards = page.locator('[role="button"][aria-expanded]')
+    const cards = page.locator('[data-expandable]')
+    const toggle = (i: number) => cards.nth(i).locator('button[aria-expanded]')
     await expect(cards.first()).toBeVisible()
 
     await cards.nth(0).click()
-    await expect(cards.nth(0)).toHaveAttribute('aria-expanded', 'true')
+    await expect(toggle(0)).toHaveAttribute('aria-expanded', 'true')
 
     await cards.nth(1).click()
-    await expect(cards.nth(1)).toHaveAttribute('aria-expanded', 'true')
+    await expect(toggle(1)).toHaveAttribute('aria-expanded', 'true')
     // The rule: one open at a time.
-    await expect(cards.nth(0)).toHaveAttribute('aria-expanded', 'false')
+    await expect(toggle(0)).toHaveAttribute('aria-expanded', 'false')
   })
 
   test('Only the arrow closes an open card', async ({ page }) => {
     await page.goto('/faq/')
-    const card = page.locator('[role="button"][aria-expanded]').first()
+    const card = page.locator('[data-expandable]').first()
+    const toggle = card.locator('button[aria-expanded]')
 
     await card.click()
-    await expect(card).toHaveAttribute('aria-expanded', 'true')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
     // Clicking the open card again must NOT collapse it — that was the behaviour
     // that kept snapping cards shut while people were reading them.
-    await card.click()
-    await expect(card).toHaveAttribute('aria-expanded', 'true')
+    await card.locator('h3').click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
-    await card.getByRole('button', { name: 'Κλείσιμο' }).click()
-    await expect(card).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('A screen reader gets the question as a button and the answer as text', async ({ page }) => {
+    await page.goto('/faq/')
+    const card = page.locator('[data-expandable]').first()
+    const question = (await card.locator('h3').innerText()).trim()
+    const toggle = page.getByRole('button', { name: question, exact: true })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.press('Enter')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    // The answer is plain text beside the button, not inside it.
+    const body = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`)
+    await expect(body).toBeVisible()
+    await expect(body.getByRole('button')).toHaveCount(0)
   })
 
   test('Answers stay in the HTML while collapsed, for crawlers', async ({ page }) => {
@@ -72,7 +88,7 @@ test.describe('Public copy', () => {
     await page.goto('/faq/')
     // The answers ship collapsed (present in the HTML, hidden by CSS), so open the
     // coverage question before asserting the reader can actually see it.
-    const coverage = page.locator('[role="button"][aria-expanded]', {
+    const coverage = page.locator('[data-expandable]', {
       hasText: 'Σε ποιες περιοχές λειτουργείτε;',
     }).first()
     await coverage.click()

@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { styles } from '@/styles/styles'
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import Image from 'next/image'
@@ -76,12 +78,9 @@ export default function OfferDetailPage({ initialOffer }: OfferDetailPageProps) 
       <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4">
         <Icon name="search_off" size="lg" className="text-on-surface-variant/30" />
         <p className="text-on-surface-variant">Η εργασία δεν βρέθηκε</p>
-        <button
-          onClick={() => router.push('/')}
-          className="text-primary font-bold text-sm"
-        >
+        <Link href="/" className={`${styles.linkStandalone} text-sm`}>
           Επιστροφή στην αρχική
-        </button>
+        </Link>
       </div>
     )
   }
@@ -94,13 +93,13 @@ export default function OfferDetailPage({ initialOffer }: OfferDetailPageProps) 
           <button
             onClick={() => router.back()}
             aria-label="Πίσω"
-            className="flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors"
+            className="flex items-center justify-center w-11 h-11 -ml-2.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
           >
             <Icon name="arrow_back" size="md" />
           </button>
           <button
             onClick={handleShare}
-            className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors px-3 py-2 rounded-xl hover:bg-surface-container-high"
+            className="flex items-center gap-2 min-h-11 text-on-surface-variant hover:text-on-surface transition-colors px-3 rounded-xl hover:bg-surface-container-high"
           >
             <Icon name={shared ? 'check' : 'share'} size="md" />
             <span className="text-sm font-medium">

@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/Spinner'
+import { styles } from '@/styles/styles'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
+import { useNavigation } from '@/hooks/useNavigation'
 import { clearFormData } from '@/utils/formStorage'
 import NewRequestBell from './NewRequestBell'
 // Imported, not linked from /images/: the build gives an imported file a hashed
@@ -20,7 +22,8 @@ export default function TopHeader() {
   const { userType, client, garage, logout } = useAuth()
   const { run, isPending } = useAsyncTask()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const router = useRouter()
+  const { navigate, isNavigating } = useNavigation()
+  const NEW_REQUEST = '/?open=1'
   const pathname = usePathname()
 
   const isLanding = pathname === '/'
@@ -35,7 +38,8 @@ export default function TopHeader() {
         {/* Left: Logo */}
         <div className="flex items-center gap-3">
           <button
-            className="md:hidden p-2 rounded-full hover:bg-surface-container transition-colors active:scale-95"
+            // 44px; the negative margin keeps the icon where the 40px button had it.
+            className="md:hidden p-2.5 -m-0.5 rounded-full hover:bg-surface-container transition-colors active:scale-95"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Κλείσιμο μενού' : 'Μενού'}
             aria-expanded={mobileMenuOpen}
@@ -58,13 +62,13 @@ export default function TopHeader() {
           {/* Guests still see Αρχική + Επαγγελματίες links */}
           {(!userType || userType === 'guest') && (
             <>
-              <Link href="/" className={`${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
+              <Link href="/" className={`${styles.hitArea} ${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
                 Αρχική
               </Link>
-              <Link href="/register-professional/" className={`${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
+              <Link href="/register-professional/" className={`${styles.hitArea} ${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
                 Επαγγελματίες
               </Link>
-              <Link href="/app/" className={`browser-only ${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
+              <Link href="/app/" className={`browser-only ${styles.hitArea} ${isLanding ? 'text-white/80 hover:text-white' : 'text-secondary hover:text-on-surface'} transition-colors`}>
                 Εφαρμογή
               </Link>
             </>
@@ -73,15 +77,16 @@ export default function TopHeader() {
               navigation item lives in the sidebar / bottom nav. */}
           {userType === 'client' && client && (
             <button
-              onClick={() => { clearFormData(); router.push('/?open=1') }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-bold shadow-md active:scale-95 transition-all"
+              onClick={() => { clearFormData(); navigate(NEW_REQUEST) }}
+              disabled={isNavigating(NEW_REQUEST)}
+              className="inline-flex items-center gap-2 min-h-11 px-4 rounded-lg bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-bold shadow-md active:scale-95 transition-all"
             >
-              <Icon name="add_circle" size="sm" filled />
+              {isNavigating(NEW_REQUEST) ? <Spinner size="sm" /> : <Icon name="add_circle" size="sm" filled />}
               Νέο Αίτημα
             </button>
           )}
           {userType === 'garage' && garage && (
-            <Link href={`/garage-dashboard/${garage.id}/`} className="text-secondary hover:text-on-surface transition-colors">
+            <Link href={`/garage-dashboard/${garage.id}/`} className={`${styles.hitArea} text-secondary hover:text-on-surface transition-colors`}>
               Πίνακας Συνεργείου
             </Link>
           )}
@@ -93,7 +98,7 @@ export default function TopHeader() {
             <>
               <Link
                 href="/login/"
-                className={`px-5 py-2 rounded-lg text-sm font-bold active:scale-95 transition-all ${isLanding ? 'bg-white/20 backdrop-blur-sm text-white border border-white/30 hover:bg-white/30' : 'bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-md'}`}
+                className={`inline-flex items-center min-h-11 px-5 rounded-lg text-sm font-bold active:scale-95 transition-all ${isLanding ? 'bg-white/20 backdrop-blur-sm text-white border border-white/30 hover:bg-white/30' : 'bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-md'}`}
               >
                 Σύνδεση
               </Link>
@@ -162,7 +167,7 @@ export default function TopHeader() {
             </>
           )}
           {userType === 'client' && client && (
-            <button onClick={() => { setMobileMenuOpen(false); clearFormData(); router.push('/?open=1') }} className="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-container transition-colors w-full">
+            <button onClick={() => { setMobileMenuOpen(false); clearFormData(); navigate(NEW_REQUEST) }} className="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-container transition-colors w-full">
               <Icon name="add_circle" className="text-primary" filled />
               <span className="font-medium">Νέο Αίτημα</span>
             </button>

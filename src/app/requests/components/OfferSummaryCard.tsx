@@ -65,7 +65,7 @@ export default function OfferSummaryCard({ offer, index, isLast, onClick }: Offe
             {offer.garage?.companyName || `Προσφορά ${index + 1}`}
           </p>
           {isAccepted && (
-            <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[9px] font-bold uppercase tracking-wider flex-shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
               Αποδεκτή
             </span>
           )}

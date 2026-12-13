@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import Icon from '@/components/ui/Icon'
 
 /**
@@ -10,6 +10,12 @@ import Icon from '@/components/ui/Icon'
  * right **closes** it, and opening another card closes this one (the parent holds a
  * single open id). A card that also collapsed on any click kept shutting itself while
  * the user was reading — mid-sentence, mid-tap on a date, mid-reach for a button.
+ *
+ * For a keyboard and a screen reader the arrow is the control: a button named after
+ * the card (`label`) that says whether it is expanded. The card itself is not a
+ * button. It used to be one, with that name, and a screen reader then announced
+ * the question alone and never the answer, and read the offer card's own buttons
+ * as part of one big button.
  */
 interface ExpandableCardProps {
   isOpen: boolean
@@ -52,21 +58,15 @@ export default function ExpandableCard({
         ? 'border-primary/30 bg-surface-container-lowest shadow-md'
         : 'border-outline-variant/10 bg-surface-container hover:border-primary/20'}`
 
+  const bodyId = useId()
+  const toggle = () => { if (isOpen) onClose(); else onOpen() }
+
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-expanded={isOpen}
-      aria-label={label}
+      data-expandable
+      data-open={isOpen}
       onClick={() => { if (!isOpen) onOpen() }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          if (isOpen) onClose()
-          else onOpen()
-        }
-      }}
-      className={`rounded-2xl overflow-hidden transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${toneClasses} ${className}`}
+      className={`rounded-2xl overflow-hidden transition-all duration-200 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-primary ${isOpen ? '' : 'cursor-pointer'} ${toneClasses} ${className}`}
     >
       <div className="flex items-start justify-between gap-3 px-5 py-4">
         <div className="min-w-0 flex-1">{header}</div>
@@ -74,11 +74,14 @@ export default function ExpandableCard({
           type="button"
           onClick={(event) => {
             event.stopPropagation()
-            if (isOpen) onClose()
-            else onOpen()
+            toggle()
           }}
-          aria-label={isOpen ? 'Κλείσιμο' : 'Άνοιγμα'}
-          className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95 ${
+          aria-expanded={isOpen}
+          aria-controls={bodyId}
+          aria-label={label ?? (isOpen ? 'Κλείσιμο' : 'Άνοιγμα')}
+          // 44px to the finger; the negative margin keeps the header's height
+          // what it was with the 32px circle.
+          className={`w-11 h-11 -my-1.5 -mr-2 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95 focus:outline-none ${
             tone === 'glass'
               ? 'text-white/70 hover:bg-white/10 hover:text-white'
               : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -89,7 +92,7 @@ export default function ExpandableCard({
       </div>
 
       {(isOpen || keepMounted) && (
-        <div hidden={!isOpen} className={`px-5 pb-5 ${bodyClassName}`}>
+        <div id={bodyId} hidden={!isOpen} className={`px-5 pb-5 ${bodyClassName}`}>
           {children}
         </div>
       )}

@@ -156,8 +156,8 @@ export default function RequestDetailsPanel({ request, onUpdate, allowEdit = tru
                 e.stopPropagation()
                 setIsEditing(!isEditing)
               }}
-              aria-label="Επεξεργασία"
-              className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors"
+              aria-label="Επεξεργασία στοιχείων αιτήματος"
+              className="w-11 h-11 -my-2 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors"
             >
               <Icon name="edit" size="sm" className="text-on-surface-variant" />
             </button>
@@ -168,8 +168,9 @@ export default function RequestDetailsPanel({ request, onUpdate, allowEdit = tru
               e.stopPropagation()
               setIsExpanded(!isExpanded)
             }}
-            aria-label={isExpanded ? 'Κλείσιμο' : 'Άνοιγμα'}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors active:scale-95"
+            aria-label="Λεπτομέρειες αιτήματος"
+            aria-expanded={isExpanded}
+            className="w-11 h-11 -my-2 -mr-1.5 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors active:scale-95"
           >
             <Icon name={isExpanded ? 'expand_less' : 'expand_more'} size="md" />
           </button>

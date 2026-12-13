@@ -88,7 +88,8 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
         )
       } else {
         out.push(
-          <Link key={key} href={target.href} className="text-primary font-medium hover:underline">
+          // A phone number broke across lines («211 800 / 4496»).
+          <Link key={key} href={target.href} className={`text-primary font-medium hover:underline ${/^tel:/i.test(target.href) ? 'whitespace-nowrap' : ''}`}>
             {label}
           </Link>
         )

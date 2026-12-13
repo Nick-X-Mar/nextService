@@ -27,7 +27,7 @@ export default function SegmentedControl({
   // `leading-tight` lets a label take a second line rather than overflow.
   const sizeClasses = {
     sm: 'py-1.5 px-2 sm:px-3 text-xs',
-    md: 'py-2.5 px-2 sm:px-4 text-sm',
+    md: 'min-h-11 py-2.5 px-2 sm:px-4 text-sm',
     lg: 'py-3 px-4 sm:px-6 text-base'
   }
 

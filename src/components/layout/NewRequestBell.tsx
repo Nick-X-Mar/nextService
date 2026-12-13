@@ -72,7 +72,7 @@ export default function NewRequestBell() {
           className={count > 0 ? 'text-primary animate-[pulse_1.5s_ease-in-out_3]' : 'text-on-surface-variant'}
         />
         {count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-tertiary text-white text-[9px] font-black leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 bg-tertiary text-white text-[10px] font-black leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center">
             {count > 9 ? '9+' : count}
           </span>
         )}

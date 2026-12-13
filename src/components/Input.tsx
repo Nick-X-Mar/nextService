@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useId } from 'react'
 import { styles } from '@/styles/styles'
 
 interface InputProps {
@@ -20,6 +20,8 @@ interface InputProps {
   minLength?: number
   pattern?: string
   autoComplete?: string
+  /** The field's name when its label is drawn outside (`label` absent). */
+  ariaLabel?: string
 }
 
 export default function Input({
@@ -38,8 +40,13 @@ export default function Input({
   maxLength,
   minLength,
   pattern,
-  autoComplete
+  autoComplete,
+  ariaLabel,
 }: InputProps) {
+  // Without an id from the caller the label was tied to nothing (a screen
+  // reader announced a bare «edit text») and the error to `undefined-error`.
+  const ownId = useId()
+  const fieldId = id ?? ownId
   const sizeClasses = {
     sm: '!h-10 text-sm',
     md: '',
@@ -57,13 +64,14 @@ export default function Input({
   return (
     <div className="w-full space-y-2">
       {label && (
-        <label htmlFor={id} className={styles.label}>
+        <label htmlFor={fieldId} className={styles.label}>
           {label}
           {required && <span className="text-tertiary ml-1">*</span>}
         </label>
       )}
       <input
-        id={id}
+        id={fieldId}
+        aria-label={label ? undefined : ariaLabel}
         type={type}
         value={value}
         onChange={handleChange}
@@ -77,11 +85,11 @@ export default function Input({
         autoComplete={autoComplete}
         className={inputClasses}
         aria-invalid={error ? 'true' : 'false'}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error ? `${fieldId}-error` : undefined}
       />
       {error && (
         <p
-          id={id ? `${id}-error` : undefined}
+          id={`${fieldId}-error`}
           className="text-xs text-error font-medium"
           role="alert"
         >

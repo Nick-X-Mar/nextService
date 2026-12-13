@@ -123,7 +123,7 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
               ? outcome.message
               : 'Ο σύνδεσμος είναι ελλιπής. Ανοίξτε τον ξανά από το email που λάβατε.'}
           </p>
-          <Link href="/login/" className={styles.linkText}>
+          <Link href="/login/" className={styles.linkStandalone}>
             Μετάβαση στη σύνδεση
           </Link>
         </div>
@@ -260,7 +260,7 @@ function MergedElsewhere() {
           </button>
         </form>
         <div className="mt-4">
-          <Link href="/forgot-password/" className={styles.linkText}>
+          <Link href="/forgot-password/" className={styles.linkStandalone}>
             Ξεχάσατε τον κωδικό;
           </Link>
         </div>

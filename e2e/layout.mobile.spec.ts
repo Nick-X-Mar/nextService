@@ -224,6 +224,32 @@ test('The hot deals move under a finger, and the page still scrolls over them', 
   await expect(first).toHaveAttribute('aria-current', 'true')
 })
 
+test('A hot deal that opens keeps its price in view, and each job is read once', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#offers')
+  await section.scrollIntoViewIfNeeded()
+  await expect(section.getByRole('button', { name: 'Εργασία 1', exact: true })).toHaveAttribute('aria-current', 'true', { timeout: 30_000 })
+  await scrollSettled(page)
+
+  // The middle card opens by itself after 2s; its link then shows.
+  const link = section.getByRole('link', { name: /^Δες την εργασία/ }).first()
+  await expect(link).toBeInViewport({ timeout: 10_000 })
+  await page.waitForTimeout(700) // the fold's transition
+  // The «Τι περιλάμβανε» panel used to slide over the price on a phone.
+  const centred = await section.locator('span.text-3xl').evaluateAll((els) => {
+    const mid = window.innerWidth / 2
+    const el = els.find((e) => { const r = e.getBoundingClientRect(); return r.left < mid && r.right > mid })!
+    const r = el.getBoundingClientRect()
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return !!hit && (el === hit || el.contains(hit))
+  })
+  expect(centred, 'the open card\'s price is covered').toBe(true)
+
+  // The copies either side of the row are for the endless swipe only.
+  const jobs = await section.getByRole('button', { name: /^Εργασία \d+$/ }).count()
+  await expect(section.getByRole('heading', { level: 3, name: 'Τι περιλάμβανε' })).toHaveCount(jobs)
+})
+
 test('The offer page leaves the footer reachable under its sticky button', async ({ page }) => {
   await page.goto('/offer/set_disk_all_cars/')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

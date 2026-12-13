@@ -181,7 +181,7 @@ export default function AvailabilityGrid({
                       onClick={() => toggleHourEverywhere(hour)}
                       disabled={disabled}
                       title={rowOpen ? 'Καθαρισμός σε όλες τις μέρες' : 'Επιλογή σε όλες τις μέρες'}
-                      className={`w-14 rounded-lg py-1.5 text-[11px] font-bold transition-colors disabled:cursor-not-allowed ${
+                      className={`w-14 min-h-11 rounded-lg py-1.5 text-[11px] font-bold transition-colors disabled:cursor-not-allowed ${
                         rowOpen
                           ? 'bg-green-100 text-green-800 hover:bg-green-200'
                           : 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'
@@ -214,7 +214,7 @@ export default function AvailabilityGrid({
                           }}
                           aria-pressed={available}
                           aria-label={`${date} ${hour} ${available ? 'επιλεγμένη' : 'μη επιλεγμένη'}`}
-                          className={`h-9 w-14 touch-none rounded-lg text-xs font-bold transition-colors disabled:cursor-not-allowed ${
+                          className={`h-11 w-14 touch-none rounded-lg text-xs font-bold transition-colors disabled:cursor-not-allowed ${
                             available
                               ? 'bg-green-100 text-green-700 hover:bg-green-200'
                               : 'bg-surface-container text-on-surface-variant/40 hover:bg-surface-container-high'

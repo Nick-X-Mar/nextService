@@ -10,6 +10,7 @@ import {
 } from '@/lib/price-catalog'
 import type { PriceCrumb } from '../price-seo'
 import RequestQuoteButton from './RequestQuoteButton'
+import Breadcrumb from '@/components/content/Breadcrumb'
 
 /** The pieces the price pages (/kostos/) share. All of it is server-rendered. */
 
@@ -18,27 +19,9 @@ const TH = 'px-4 py-3 text-left text-[10px] font-bold uppercase tracking-[0.1em]
 
 /** The visible breadcrumb: the same steps as the page's BreadcrumbList. */
 export function PriceCrumbs({ crumbs }: { crumbs: PriceCrumb[] }) {
-  return (
-    <nav aria-label="Διαδρομή πλοήγησης" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
-        {crumbs.map((crumb, i) => {
-          const last = i === crumbs.length - 1
-          return (
-            <li key={crumb.path} className="flex items-center gap-1.5">
-              {i > 0 && <span aria-hidden="true">/</span>}
-              {last ? (
-                <span className="text-primary">{crumb.name}</span>
-              ) : (
-                <Link href={crumb.path} className="transition-colors hover:text-primary">
-                  {crumb.name}
-                </Link>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
-  )
+  // The first crumb is the homepage, which Breadcrumb puts in itself.
+  const trail = crumbs.slice(1, -1).map((c) => ({ name: c.name, href: c.path }))
+  return <Breadcrumb trail={trail} label={crumbs[crumbs.length - 1].name} />
 }
 
 /** The page's one figure: what the job usually costs from, and what that is drawn from. */
@@ -107,7 +90,8 @@ export function BrandTable({ brands, jobSlug, caption }: {
                 <th scope="row" className="px-4 py-2 pl-8 text-left font-medium">
                   <Link
                     href={`/kostos/${jobSlug}/${model.slug}/`}
-                    className="font-bold text-primary underline-offset-2 hover:underline"
+                    // The row is the tap area, not the 17px of text.
+                    className="relative font-bold text-primary underline-offset-2 hover:underline before:absolute before:-inset-y-3 before:-inset-x-2 before:content-['']"
                   >
                     {model.brandName} {model.name}
                   </Link>
@@ -217,7 +201,7 @@ export function PriceLinks({ title, links }: { title: string; links: { label: st
           <li key={link.href}>
             <Link
               href={link.href}
-              className="inline-flex items-center rounded-full border border-outline-variant/30 bg-surface-container-lowest px-4 py-2 text-sm font-bold text-on-surface transition-colors duration-200 hover:bg-surface-container"
+              className="inline-flex items-center min-h-11 rounded-full border border-outline-variant/30 bg-surface-container-lowest px-4 py-2 text-sm font-bold text-on-surface transition-colors duration-200 hover:bg-surface-container"
             >
               {link.label}
             </Link>

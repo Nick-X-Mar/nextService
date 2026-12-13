@@ -245,18 +245,18 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
               </div>
 
               {/* Vehicle Spec Bento Grid */}
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Μάρκα</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.brand || '-'}</span>
+              <div className={`${styles.specGrid} mb-4`}>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Μάρκα</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.brand || '-'}</span>
                 </div>
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Μοντέλο</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.model || '-'}</span>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Μοντέλο</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.model || '-'}</span>
                 </div>
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Έτος</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.year || '-'}</span>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Έτος</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.year || '-'}</span>
                 </div>
               </div>
 
@@ -292,7 +292,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
                     href={telHref(offer.serviceRequest.client.phoneNumber)}
                     onClick={(e) => e.stopPropagation()}
                     aria-label="Κλήση πελάτη"
-                    className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 hover:bg-primary/20 transition-colors duration-200 active:scale-95"
+                    className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 hover:bg-primary/20 transition-colors duration-200 active:scale-95"
                   >
                     <Icon name="call" size="sm" filled />
                   </a>
@@ -302,7 +302,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
                     href={`mailto:${offer.serviceRequest.client.email}`}
                     onClick={(e) => e.stopPropagation()}
                     aria-label="Email στον πελάτη"
-                    className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 hover:bg-primary/20 transition-colors duration-200 active:scale-95"
+                    className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 hover:bg-primary/20 transition-colors duration-200 active:scale-95"
                   >
                     <Icon name="mail" size="sm" filled />
                   </a>

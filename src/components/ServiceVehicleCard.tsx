@@ -163,7 +163,7 @@ export default function ServiceVehicleCard({
           <button
             type="button"
             onClick={onEditClick}
-            className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors"
+            className="w-11 h-11 -m-1 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors"
             aria-label="Επεξεργασία στοιχείων οχήματος"
           >
             <Icon name="edit" size="sm" className="text-on-surface-variant" />

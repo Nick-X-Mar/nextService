@@ -18,6 +18,7 @@ import { styles } from '@/styles/styles'
 import { OfferStatus, ServiceRequestStatus } from '@/types/statuses'
 import Icon from '@/components/ui/Icon'
 import { DayPicker } from 'react-day-picker'
+import { DAY_PICKER_LABELS } from '@/lib/day-picker'
 import { addDays, addMonths, isWeekend, format } from 'date-fns'
 import { el } from 'date-fns/locale'
 import 'react-day-picker/dist/style.css'
@@ -786,11 +787,13 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               when they actually say something. */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={`${styles.label} mb-2 block`}>
+              <label htmlFor="offer-amount" className={`${styles.label} mb-2 block`}>
                 Ποσό Προσφοράς χωρίς ΦΠΑ <span className="text-tertiary">*</span>
               </label>
               <input
+                id="offer-amount"
                 type="number"
+                inputMode="decimal"
                 value={offerAmount || ''}
                 onChange={(e) => handleOfferAmountChange(e.target.value)}
                 placeholder="Ποσό σε €, χωρίς ΦΠΑ"
@@ -802,8 +805,9 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
 
             {offerNumber && (
               <div>
-                <label className={`${styles.label} mb-2 block`}>Αριθμός Προσφοράς</label>
+                <label htmlFor="offer-number" className={`${styles.label} mb-2 block`}>Αριθμός Προσφοράς</label>
                 <input
+                  id="offer-number"
                   value={offerNumber}
                   readOnly
                   className={`${styles.input} !bg-surface-container !text-secondary`}
@@ -889,15 +893,8 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 today: '!font-bold !text-primary',
                 weekend: 'bg-primary-fixed/40 rounded-lg'
               }}
-              styles={{
-                root: { color: '#1b1c1c' },
-                caption_label: { color: '#1b1c1c', fontWeight: 700 },
-                nav_button: { color: '#8a5100' },
-                head_cell: { color: '#554434', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase' as const },
-                day: { color: '#1b1c1c', borderRadius: '8px' },
-                day_disabled: { color: '#e4e2e1' },
-                day_outside: { color: '#e4e2e1' }
-              }}
+              styles={{ caption_label: { fontWeight: 700 } }}
+              labels={DAY_PICKER_LABELS}
             />
           </div>
 
@@ -1003,7 +1000,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                         month: '2-digit',
                         year: 'numeric'
                       })}
-                      {alreadyAdded && <span className="text-[9px] uppercase tracking-wider">Προστέθηκε</span>}
+                      {alreadyAdded && <span className="text-[10px] uppercase tracking-wider">Προστέθηκε</span>}
                     </button>
                   )
                 })}

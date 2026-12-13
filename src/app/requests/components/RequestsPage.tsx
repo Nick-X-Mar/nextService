@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/Spinner'
@@ -383,6 +383,19 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
     activeTab === 'appointment' ? appointmentRequests :
     closedRequests
 
+  // A tab with nothing on the pages loaded so far may still have requests
+  // further back: a client with a long history was told «Δεν υπάρχουν ανοιχτά
+  // αιτήματα» while their open ones sat on the second page. So an empty tab
+  // fetches older pages by itself, up to five per visit to the tab.
+  const autoPages = useRef(0)
+  useEffect(() => { autoPages.current = 0 }, [activeTab])
+  useEffect(() => {
+    if (isLoading || isLoadingMore || !nextCursor || currentRequests.length > 0) return
+    if (autoPages.current >= 5) return
+    autoPages.current += 1
+    void loadMore()
+  }, [isLoading, isLoadingMore, nextCursor, currentRequests.length, loadMore])
+
   if (isLoading || isRegisteredUser === null) {
     return (
       <section className="bg-surface">
@@ -430,13 +443,15 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
 
         {!guestSessionEnded && (<>
         {/* Sticky tab bar */}
-        <div className="sticky top-16 z-40 bg-surface/80 backdrop-blur-md -mx-5 px-5 py-3 mb-6">
+        <div className="sticky top-16 z-40 bg-surface/80 backdrop-blur-md -mx-5 px-5 pb-3 mb-6">
           <div className="flex items-center justify-between border-b border-outline-variant/20">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative pb-3 text-sm font-bold tracking-tight transition-colors ${
+                aria-pressed={activeTab === tab.key}
+                // 44px tall: the bar's top padding moved into the button.
+                className={`relative pt-3 pb-3 min-h-11 text-sm font-bold tracking-tight transition-colors ${
                   activeTab === tab.key
                     ? 'text-primary'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -557,9 +572,15 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
                   />
                 </div>
                 <p className="text-sm text-on-surface-variant">
-                  {activeTab === 'open' && 'Δεν υπάρχουν ανοιχτά αιτήματα'}
-                  {activeTab === 'appointment' && 'Δεν υπάρχουν ενεργά ραντεβού'}
-                  {activeTab === 'closed' && 'Δεν υπάρχουν ολοκληρωμένα αιτήματα'}
+                  {isLoadingMore ? (
+                    <span className="inline-flex items-center gap-2"><Spinner size="sm" />Φόρτωση παλαιότερων αιτημάτων…</span>
+                  ) : (
+                    <>
+                      {activeTab === 'open' && 'Δεν υπάρχουν ανοιχτά αιτήματα'}
+                      {activeTab === 'appointment' && 'Δεν υπάρχουν ενεργά ραντεβού'}
+                      {activeTab === 'closed' && 'Δεν υπάρχουν ολοκληρωμένα αιτήματα'}
+                    </>
+                  )}
                 </p>
               </div>
             )

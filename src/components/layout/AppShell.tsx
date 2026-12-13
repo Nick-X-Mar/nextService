@@ -49,7 +49,10 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     isLanding ||
     pathname.startsWith('/offer/') ||
     pathname.startsWith('/location') ||
-    ['/about', '/faq', '/contact', '/terms', '/privacy', '/register-professional'].some(
+    // The price pages and the app page are public content too; they ended in
+    // the bare page with no footer and no way on to the rest of the site.
+    pathname.startsWith('/kostos') ||
+    ['/about', '/faq', '/contact', '/terms', '/privacy', '/register-professional', '/app'].some(
       (p) => pathname === p || pathname === `${p}/`
     )
   // Clients see the landing page as their "new request" entry point — the

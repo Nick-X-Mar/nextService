@@ -79,7 +79,9 @@ export default function ServiceCategoryModal({ isOpen, onClose, extraFormData, o
           >
             <div className="flex items-center gap-3">
               <Icon name={cat.icon} size="sm" className="text-on-surface-variant/60" />
-              <span className="text-sm font-bold text-on-surface">{cat.label}</span>
+              {/* text-left: a button centres its text, so a label that wrapped
+                  (Τοποθέτηση αισθητήρων…) sat centred among left-aligned ones. */}
+              <span className="text-sm font-bold text-on-surface text-left">{cat.label}</span>
             </div>
             {pendingCategory === cat.value
               ? <Spinner size="sm" className="text-primary" />

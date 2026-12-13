@@ -267,7 +267,7 @@ export default function ProfilePage({ clientId }: ProfilePageProps) {
         <div className={`${styles.card} mb-6 space-y-4`}>
           <h2 className={styles.cardTitle}>Εφαρμογή & ειδοποιήσεις</h2>
           <PushNotificationsSetting audience="client" />
-          <Link href="/app/" className={`${styles.linkText} inline-flex items-center gap-1 text-sm`}>
+          <Link href="/app/" className={`${styles.linkStandalone} gap-1 text-sm`}>
             <Icon name="install_mobile" size="sm" />
             Βάλε το NextService στην οθόνη σου
           </Link>

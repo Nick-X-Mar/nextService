@@ -89,20 +89,23 @@ export default function UserInfoSection({ client, onUpdate }: UserInfoSectionPro
   return (
     <div className={styles.card}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center">
+      <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-outline-variant/10">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 shrink-0 bg-surface-container rounded-lg flex items-center justify-center">
             <Icon name="person" filled className="text-primary" />
           </div>
-          <h2 className={`${styles.sectionTitle} mb-0`}>Στοιχεία Χρήστη</h2>
+          <h2 className={`${styles.sectionTitle} mb-0 max-sm:text-xl`}>Στοιχεία Χρήστη</h2>
         </div>
         {!isEditing && (
+          // Only the pencil on a phone: with its label it ran past the card's
+          // edge at 360px.
           <button
             onClick={() => setIsEditing(true)}
-            className={styles.btnOutline}
+            aria-label="Επεξεργασία"
+            className={`${styles.btnOutline} shrink-0 min-h-11 min-w-11 justify-center max-sm:px-0`}
           >
             <Icon name="edit" size="sm" />
-            Επεξεργασία
+            <span className="hidden sm:inline">Επεξεργασία</span>
           </button>
         )}
       </div>

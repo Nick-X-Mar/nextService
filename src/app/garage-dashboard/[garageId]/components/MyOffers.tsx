@@ -178,8 +178,8 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
             key={status}
             onClick={() => setFilter(status)}
             className={filter === status
-              ? 'bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap'
-              : 'bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:bg-surface-container-high transition-colors cursor-pointer'
+              ? styles.filterChipActive
+              : styles.filterChip
             }
           >
             {label}
@@ -283,18 +283,18 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
               </div>
 
               {/* Vehicle Spec Bento Grid */}
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Μάρκα</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.brand || '-'}</span>
+              <div className={`${styles.specGrid} mb-4`}>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Μάρκα</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.brand || '-'}</span>
                 </div>
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Μοντέλο</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.model || '-'}</span>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Μοντέλο</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.model || '-'}</span>
                 </div>
-                <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-black uppercase text-outline opacity-70">Έτος</span>
-                  <span className="text-xs font-bold text-on-surface">{offer.serviceRequest.vehicle?.year || '-'}</span>
+                <div className={styles.specCell}>
+                  <span className={styles.specLabel}>Έτος</span>
+                  <span className={`${styles.specValue} text-on-surface`}>{offer.serviceRequest.vehicle?.year || '-'}</span>
                 </div>
               </div>
 

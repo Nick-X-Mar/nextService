@@ -176,7 +176,7 @@ export default function RequestCard({
                 if (hasGarageMessages) onChatClick()
               }}
               disabled={!hasGarageMessages || pendingAction === 'chat'}
-              className={`px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors inline-flex items-center gap-1.5 ${
+              className={`min-h-11 px-4 py-2.5 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors inline-flex items-center gap-1.5 ${
                 hasGarageMessages
                   ? 'text-on-surface-variant bg-surface-variant hover:bg-surface-container-high'
                   : 'text-on-surface-variant/40 bg-surface-container cursor-not-allowed'
@@ -192,7 +192,7 @@ export default function RequestCard({
                 e.stopPropagation()
                 onCancelClick?.()
               }}
-              className="px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-error bg-error-container/30 hover:bg-error-container/50 rounded-lg transition-colors"
+              className="min-h-11 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-error bg-error-container/30 hover:bg-error-container/50 rounded-lg transition-colors"
             >
               Ακύρωση
             </button>

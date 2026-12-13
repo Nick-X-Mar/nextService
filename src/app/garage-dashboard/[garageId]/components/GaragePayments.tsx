@@ -45,8 +45,8 @@ const SETTLEMENT_CHIP: Record<Settlement['status'], string> = {
 
 const chip = (active: boolean) =>
   active
-    ? 'bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap'
-    : 'bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:bg-surface-container-high transition-colors cursor-pointer'
+    ? styles.filterChipActive
+    : styles.filterChip
 
 const card = 'bg-surface-container-lowest rounded-xl p-5 shadow-[0_4px_24px_rgba(27,28,28,0.04)] border border-outline-variant/10'
 
@@ -170,7 +170,7 @@ export default function GaragePayments() {
         <h3 className={styles.sectionTitle}>Εργασίες</h3>
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {FILTERS.map((f) => (
-            <button key={f.value} onClick={() => setFilter(f.value)} className={chip(filter === f.value)}>
+            <button key={f.value} onClick={() => setFilter(f.value)} aria-pressed={filter === f.value} className={chip(filter === f.value)}>
               {f.label}
             </button>
           ))}

@@ -30,6 +30,21 @@ interface Offer {
 /** A deal from the table is keyed by `dealId`; the shipped ones by `id`. */
 const withIds = (deals: Offer[]): Offer[] => deals.map((d) => ({ ...d, id: d.dealId || d.id }))
 
+/**
+ * Folds its child away (height and all) when closed, so what follows moves up.
+ * Only to the eye: a screen reader still reads it, and the panel's link can
+ * still be tabbed to, which opens its card (`onFocus` below).
+ */
+function Fold({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
 const GAP = 24
 /** A swipe counts past either of these: far enough, or a quick flick. */
 const SWIPE_DISTANCE = 50
@@ -237,7 +252,7 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
         <button
           onClick={() => navigate(-1)}
           aria-label="Προηγούμενη εργασία"
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center opacity-100 hover:bg-white/25 active:scale-90 transition-opacity"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center opacity-100 hover:bg-white/25 active:scale-90 transition-opacity"
         >
           <Icon name="chevron_left" size="md" className="text-white" />
         </button>
@@ -246,7 +261,7 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
         <button
           onClick={() => navigate(1)}
           aria-label="Επόμενη εργασία"
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center opacity-100 hover:bg-white/25 active:scale-90 transition-opacity"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center opacity-100 hover:bg-white/25 active:scale-90 transition-opacity"
         >
           <Icon name="chevron_right" size="md" className="text-white" />
         </button>
@@ -265,16 +280,24 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
           {shownOffers.map((offer, shownIndex) => {
             const extIndex = firstShownIndex + shownIndex
             const isRevealed = revealedIndex === extIndex
+            // The copies either side are there for the endless swipe only: a
+            // screen reader read every job three times.
+            const isCopy = extIndex < N || extIndex >= 2 * N
 
             return (
               <div
                 key={`${offer.id}-${extIndex}`}
                 className="w-[80vw] md:w-[38vw] xl:w-[28vw] shrink-0"
+                aria-hidden={isCopy || undefined}
                 onClick={() => handleCardClick(extIndex)}
+                // Tabbing onto a card's link brings that card to the middle, open.
+                onFocus={() => {
+                  if (extIndex !== physicalRef.current) animateTo(extIndex)
+                  setRevealedIndex(extIndex)
+                }}
               >
                 <div className="relative h-[420px] md:h-[480px] rounded-2xl overflow-hidden shadow-xl border border-white/10 bg-surface-container-lowest">
-                  {/* Main content */}
-                  <div className="size-full relative transition-transform duration-300">
+                  <div className="size-full relative">
                     {/* Background image */}
                     {offer.image ? (
                       <Image
@@ -301,74 +324,80 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
 
                     {/* Gradient overlay for text readability */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                  </div>
 
-                    {/* Text content over image */}
-                    <div className={`absolute inset-0 flex flex-col items-center justify-end gap-3 p-6 pb-8 transition-all duration-500 ease-out ${
-                      isRevealed ? '-translate-y-[45%]' : 'translate-y-0'
-                    }`}>
+                  {/* The text and the «Τι περιλάμβανε» panel are one column pinned
+                      to the card's bottom: the panel opening pushes the text up by
+                      exactly its own height. It used to be lifted a fixed 45%, and
+                      on a phone the panel then sat over the price. */}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col p-4">
+                    <div className={`flex flex-col items-center px-2 transition-[padding] duration-500 ease-out ${isRevealed ? 'pb-3' : 'pb-4'}`}>
                       <h3 className="font-bold text-xl text-white text-center drop-shadow-lg">
                         {offer.title}
                       </h3>
-                      <p className="text-white/80 text-sm text-center drop-shadow">
-                        {offer.subtitle}
-                      </p>
+                      <Fold open={!isRevealed}>
+                        <p className="text-white/80 text-sm text-center drop-shadow pt-3">
+                          {offer.subtitle}
+                        </p>
+                      </Fold>
 
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-black text-tertiary drop-shadow-lg">
-                          {offer.price}
-                          <PlusVat />
-                        </span>
-                      </div>
+                      <span className="mt-3 text-3xl font-black text-tertiary drop-shadow-lg">
+                        {offer.price}
+                        <PlusVat />
+                      </span>
 
-                      {/* Includes note */}
-                      <div className="inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
-                        <Icon name="verified" size="sm" className="text-green-600" />
-                        <span className="text-xs font-bold text-white/90">
-                          Εργασία & ανταλλακτικά
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Reveal content */}
-                  <div
-                    className={`absolute inset-[auto_1rem_1rem] p-5 rounded-2xl bg-black/60 backdrop-blur-xl transition-all duration-500 ease-out space-y-4 ${
-                      isRevealed
-                        ? 'translate-y-0 opacity-100'
-                        : 'translate-y-[120%] opacity-0 pointer-events-none'
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-white/70">
-                        Τι περιλάμβανε
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {offer.details.map((detail) => (
-                          <Badge
-                            key={detail}
-                            className="rounded-full bg-white/15 text-white border-white/10 text-xs"
-                          >
-                            {detail}
-                          </Badge>
-                        ))}
-                      </div>
+                      <Fold open={!isRevealed}>
+                        <div className="pt-3 flex justify-center">
+                          <div className="inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                            <Icon name="verified" size="sm" className="text-green-600" />
+                            <span className="text-xs font-bold text-white/90">
+                              Εργασία & ανταλλακτικά
+                            </span>
+                          </div>
+                        </div>
+                      </Fold>
                     </div>
 
-                    <span className="text-sm font-bold text-green-400 block">
-                      <Icon name="schedule" size="sm" className="text-green-400 inline mr-1" />
-                      {offer.duration}
-                    </span>
+                    <Fold open={isRevealed}>
+                      <div
+                        className={`p-4 rounded-2xl bg-black/60 backdrop-blur-xl transition-all duration-500 ease-out space-y-3 ${
+                          isRevealed ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-white/70">
+                            Τι περιλάμβανε
+                          </h3>
+                          <div className="flex flex-wrap gap-1.5">
+                            {offer.details.map((detail) => (
+                              <Badge
+                                key={detail}
+                                className="rounded-full bg-white/15 text-white border-white/10 text-xs"
+                              >
+                                {detail}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
 
-                    <Link
-                      href={`/offer/${offer.slug}/`}
-                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl machined-gradient text-on-primary font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-transform"
-                    >
-                      <Icon name="build" size="sm" className="text-on-primary" />
-                      {/* Six links reading only «Δες την εργασία» tell a screen
-                          reader, and a crawler reading link text, nothing about
-                          where each goes. */}
-                      <span>Δες την εργασία<span className="sr-only">: {offer.title}</span></span>
-                    </Link>
+                        <span className="text-sm font-bold text-green-400 block">
+                          <Icon name="schedule" size="sm" className="text-green-400 inline mr-1" />
+                          {offer.duration}
+                        </span>
+
+                        <Link
+                          href={`/offer/${offer.slug}/`}
+                          tabIndex={isCopy ? -1 : undefined}
+                          className="flex items-center justify-center gap-2 w-full min-h-11 py-3 rounded-xl machined-gradient text-on-primary font-bold text-sm shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                        >
+                          <Icon name="build" size="sm" className="text-on-primary" />
+                          {/* Six links reading only «Δες την εργασία» tell a screen
+                              reader, and a crawler reading link text, nothing about
+                              where each goes. */}
+                          <span>Δες την εργασία<span className="sr-only">: {offer.title}</span></span>
+                        </Link>
+                      </div>
+                    </Fold>
                   </div>
                 </div>
               </div>
@@ -379,15 +408,15 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
       </div>
 
       {/* Bullets */}
-      <div className="flex justify-center gap-4 mt-6">
+      <div className="flex justify-center mt-3">
         {offers.map((_, index) => (
           <button
             key={index}
             onClick={() => scrollToLogical(index)}
             aria-label={`Εργασία ${index + 1}`}
             aria-current={index === logicalIndex}
-            // The dot is 10px; the button around it is a 24px target.
-            className="p-[7px] -m-[7px] rounded-full"
+            // The dot is 10px; the button around it is a 44px target.
+            className="w-11 h-11 flex items-center justify-center rounded-full"
           >
             <span
               className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${

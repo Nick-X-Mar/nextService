@@ -656,7 +656,7 @@ test.describe.serial('Offer form sends hours', () => {
     await expect(page.locator('.rdp-month_grid')).toBeVisible()
     // Late in the month the current view can hold one bookable day or none (30
     // October: the 31st is a Saturday); a full next month always has two.
-    if ((await days.count()) < 2) await page.getByRole('button', { name: 'Go to the Next Month' }).click()
+    if ((await days.count()) < 2) await page.getByRole('button', { name: 'Επόμενος μήνας' }).click()
     await days.nth(0).click()
     await days.nth(1).click()
 

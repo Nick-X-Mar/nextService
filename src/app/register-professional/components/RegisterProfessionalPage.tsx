@@ -468,7 +468,7 @@ export default function RegisterProfessionalPage() {
               type="button"
               onClick={() => navigate('/login/')}
               disabled={isNavigating('/login/')}
-              className={`${styles.linkText} inline-flex items-center gap-1.5`}
+              className={`${styles.linkStandalone} gap-1.5 px-1`}
             >
               {isNavigating('/login/') && <Spinner size="sm" />}
               Σύνδεση

@@ -313,7 +313,7 @@ export default function LoginPage() {
               )}
               {mode === 'login' && (
                 <div className="text-right">
-                  <Link href="/forgot-password/" className={`${styles.linkText} inline-block py-2 text-sm`}>
+                  <Link href="/forgot-password/" className={`${styles.linkStandalone} text-sm`}>
                     Ξέχασα τον κωδικό μου
                   </Link>
                 </div>
@@ -391,7 +391,7 @@ export default function LoginPage() {
                 setPassword('')
                 setConfirmPassword('')
               }}
-              className={styles.linkText}
+              className={`${styles.linkStandalone} px-2`}
             >
               {mode === 'login' ? 'Δεν έχετε λογαριασμό; Εγγραφείτε' : 'Έχετε λογαριασμό; Συνδεθείτε'}
             </button>

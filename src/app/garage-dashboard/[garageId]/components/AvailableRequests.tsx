@@ -277,8 +277,8 @@ export default function AvailableRequests({ garageId, onInactive }: AvailableReq
         <button
           onClick={() => setFilter('all')}
           className={filter === 'all'
-            ? 'bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap'
-            : 'bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:bg-surface-container-high transition-colors cursor-pointer'
+            ? styles.filterChipActive
+            : styles.filterChip
           }
         >
           Όλα
@@ -288,8 +288,8 @@ export default function AvailableRequests({ garageId, onInactive }: AvailableReq
             key={category}
             onClick={() => setFilter(category)}
             className={filter === category
-              ? 'bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap'
-              : 'bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:bg-surface-container-high transition-colors cursor-pointer'
+              ? styles.filterChipActive
+              : styles.filterChip
             }
           >
             {getCategoryText(category)}
@@ -369,30 +369,30 @@ export default function AvailableRequests({ garageId, onInactive }: AvailableReq
                 </div>
 
                 {/* Vehicle Spec Bento Grid */}
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Μάρκα</span>
-                    <span className="text-xs font-bold text-on-surface">{request.vehicle?.brand || '-'}</span>
+                <div className={`${styles.specGrid} mb-4`}>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Μάρκα</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{request.vehicle?.brand || '-'}</span>
                   </div>
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Μοντέλο</span>
-                    <span className="text-xs font-bold text-on-surface">{request.vehicle?.model || '-'}</span>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Μοντέλο</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{request.vehicle?.model || '-'}</span>
                   </div>
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Κυβικά</span>
-                    <span className="text-xs font-bold text-on-surface">{request.vehicle?.engineCC ? `${request.vehicle.engineCC}` : '-'}</span>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Κυβικά</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{request.vehicle?.engineCC ? `${request.vehicle.engineCC}` : '-'}</span>
                   </div>
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Έτος</span>
-                    <span className="text-xs font-bold text-on-surface">{request.vehicle?.modelYear || '-'}</span>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Έτος</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{request.vehicle?.modelYear || '-'}</span>
                   </div>
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Καύσιμο</span>
-                    <span className="text-xs font-bold text-on-surface">{getFuelTypeText(request.vehicle?.fuelType)}</span>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Καύσιμο</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{getFuelTypeText(request.vehicle?.fuelType)}</span>
                   </div>
-                  <div className="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-black uppercase text-outline opacity-70">Κιβώτιο</span>
-                    <span className="text-xs font-bold text-on-surface">{request.vehicle?.isAutomatic ? 'Αυτόματο' : 'Χειροκίνητο'}</span>
+                  <div className={styles.specCell}>
+                    <span className={styles.specLabel}>Κιβώτιο</span>
+                    <span className={`${styles.specValue} text-on-surface`}>{request.vehicle?.isAutomatic ? 'Αυτόματο' : 'Χειροκίνητο'}</span>
                   </div>
                 </div>
 

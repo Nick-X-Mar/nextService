@@ -591,7 +591,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
                 {isPending('merge-password') ? <Spinner size="sm" /> : <Icon name="key" size="sm" />}
                 Σύνδεση με κωδικό
               </button>
-              <Link href="/forgot-password/" className={`${styles.linkText} text-sm`}>
+              <Link href="/forgot-password/" className={`${styles.linkStandalone} text-sm`}>
                 Ξεχάσατε τον κωδικό;
               </Link>
             </div>

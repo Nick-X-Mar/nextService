@@ -140,7 +140,7 @@ export default function ForgotPasswordPage() {
           </form>
 
           <div className="mt-4 text-center">
-            <Link href="/login/" className={styles.linkText}>
+            <Link href="/login/" className={styles.linkStandalone}>
               Επιστροφή στη σύνδεση
             </Link>
           </div>

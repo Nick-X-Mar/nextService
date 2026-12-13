@@ -20,6 +20,15 @@ export enum ServiceRequestStatus {
   CANCELLED = 'cancelled'
 }
 
+/** A request's status as the app words it everywhere it shows one. */
+export const REQUEST_STATUS_LABELS: Record<ServiceRequestStatus, string> = {
+  [ServiceRequestStatus.PENDING]: 'Εκκρεμές',
+  [ServiceRequestStatus.IN_PROGRESS]: 'Σε Εξέλιξη',
+  [ServiceRequestStatus.APPOINTMENT]: 'Ραντεβού',
+  [ServiceRequestStatus.COMPLETED]: 'Ολοκληρωμένο',
+  [ServiceRequestStatus.CANCELLED]: 'Ακυρωμένο',
+}
+
 /**
  * Offer Status Enum
  * 

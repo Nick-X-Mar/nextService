@@ -178,11 +178,12 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
             <div key={item.field} className={item.fullWidth ? 'md:col-span-2' : ''}>
               <div className="flex items-center gap-2 mb-2">
                 <Icon name={item.icon} size="sm" className="text-primary" />
-                <label className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                <label htmlFor={`garage-${item.field}`} className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                   {item.label} {item.required && '*'}
                 </label>
               </div>
               <Input
+                id={`garage-${item.field}`}
                 type={(item.type || 'text') as 'text' | 'email' | 'tel' | 'number' | 'time'}
                 value={(formData[item.field] as string) || ''}
                 onChange={(value) => handleInputChange(item.field, value)}
@@ -226,6 +227,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
               <Input
                 value={newBenefit}
                 onChange={(value) => setNewBenefit(value)}
+                ariaLabel="Νέα παροχή"
                 placeholder="π.χ. Δωρεάν διαγνωστικός έλεγχος"
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') {

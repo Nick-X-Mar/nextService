@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useSearchParams, useRouter } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useNavigation } from '@/hooks/useNavigation'
 import { useAuth } from '@/contexts/AuthContext'
 import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/Spinner'
@@ -26,7 +27,7 @@ export default function Sidebar() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const currentTab = searchParams.get('tab')
-  const router = useRouter()
+  const { navigate, isNavigating } = useNavigation()
 
   const clientNavItems: NavItem[] = client ? [
     { label: 'Νέο Αίτημα', icon: 'add_circle', href: '#new-request' },
@@ -86,10 +87,11 @@ export default function Sidebar() {
             return (
               <button
                 key={item.href}
-                onClick={() => { clearFormData(); router.push('/?open=1') }}
+                onClick={() => { clearFormData(); navigate('/?open=1') }}
+                disabled={isNavigating('/?open=1')}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all hover:translate-x-1 duration-200 text-secondary hover:bg-surface-container hover:text-on-surface"
               >
-                <Icon name={item.icon} className="" />
+                {isNavigating('/?open=1') ? <Spinner size="sm" /> : <Icon name={item.icon} className="" />}
                 <span className="text-xs">{item.label}</span>
               </button>
             )

@@ -97,9 +97,11 @@ export default function ResetPasswordPage() {
         <div className="bg-surface-container-lowest rounded-2xl p-6 shadow-[0_4px_24px_rgba(27,28,28,0.04)] border border-outline-variant/10">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className={styles.labelUpper}>Νέος κωδικός</label>
+              <label htmlFor="reset-password-new" className={styles.labelUpper}>Νέος κωδικός</label>
               <div className="relative">
                 <input
+                  id="reset-password-new"
+                  autoComplete="new-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -112,7 +114,7 @@ export default function ResetPasswordPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Απόκρυψη κωδικού' : 'Εμφάνιση κωδικού'}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"
                 >
                   <Icon name={showPassword ? 'visibility_off' : 'visibility'} size="sm" />
                 </button>
@@ -120,8 +122,10 @@ export default function ResetPasswordPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className={styles.labelUpper}>Επιβεβαίωση κωδικού</label>
+              <label htmlFor="reset-password-confirm" className={styles.labelUpper}>Επιβεβαίωση κωδικού</label>
               <input
+                id="reset-password-confirm"
+                autoComplete="new-password"
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -146,7 +150,7 @@ export default function ResetPasswordPage() {
           </form>
 
           <div className="mt-4 text-center">
-            <Link href="/login/" className={styles.linkText}>
+            <Link href="/login/" className={styles.linkStandalone}>
               Επιστροφή στη σύνδεση
             </Link>
           </div>

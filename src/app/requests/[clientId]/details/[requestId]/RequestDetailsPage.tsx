@@ -146,7 +146,7 @@ export default function RequestDetailsPage({ clientId, requestId }: RequestDetai
           <button
             onClick={() => navigate(requestsHref)}
             disabled={isNavigating(requestsHref)}
-            className="flex items-center gap-1 text-sm font-bold text-on-surface-variant hover:text-on-surface transition-colors mb-6 disabled:opacity-60"
+            className="flex items-center gap-1 min-h-11 -mt-3 mb-3 text-sm font-bold text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-60"
           >
             {isNavigating(requestsHref) ? <Spinner size="sm" /> : <Icon name="arrow_back" size="sm" />}
             Πίσω στα αιτήματα
@@ -169,7 +169,7 @@ export default function RequestDetailsPage({ clientId, requestId }: RequestDetai
         <button
           onClick={() => navigate(requestsHref)}
           disabled={isNavigating(requestsHref)}
-          className="flex items-center gap-1 text-sm font-bold text-on-surface-variant hover:text-on-surface transition-colors mb-6 disabled:opacity-60"
+          className="flex items-center gap-1 min-h-11 -mt-3 mb-3 text-sm font-bold text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-60"
         >
           {isNavigating(requestsHref) ? <Spinner size="sm" /> : <Icon name="arrow_back" size="sm" />}
           Πίσω στα αιτήματα

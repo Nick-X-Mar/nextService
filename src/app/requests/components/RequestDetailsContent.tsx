@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/ui/Icon'
 import { DayPicker } from 'react-day-picker'
+import { DAY_PICKER_LABELS } from '@/lib/day-picker'
 import 'react-day-picker/dist/style.css'
 import { addDays, addMonths, format, isWeekend } from 'date-fns'
 import { el } from 'date-fns/locale'
@@ -1310,7 +1311,7 @@ export default function RequestDetailsContent({
                                 event.stopPropagation()
                                 handleToggleCustomPicker(offer.id)
                               }}
-                              className={`px-4 py-2 rounded-xl border text-sm font-bold transition-all duration-200 ${
+                              className={`min-h-11 px-4 py-2 rounded-xl border text-sm font-bold transition-all duration-200 ${
                                 isCustomOpen
                                   ? 'bg-primary/10 border-primary/30 text-primary'
                                   : 'bg-surface-container-lowest border-dashed border-outline-variant/30 text-on-surface-variant hover:border-primary/30 hover:text-primary'
@@ -1343,15 +1344,8 @@ export default function RequestDetailsContent({
                                       today: 'font-bold text-primary',
                                       weekend: 'bg-primary-fixed/40 rounded-lg'
                                     }}
-                                    styles={{
-                                      root: { color: '#1b1c1c' },
-                                      caption_label: { color: '#1b1c1c', fontWeight: 700 },
-                                      nav_button: { color: '#1b1c1c' },
-                                      head_cell: { color: '#554434' },
-                                      day: { color: '#1b1c1c' },
-                                      day_disabled: { color: '#d1d5db' },
-                                      day_outside: { color: '#d1d5db' }
-                                    }}
+                                    styles={{ caption_label: { fontWeight: 700 } }}
+                                    labels={DAY_PICKER_LABELS}
                                   />
                                 </div>
 

@@ -48,7 +48,7 @@ export default function NotificationSettings() {
               <p className="text-xs text-secondary truncate">Σύντομος ήχος μόλις φτάσει νέο αίτημα</p>
             </div>
           </div>
-          <Switch checked={soundEnabled} onChange={setSoundEnabled} size="md" />
+          <Switch checked={soundEnabled} onChange={setSoundEnabled} size="md" ariaLabel="Ηχητική ειδοποίηση" />
         </div>
 
         {!hasPush && browserNotifSupported && (
@@ -69,6 +69,7 @@ export default function NotificationSettings() {
                 checked={browserNotifEnabled && browserNotifPermission === 'granted'}
                 onChange={(value) => { void setBrowserNotifEnabled(value) }}
                 size="md"
+                ariaLabel="Ειδοποίηση συστήματος"
                 disabled={!browserNotifSupported || browserNotifPermission === 'denied'}
               />
             </div>

@@ -214,16 +214,16 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
   return (
     <div className={styles.card}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/10">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="w-10 h-10 bg-surface-container rounded-lg flex items-center justify-center">
+      <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-outline-variant/10">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="w-10 h-10 shrink-0 bg-surface-container rounded-lg flex items-center justify-center">
             <Icon name="directions_car" filled className="text-primary" />
           </div>
-          <div className="flex-1">
-            <h2 className={`${styles.sectionTitle} mb-0`}>Οχήματα</h2>
+          <div className="flex-1 min-w-0">
+            <h2 className={`${styles.sectionTitle} mb-0 max-sm:text-xl`}>Οχήματα</h2>
             {vehicles.length > 1 && (
               <div className="flex items-center gap-3 mt-1">
-                <span className="text-xs font-bold text-on-surface-variant">
+                <span className="text-xs font-bold text-on-surface-variant whitespace-nowrap">
                   {currentVehicleIndex + 1} από {vehicles.length}
                 </span>
                 <div className="flex items-center gap-1">
@@ -231,7 +231,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
                     onClick={handlePrevious}
                     aria-label="Προηγούμενο όχημα"
                     disabled={currentVehicleIndex === 0}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
                       currentVehicleIndex === 0
                         ? 'text-on-surface-variant/30 cursor-not-allowed'
                         : 'text-on-surface-variant hover:bg-surface-container'
@@ -243,7 +243,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
                     onClick={handleNext}
                     aria-label="Επόμενο όχημα"
                     disabled={currentVehicleIndex === vehicles.length - 1}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
                       currentVehicleIndex === vehicles.length - 1
                         ? 'text-on-surface-variant/30 cursor-not-allowed'
                         : 'text-on-surface-variant hover:bg-surface-container'
@@ -257,20 +257,23 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
           </div>
         </div>
         {!isEditing && (
+          // Only the pencil on a phone: with its label it ran past the card's
+          // edge at 360px.
           <button
             onClick={() => setIsEditing(true)}
-            className={styles.btnOutline}
+            aria-label="Επεξεργασία"
+            className={`${styles.btnOutline} shrink-0 min-h-11 min-w-11 justify-center max-sm:px-0`}
           >
             <Icon name="edit" size="sm" />
-            Επεξεργασία
+            <span className="hidden sm:inline">Επεξεργασία</span>
           </button>
         )}
       </div>
 
       {/* Vehicle Title Banner */}
       {(currentVehicle.nickname || currentVehicle.brand || currentVehicle.model) && (
-        <div className="mb-6 p-4 bg-gradient-to-r from-primary/5 to-primary-container/10 rounded-xl border border-primary/10 flex items-center justify-between gap-4">
-          <div className="flex-1">
+        <div className="mb-6 p-4 bg-gradient-to-r from-primary/5 to-primary-container/10 rounded-xl border border-primary/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex-1 min-w-[8rem]">
             <h3 className="text-xl font-black tracking-tight text-on-surface">
               {currentVehicle.nickname || `${currentVehicle.brand} ${currentVehicle.model}`}
             </h3>

@@ -493,7 +493,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
               onClick={back}
               aria-label="Πίσω"
               disabled={isNavigating('__back__')}
-              className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors flex-shrink-0 disabled:opacity-60"
+              className="w-11 h-11 -m-1 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-highest transition-colors flex-shrink-0 disabled:opacity-60"
             >
               {isNavigating('__back__')
                 ? <Spinner size="sm" className="text-on-surface" />
@@ -506,7 +506,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                 {[requestData.client?.firstName, requestData.client?.lastName].filter(Boolean).join(' ') || 'Πελάτης'}
               </h1>
               <p className="text-xs text-secondary truncate">
-                {requestData.vehicle?.brand} {requestData.vehicle?.model} -- {getCategoryText(requestData.category)}
+                {requestData.vehicle?.brand} {requestData.vehicle?.model} · {getCategoryText(requestData.category)}
               </p>
             </div>
             {isWinner && requestData.status === ServiceRequestStatus.APPOINTMENT && (
@@ -682,6 +682,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                 onKeyDown={handleKeyPress}
                 onInput={handleTextareaInput}
                 placeholder={attachments.hasPending ? 'Προσθέστε λεζάντα (προαιρετικά)...' : 'Γράψτε μήνυμα...'}
+                aria-label={attachments.hasPending ? 'Λεζάντα φωτογραφίας' : 'Μήνυμα'}
                 className="flex-1 bg-surface-container-highest border-0 rounded-xl px-4 py-3 text-sm font-medium text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all resize-none max-h-[120px]"
                 rows={1}
                 maxLength={MAX_CHAT_MESSAGE_LENGTH}

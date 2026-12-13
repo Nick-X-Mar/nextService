@@ -16,6 +16,10 @@ export const styles = {
   smallText: "text-sm text-on-surface-variant",
   titleHighlight: "text-primary",
   linkText: "text-primary hover:text-primary-container font-bold",
+  /** A small text link's click area grown to at least 24px (WCAG's minimum) without moving it. */
+  hitArea: "relative before:absolute before:-inset-y-1.5 before:-inset-x-1 before:content-['']",
+  /** A link or text button on its own line (not inside a sentence): 44px tall to the finger. */
+  linkStandalone: "inline-flex items-center justify-center min-h-11 text-primary hover:text-primary-container font-bold",
   featureIcon: "flex items-center justify-center h-14 w-14 rounded-full bg-surface-container text-primary",
 
   // Label style from designs (uppercase micro text)
@@ -97,8 +101,11 @@ export const styles = {
   navButton: "bg-gradient-to-br from-primary to-primary-container text-on-primary px-5 py-2 rounded-lg text-sm font-bold transition-all duration-200 active:scale-95 shadow-md flex items-center gap-2",
 
   // Chips/Tags
-  chip: "bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-label uppercase tracking-wider whitespace-nowrap transition-colors hover:bg-surface-container-high cursor-pointer",
-  chipActive: "bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-label uppercase tracking-wider whitespace-nowrap cursor-pointer",
+  chip: "min-h-11 bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full text-sm font-label uppercase tracking-wider whitespace-nowrap transition-colors hover:bg-surface-container-high cursor-pointer",
+  /** The filter pills above a list (Όλες / Εκκρεμείς …), in sentence case. 44px tall. */
+  filterChip: "min-h-11 bg-secondary-container text-on-secondary-container px-3.5 sm:px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:bg-surface-container-high transition-colors cursor-pointer",
+  filterChipActive: "min-h-11 bg-primary text-on-primary px-3.5 sm:px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap",
+  chipActive: "min-h-11 bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-label uppercase tracking-wider whitespace-nowrap cursor-pointer",
 
   // Status Badges
   statusPending: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-primary bg-primary/10 px-2 py-1 rounded-sm",
@@ -114,10 +121,12 @@ export const styles = {
   // would widen its whole column and push its text out past the cell's rounded
   // background. With the floor removed the column can shrink, and `break-words`
   // then wraps that value onto a second line. It only breaks strings that have
-  // no other option, so Greek labels like "Χειροκίνητο" still stay whole.
-  specGrid: "grid grid-cols-3 gap-2",
+  // no other option — but three columns at 360px left 72px for "Χειροκίνητο",
+  // which then broke as "Χειροκίνητ/ο", so below 400px the grid has two.
+  specGrid: "grid grid-cols-2 min-[400px]:grid-cols-3 gap-2",
   specCell: "bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center min-w-0",
-  specLabel: "text-[9px] font-black uppercase text-outline opacity-70",
+  // 10px and full-strength: at 9px in `outline` at 70% it stood at 2.4:1.
+  specLabel: "text-[10px] font-black uppercase text-on-surface-variant",
   specValue: "text-xs font-bold text-center break-words max-w-full",
 
   // Mobile
