@@ -84,7 +84,7 @@ export default function ExportModal({ isOpen, onClose, range, status, level }: E
               JSON
             </button>
           </div>
-          <div className="text-xs text-on-surface/50">
+          <div className="text-xs text-on-surface/60">
             Range: {range} • Status: {status}
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function ExportModal({ isOpen, onClose, range, status, level }: E
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-on-surface/50">
+          <p className="text-xs text-on-surface/60">
             Κάνε copy το markdown και κάντο paste σε Claude conversation. Κάθε error έχει
             stable id (π.χ. <code>err_a3f9b2c1</code>) για αναφορά.
           </p>

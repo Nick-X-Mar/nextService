@@ -4,6 +4,9 @@ import { useEffect, useState, useCallback } from 'react'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
 import { DayPicker } from 'react-day-picker'
+import { DAY_PICKER_LABELS } from '@/lib/day-picker'
+import { getCategoryText } from '@/utils/categoryLabels'
+import { REQUEST_STATUS_LABELS, ServiceRequestStatus } from '@/types/statuses'
 import { addDays, addMonths, isWeekend, format } from 'date-fns'
 import { el } from 'date-fns/locale'
 import 'react-day-picker/dist/style.css'
@@ -250,18 +253,19 @@ export default function RequestDetailPage() {
             buttons beside it pushed the page past 360px on the longer ones. */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
+            {/* The job's name, not its slug («allagi-ladion»). */}
             <h1 className="text-xl font-bold font-headline text-on-surface">
-              {data.category}
+              {getCategoryText(data.category)}
             </h1>
             <p className="text-sm text-on-surface/60 mt-1">
               {new Date(data.createdAt).toLocaleString('el-GR')}
             </p>
             <div className="flex items-center gap-2 mt-2">
               <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${statusStyles[data.status] || 'bg-surface-container text-on-surface/70'}`}>
-                {data.status}
+                {REQUEST_STATUS_LABELS[data.status as ServiceRequestStatus] ?? data.status}
               </span>
               {data.cancelledAt && (
-                <span className="text-xs text-on-surface/40">
+                <span className="text-xs text-on-surface/60">
                   Ακυρώθηκε: {new Date(data.cancelledAt).toLocaleDateString('el-GR')}
                 </span>
               )}
@@ -380,7 +384,7 @@ export default function RequestDetailPage() {
 
         {/* Description */}
         <div className="mt-5 p-4 bg-surface-container rounded-lg">
-          <p className="text-xs text-on-surface/50 mb-1">Περιγραφή</p>
+          <p className="text-xs text-on-surface/60 mb-1">Περιγραφή</p>
           <p className="text-sm text-on-surface whitespace-pre-wrap">{data.description || '-'}</p>
         </div>
 
@@ -388,7 +392,7 @@ export default function RequestDetailPage() {
         {data.appointmentDate && (
           <div className="mt-4 grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-on-surface/50">Ημ/νία Ραντεβού</p>
+              <p className="text-xs text-on-surface/60">Ημ/νία Ραντεβού</p>
               <p className="text-sm text-on-surface">
                 {new Date(data.appointmentDate).toLocaleDateString('el-GR')}
                 {data.appointmentTime ? `, ${data.appointmentTime}` : ''}
@@ -396,7 +400,7 @@ export default function RequestDetailPage() {
             </div>
             {data.appointmentPrice != null && (
               <div>
-                <p className="text-xs text-on-surface/50">Τιμή</p>
+                <p className="text-xs text-on-surface/60">Τιμή</p>
                 <p className="text-sm text-on-surface font-medium">{data.appointmentPrice}€</p>
               </div>
             )}
@@ -406,7 +410,7 @@ export default function RequestDetailPage() {
         {/* Availability dates */}
         {data.clientAvailabilityDates.length > 0 && (
           <div className="mt-4">
-            <p className="text-xs text-on-surface/50 mb-1">Διαθεσιμότητα Πελάτη</p>
+            <p className="text-xs text-on-surface/60 mb-1">Διαθεσιμότητα Πελάτη</p>
             <div className="flex flex-wrap gap-2">
               {data.clientAvailabilityDates.map((d) => (
                 <span key={d} className="text-xs bg-surface-container-high text-on-surface/70 px-2 py-1 rounded">
@@ -434,7 +438,7 @@ export default function RequestDetailPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <WaitingOnChip on={item.on} />
                       {item.garageName && <span className="text-sm font-medium text-on-surface">{item.garageName}</span>}
-                      {item.since && <span className="text-xs text-on-surface/50">εδώ και {waitingFor(item.since)}</span>}
+                      {item.since && <span className="text-xs text-on-surface/60">εδώ και {waitingFor(item.since)}</span>}
                     </div>
                     <p className="text-sm text-on-surface/70 mt-1">{item.reason}</p>
                   </div>
@@ -462,20 +466,20 @@ export default function RequestDetailPage() {
           {data.client ? (
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Ονοματεπώνυμο</span>
+                <span className="text-xs text-on-surface/60">Ονοματεπώνυμο</span>
                 <span className="text-sm text-on-surface">{data.client.firstName} {data.client.lastName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Email</span>
+                <span className="text-xs text-on-surface/60">Email</span>
                 <span className="text-sm text-on-surface">{data.client.email}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Τηλέφωνο</span>
+                <span className="text-xs text-on-surface/60">Τηλέφωνο</span>
                 <span className="text-sm text-on-surface">{data.client.phoneNumber || '-'}</span>
               </div>
               {data.client.address && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-xs text-on-surface/50">Διεύθυνση</span>
+                  <span className="text-xs text-on-surface/60">Διεύθυνση</span>
                   <span className="text-sm text-on-surface text-right">{data.client.address}</span>
                 </div>
               )}
@@ -487,7 +491,7 @@ export default function RequestDetailPage() {
               </button>
             </div>
           ) : (
-            <p className="text-sm text-on-surface/50">Μη διαθέσιμα στοιχεία</p>
+            <p className="text-sm text-on-surface/60">Μη διαθέσιμα στοιχεία</p>
           )}
         </div>
 
@@ -500,50 +504,50 @@ export default function RequestDetailPage() {
           {data.vehicle ? (
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Μάρκα / Μοντέλο</span>
+                <span className="text-xs text-on-surface/60">Μάρκα / Μοντέλο</span>
                 <span className="text-sm text-on-surface">{data.vehicle.brand} {data.vehicle.model}</span>
               </div>
               {data.vehicle.nickname && (
                 <div className="flex justify-between">
-                  <span className="text-xs text-on-surface/50">Όνομα οχήματος</span>
+                  <span className="text-xs text-on-surface/60">Όνομα οχήματος</span>
                   <span className="text-sm text-on-surface">{data.vehicle.nickname}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Έτος</span>
+                <span className="text-xs text-on-surface/60">Έτος</span>
                 <span className="text-sm text-on-surface">{data.vehicle.modelYear || '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-on-surface/50">Πινακίδα</span>
+                <span className="text-xs text-on-surface/60">Πινακίδα</span>
                 <span className="text-sm text-on-surface font-mono">{data.vehicle.licensePlate || '-'}</span>
               </div>
               {data.vehicle.vinNumber && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-xs text-on-surface/50">VIN</span>
+                  <span className="text-xs text-on-surface/60">VIN</span>
                   <span className="text-sm text-on-surface font-mono break-all text-right">{data.vehicle.vinNumber}</span>
                 </div>
               )}
               {data.vehicle.engineNumber && (
                 <div className="flex justify-between gap-4">
-                  <span className="text-xs text-on-surface/50">Αριθμός κινητήρα</span>
+                  <span className="text-xs text-on-surface/60">Αριθμός κινητήρα</span>
                   <span className="text-sm text-on-surface font-mono break-all text-right">{data.vehicle.engineNumber}</span>
                 </div>
               )}
               {data.vehicle.color && (
                 <div className="flex justify-between">
-                  <span className="text-xs text-on-surface/50">Χρώμα</span>
+                  <span className="text-xs text-on-surface/60">Χρώμα</span>
                   <span className="text-sm text-on-surface">{data.vehicle.color}</span>
                 </div>
               )}
               {data.vehicle.engineCC && (
                 <div className="flex justify-between">
-                  <span className="text-xs text-on-surface/50">Κυβικά</span>
+                  <span className="text-xs text-on-surface/60">Κυβικά</span>
                   <span className="text-sm text-on-surface">{data.vehicle.engineCC}cc</span>
                 </div>
               )}
               {data.vehicle.fuelType && (
                 <div className="flex justify-between">
-                  <span className="text-xs text-on-surface/50">Καύσιμο</span>
+                  <span className="text-xs text-on-surface/60">Καύσιμο</span>
                   <span className="text-sm text-on-surface">{data.vehicle.fuelType}</span>
                 </div>
               )}
@@ -563,7 +567,7 @@ export default function RequestDetailPage() {
               )}
             </div>
           ) : (
-            <p className="text-sm text-on-surface/50">Μη διαθέσιμα στοιχεία</p>
+            <p className="text-sm text-on-surface/60">Μη διαθέσιμα στοιχεία</p>
           )}
         </div>
       </div>
@@ -606,7 +610,7 @@ export default function RequestDetailPage() {
           </h2>
         </div>
         {data.offers.length === 0 ? (
-          <div className="p-8 text-center text-sm text-on-surface/50">
+          <div className="p-8 text-center text-sm text-on-surface/60">
             Δεν υπάρχουν προσφορές
           </div>
         ) : (
@@ -644,7 +648,7 @@ export default function RequestDetailPage() {
                 {offer.clientAvailabilityDates.length > 0 && (
                   <p className="text-xs text-on-surface/60 mt-1">Προτάσεις πελάτη: {offer.clientAvailabilityDates.join(', ')}</p>
                 )}
-                <p className="text-xs text-on-surface/40 mt-1">
+                <p className="text-xs text-on-surface/60 mt-1">
                   {new Date(offer.createdAt).toLocaleString('el-GR')}
                 </p>
               </div>
@@ -662,14 +666,14 @@ export default function RequestDetailPage() {
           </h2>
         </div>
         {data.threads.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-on-surface/50 text-center">Δεν έχει γραφτεί κανένα μήνυμα</p>
+          <p className="px-5 py-6 text-sm text-on-surface/60 text-center">Δεν έχει γραφτεί κανένα μήνυμα</p>
         ) : (
           <div className="divide-y divide-outline-variant/10">
             {data.threads.map((thread) => (
               <div key={thread.garageId || 'legacy'} className="px-5 py-4">
                 <p className="text-sm font-medium text-on-surface mb-3">
                   {thread.garageName}
-                  <span className="text-xs font-normal text-on-surface/50"> · {thread.messages.length} μηνύματα</span>
+                  <span className="text-xs font-normal text-on-surface/60"> · {thread.messages.length} μηνύματα</span>
                 </p>
                 <div className="space-y-2 max-h-96 overflow-y-auto">
                   {thread.messages.map((message) => {
@@ -718,7 +722,7 @@ export default function RequestDetailPage() {
               <div key={decline.garageId} className="px-5 py-3">
                 <p className="text-sm font-medium text-on-surface">{decline.garageName}</p>
                 <p className="text-sm text-on-surface/70">{decline.reason}</p>
-                <p className="text-xs text-on-surface/40 mt-1">{new Date(decline.createdAt).toLocaleString('el-GR')}</p>
+                <p className="text-xs text-on-surface/60 mt-1">{new Date(decline.createdAt).toLocaleString('el-GR')}</p>
               </div>
             ))}
           </div>
@@ -790,15 +794,8 @@ export default function RequestDetailPage() {
                       today: '!font-bold !text-primary',
                       weekend: 'bg-primary-fixed/40 rounded-lg'
                     }}
-                    styles={{
-                      root: { color: '#1b1c1c' },
-                      caption_label: { color: '#1b1c1c', fontWeight: 700 },
-                      nav_button: { color: '#8a5100' },
-                      head_cell: { color: '#554434', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase' as const },
-                      day: { color: '#1b1c1c', borderRadius: '8px' },
-                      day_disabled: { color: '#e4e2e1' },
-                      day_outside: { color: '#e4e2e1' }
-                    }}
+                    styles={{ caption_label: { fontWeight: 700 } }}
+                    labels={DAY_PICKER_LABELS}
                   />
                 </div>
                 {selectedDates.length > 0 && (

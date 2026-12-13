@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Spinner from '@/components/Spinner'
+import Switch from '@/components/Switch'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
+import { CHART_COLORS, CHART_TOOLTIP_STYLE } from '@/lib/chart-colors'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   LineChart, Line, AreaChart, Area,
@@ -146,13 +148,8 @@ export default function PerformanceCharts() {
           </button>
         ))}
         <div className="ml-auto flex items-center gap-2">
-          <label className="text-xs text-secondary">Auto-refresh</label>
-          <button
-            onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`w-10 h-5 rounded-full transition-colors relative ${autoRefresh ? 'bg-primary' : 'bg-outline-variant'}`}
-          >
-            <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${autoRefresh ? 'left-5' : 'left-0.5'}`} />
-          </button>
+          <span id="perf-autorefresh-label" className="text-xs text-secondary">Auto-refresh</span>
+          <Switch id="perf-autorefresh" checked={autoRefresh} onChange={setAutoRefresh} size="sm" />
           <button
             onClick={() => run(fetchData)}
             disabled={isPending()}
@@ -186,10 +183,10 @@ export default function PerformanceCharts() {
             <YAxis tick={{ fontSize: 11 }} />
             <Tooltip
               labelFormatter={(v) => new Date(v as string).toLocaleString('el-GR')}
-              contentStyle={{ borderRadius: 12, border: '1px solid #e0e0e0', fontSize: 12 }}
+              contentStyle={CHART_TOOLTIP_STYLE}
             />
-            <Area type="monotone" dataKey="count" stroke="#6750A4" fill="#6750A4" fillOpacity={0.15} name="Requests" />
-            <Area type="monotone" dataKey="errorCount" stroke="#B3261E" fill="#B3261E" fillOpacity={0.15} name="Errors" />
+            <Area type="monotone" dataKey="count" stroke={CHART_COLORS.primary} fill={CHART_COLORS.primary} fillOpacity={0.15} name="Requests" />
+            <Area type="monotone" dataKey="errorCount" stroke={CHART_COLORS.error} fill={CHART_COLORS.error} fillOpacity={0.15} name="Errors" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -204,8 +201,8 @@ export default function PerformanceCharts() {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--md-sys-color-outline-variant, #ccc)" opacity={0.3} />
               <XAxis dataKey="bucket" tick={{ fontSize: 10 }} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e0e0e0', fontSize: 12 }} />
-              <Bar dataKey="count" fill="#6750A4" radius={[4, 4, 0, 0]} name="Requests" />
+              <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+              <Bar dataKey="count" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} name="Requests" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -221,9 +218,9 @@ export default function PerformanceCharts() {
               <Tooltip
                 labelFormatter={(v) => new Date(v as string).toLocaleString('el-GR')}
                 formatter={(v) => [`${(Number(v) * 100).toFixed(1)}%`, 'Error Rate']}
-                contentStyle={{ borderRadius: 12, border: '1px solid #e0e0e0', fontSize: 12 }}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
-              <Line type="monotone" dataKey="errorRate" stroke="#B3261E" strokeWidth={2} dot={false} name="Error Rate" />
+              <Line type="monotone" dataKey="errorRate" stroke={CHART_COLORS.error} strokeWidth={2} dot={false} name="Error Rate" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -246,11 +243,11 @@ export default function PerformanceCharts() {
                 return short.length > 30 ? short.slice(0, 30) + '…' : short
               }}
             />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e0e0e0', fontSize: 12 }} />
+            <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend />
-            <Bar dataKey="p50" fill="#94D2BD" name="p50" radius={[0, 2, 2, 0]} />
-            <Bar dataKey="p95" fill="#E9D8A6" name="p95" radius={[0, 2, 2, 0]} />
-            <Bar dataKey="p99" fill="#EE9B00" name="p99" radius={[0, 2, 2, 0]} />
+            <Bar dataKey="p50" fill={CHART_COLORS.primaryFixedDim} name="p50" radius={[0, 2, 2, 0]} />
+            <Bar dataKey="p95" fill={CHART_COLORS.primaryContainer} name="p95" radius={[0, 2, 2, 0]} />
+            <Bar dataKey="p99" fill={CHART_COLORS.primary} name="p99" radius={[0, 2, 2, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -53,7 +53,7 @@ export default function StatCard({ icon, label, value, subtitle, trend, color = 
       <div className="mt-3">
         <p className="text-2xl font-bold text-on-surface font-headline">{value}</p>
         <p className="text-sm text-on-surface/60 mt-0.5">{label}</p>
-        {subtitle && <p className="text-xs text-on-surface/40 mt-1">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-on-surface/60 mt-1">{subtitle}</p>}
       </div>
     </>
   )

@@ -98,22 +98,22 @@ export default function UserDetailPage() {
               )}
             </div>
           </div>
-          <p className="text-xs text-on-surface/40">ID: {user.id}</p>
+          <p className="text-xs text-on-surface/60">ID: {user.id}</p>
         </div>
 
         {/* Details */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
           <div>
-            <p className="text-xs text-on-surface/50">Phone</p>
+            <p className="text-xs text-on-surface/60">Phone</p>
             <p className="text-sm text-on-surface">{user.phone || '-'}</p>
           </div>
           <div>
-            <p className="text-xs text-on-surface/50">Registered</p>
+            <p className="text-xs text-on-surface/60">Registered</p>
             <p className="text-sm text-on-surface">{new Date(user.createdAt).toLocaleDateString()}</p>
           </div>
           {user.address && (
             <div>
-              <p className="text-xs text-on-surface/50">Address</p>
+              <p className="text-xs text-on-surface/60">Address</p>
               <p className="text-sm text-on-surface">{user.address}</p>
             </div>
           )}
@@ -140,7 +140,7 @@ export default function UserDetailPage() {
             {user.vehicles.map((v) => (
               <div key={v.id} className="bg-surface-container rounded-lg p-3 flex items-center justify-between">
                 <span className="text-sm text-on-surface">{v.make} {v.model} ({v.year})</span>
-                <span className="text-xs text-on-surface/40">{v.id}</span>
+                <span className="text-xs text-on-surface/60">{v.id}</span>
               </div>
             ))}
           </div>

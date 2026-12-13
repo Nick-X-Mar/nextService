@@ -19,9 +19,10 @@ export function TextField({
   placeholder?: string
   hint?: string
 }) {
+  // The <label> wraps the field, so its text is the field's name.
   return (
-    <div>
-      <label className={labelClass}>{label}</label>
+    <label className="block">
+      <span className={labelClass}>{label}</span>
       <input
         type="text"
         value={value}
@@ -29,8 +30,8 @@ export function TextField({
         placeholder={placeholder}
         className={inputClass}
       />
-      {hint && <p className="text-xs text-on-surface/40 mt-1">{hint}</p>}
-    </div>
+      {hint && <span className="block text-xs text-on-surface/60 mt-1">{hint}</span>}
+    </label>
   )
 }
 
@@ -48,16 +49,16 @@ export function TextAreaField({
   hint?: string
 }) {
   return (
-    <div>
-      <label className={labelClass}>{label}</label>
+    <label className="block">
+      <span className={labelClass}>{label}</span>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
         className={`${inputClass} leading-relaxed`}
       />
-      {hint && <p className="text-xs text-on-surface/40 mt-1">{hint}</p>}
-    </div>
+      {hint && <span className="block text-xs text-on-surface/60 mt-1">{hint}</span>}
+    </label>
   )
 }
 
@@ -94,6 +95,7 @@ export function StringListField({
         {items.map((item, i) => (
           <div key={i} className="flex items-start gap-2">
             <textarea
+              aria-label={`${label} ${i + 1}`}
               value={item}
               rows={item.length > 90 ? 3 : 1}
               onChange={(e) => {
@@ -126,6 +128,7 @@ export function StringListField({
             }
           }}
           placeholder={placeholder || 'Προσθήκη και Enter'}
+          aria-label={`${label}: νέο`}
           className={inputClass}
         />
         <button
@@ -159,7 +162,7 @@ export function FaqItemsField({
       {items.map((item, i) => (
         <div key={i} className="rounded-lg border border-outline-variant/20 bg-surface p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
               Ερώτηση {i + 1}
             </span>
             <div className="flex gap-1">
@@ -204,6 +207,7 @@ export function FaqItemsField({
             value={item.question}
             onChange={(e) => update(i, { question: e.target.value })}
             placeholder="Ερώτηση"
+            aria-label={`Ερώτηση ${i + 1}`}
             className={inputClass}
           />
           <textarea
@@ -211,6 +215,7 @@ export function FaqItemsField({
             onChange={(e) => update(i, { answer: e.target.value })}
             rows={3}
             placeholder="Απάντηση"
+            aria-label={`Απάντηση ${i + 1}`}
             className={`${inputClass} leading-relaxed`}
           />
         </div>

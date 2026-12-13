@@ -9,6 +9,7 @@ import DataTable, { type Column } from '../components/DataTable'
 import Spinner from '@/components/Spinner'
 import { useNavigation } from '@/hooks/useNavigation'
 import { athensToday } from '@/utils/athensTime'
+import { CHART_COLORS, CHART_TOOLTIP_STYLE } from '@/lib/chart-colors'
 
 interface GarageBreakdown {
   garageId: string
@@ -128,7 +129,7 @@ export default function CommissionsPage() {
           {item.declaredCount < item.appointmentCount && (
             // These rows are billed on the quote because the garage never
             // declared what it charged — an estimate, not a settled figure.
-            <p className="text-[11px] text-on-surface/50">
+            <p className="text-[11px] text-on-surface/60">
               {item.appointmentCount - item.declaredCount} βάσει προσφοράς
               {item.undeclaredCount > 0 && ` (${item.undeclaredCount} χωρίς δήλωση)`}
             </p>
@@ -154,7 +155,7 @@ export default function CommissionsPage() {
       render: (item) => (
         <div>
           <span>{formatPercent(item.commissionPercent)}</span>
-          <p className="text-[11px] text-on-surface/50">
+          <p className="text-[11px] text-on-surface/60">
             {item.hasCustomRate ? 'συμφωνημένο' : 'προεπιλογή'}
             {/* Each job keeps the rate it was completed at, so a mid-month
                 change shows up as a blended figure. */}
@@ -178,7 +179,7 @@ export default function CommissionsPage() {
         isNavigating(garageHref(item.garageId)) ? (
           <Spinner size="sm" className="text-primary" />
         ) : (
-          <span className="material-symbols-outlined text-[18px] text-on-surface/40">chevron_right</span>
+          <span className="material-symbols-outlined text-[18px] text-on-surface/60">chevron_right</span>
         ),
     },
   ]
@@ -202,6 +203,7 @@ export default function CommissionsPage() {
         </div>
         <select
           value={month}
+          aria-label="Μήνας"
           onChange={(e) => setMonth(e.target.value)}
           className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30"
         >
@@ -242,13 +244,13 @@ export default function CommissionsPage() {
 
       <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/10 p-6 mb-6">
         <h3 className="font-bold text-on-surface mb-1">Προμήθεια ανά Συνεργείο — {monthLabel}</h3>
-        <p className="text-xs text-on-surface/50 mb-4">Top 15 συνεργεία ταξινομημένα βάσει προμήθειας</p>
+        <p className="text-xs text-on-surface/60 mb-4">Top 15 συνεργεία ταξινομημένα βάσει προμήθειας</p>
         {loading ? (
           <div className="h-[320px] flex items-center justify-center">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
           </div>
         ) : chartData.length === 0 ? (
-          <div className="h-[320px] flex items-center justify-center text-sm text-on-surface/50">
+          <div className="h-[320px] flex items-center justify-center text-sm text-on-surface/60">
             Δεν υπάρχουν ολοκληρωμένα ραντεβού για αυτόν τον μήνα
           </div>
         ) : (
@@ -263,7 +265,7 @@ export default function CommissionsPage() {
                 tick={{ fontSize: 11 }}
               />
               <Tooltip
-                contentStyle={{ borderRadius: 12, border: '1px solid #e0e0e0', fontSize: 12 }}
+                contentStyle={CHART_TOOLTIP_STYLE}
                 formatter={(v, name) => [formatEUR(Number(v ?? 0)), name === 'commission' ? 'Προμήθεια' : 'Έσοδα']}
                 labelFormatter={(_, payload) => {
                   const p = Array.isArray(payload) && payload[0]
@@ -272,7 +274,7 @@ export default function CommissionsPage() {
                   return p ?? ''
                 }}
               />
-              <Bar dataKey="commission" fill="#6750A4" radius={[0, 4, 4, 0]} name="commission" />
+              <Bar dataKey="commission" fill={CHART_COLORS.primary} radius={[0, 4, 4, 0]} name="commission" />
             </BarChart>
           </ResponsiveContainer>
         )}
@@ -343,7 +345,7 @@ function DeclaredSettlements() {
                 <span className="font-bold text-on-surface">{r.garageName}</span>
                 <span className="text-on-surface/60"> · {formatEUR(r.amount)} · {r.paidOn.split('-').reverse().join('/')}</span>
               </span>
-              {isNavigating(href) ? <Spinner size="sm" /> : <span className="material-symbols-outlined text-[18px] text-on-surface/50">chevron_right</span>}
+              {isNavigating(href) ? <Spinner size="sm" /> : <span className="material-symbols-outlined text-[18px] text-on-surface/60">chevron_right</span>}
             </button>
           )
         })}

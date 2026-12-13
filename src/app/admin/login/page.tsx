@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
           </form>
         </div>
 
-        <p className="text-xs text-on-surface/40 text-center mt-6">
+        <p className="text-xs text-on-surface/60 text-center mt-6">
           Access restricted to authorized administrators only.
         </p>
       </div>

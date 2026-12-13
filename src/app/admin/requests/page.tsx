@@ -114,7 +114,7 @@ function RequestsPageContent() {
       render: (item) => (
         <div className="whitespace-nowrap">
           <p>{item.createdAt ? athensDateTime.format(new Date(item.createdAt)) : '-'}</p>
-          {item.createdAt && <p className="text-xs text-on-surface/50">{timeAgo(item.createdAt)}</p>}
+          {item.createdAt && <p className="text-xs text-on-surface/60">{timeAgo(item.createdAt)}</p>}
         </div>
       ),
     },
@@ -140,7 +140,7 @@ function RequestsPageContent() {
               {item.client.phone}
             </a>
           )}
-          {item.client.email && <p className="text-xs text-on-surface/50 break-all">{item.client.email}</p>}
+          {item.client.email && <p className="text-xs text-on-surface/60 break-all">{item.client.email}</p>}
         </div>
       ) : '-',
     },
@@ -150,7 +150,7 @@ function RequestsPageContent() {
       render: (item) => item.vehicle ? (
         <div className="min-w-[8rem]">
           <p>{item.vehicle.label || '-'}</p>
-          {item.vehicle.plate && <p className="text-xs text-on-surface/50 font-mono">{item.vehicle.plate}</p>}
+          {item.vehicle.plate && <p className="text-xs text-on-surface/60 font-mono">{item.vehicle.plate}</p>}
         </div>
       ) : '-',
     },
@@ -261,7 +261,7 @@ function RequestsPageContent() {
                     <span className="text-xs font-medium text-on-surface">{step.value}</span>
                   </div>
                 </div>
-                <span className="text-xs text-on-surface/50 w-12 text-right">
+                <span className="text-xs text-on-surface/60 w-12 text-right">
                   {Math.round((step.value / funnel.created) * 100)}%
                 </span>
               </div>
@@ -326,7 +326,7 @@ function RequestsPageContent() {
       <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 mb-3">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-[14rem]">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface/40 flex">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface/60 flex">
               <Icon name="search" size="sm" />
             </span>
             <input
@@ -411,7 +411,7 @@ function RequestsPageContent() {
 
       <h2 className="text-lg font-semibold text-on-surface mb-3 flex items-center gap-2">
         Requests
-        {data && <span className="text-sm font-normal text-on-surface/50">{data.total}</span>}
+        {data && <span className="text-sm font-normal text-on-surface/60">{data.total}</span>}
         {fetching && data && <Spinner size="sm" className="text-primary" />}
       </h2>
       {failed ? (

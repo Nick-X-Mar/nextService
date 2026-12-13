@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { styles } from '@/styles/styles'
 
 interface AdminAlerts {
   pendingGarages: number
@@ -88,14 +89,14 @@ export default function AdminAlertsBanner() {
   return (
     <div className="border-b border-outline-variant/20 bg-surface-container-low px-4 lg:px-6 py-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface/50">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface/60">
           Χρειάζονται προσοχή
         </span>
         {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="inline-flex items-center gap-2 text-sm text-on-surface/80 hover:text-on-surface transition-colors"
+            className={`inline-flex items-center gap-2 text-sm text-on-surface/80 hover:text-on-surface transition-colors ${styles.hitArea}`}
           >
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${item.tone}`}>
               {item.count}

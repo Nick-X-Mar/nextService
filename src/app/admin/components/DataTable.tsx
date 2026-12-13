@@ -90,7 +90,7 @@ export default function DataTable<T>({
           <tbody>
             {sortedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-8 text-center text-sm text-on-surface/50">
+                <td colSpan={columns.length} className="px-5 py-8 text-center text-sm text-on-surface/60">
                   {emptyMessage}
                 </td>
               </tr>

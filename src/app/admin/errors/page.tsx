@@ -236,7 +236,7 @@ export default function ErrorsPage() {
       <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 overflow-hidden">
         <div className="px-5 py-3 border-b border-outline-variant/20 flex items-center justify-between">
           <h2 className="text-sm font-medium text-on-surface/70">Grouped Errors</h2>
-          <span className="text-xs text-on-surface/50">
+          <span className="text-xs text-on-surface/60">
             {data.groups.length} group{data.groups.length === 1 ? '' : 's'} shown
           </span>
         </div>
@@ -245,7 +245,7 @@ export default function ErrorsPage() {
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
           </div>
         ) : data.groups.length === 0 ? (
-          <div className="p-8 text-center text-sm text-on-surface/50">
+          <div className="p-8 text-center text-sm text-on-surface/60">
             Δεν βρέθηκαν errors για αυτό το φίλτρο.
           </div>
         ) : (
@@ -277,7 +277,7 @@ export default function ErrorsPage() {
                       <span className="text-xs bg-surface-container-high text-on-surface/60 px-2 py-0.5 rounded">
                         ×{g.count}
                       </span>
-                      <span className="text-xs text-on-surface/50 font-mono">
+                      <span className="text-xs text-on-surface/60 font-mono">
                         last {new Date(g.lastSeen).toLocaleString()}
                       </span>
                       <span className="text-xs bg-surface-container-high text-on-surface/60 px-2 py-0.5 rounded ml-auto font-mono">

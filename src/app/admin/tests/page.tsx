@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Spinner from '@/components/Spinner'
+import { styles } from '@/styles/styles'
 
 interface TestResult {
   title: string
@@ -73,6 +74,7 @@ export default function TestsPage() {
       <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/10 p-6">
         <div className="flex items-center gap-4 flex-wrap">
           <select
+            aria-label="Test suite"
             value={selectedFile}
             onChange={(e) => setSelectedFile(e.target.value)}
             className="px-4 py-2.5 rounded-lg border border-outline-variant bg-surface text-on-surface text-sm"
@@ -259,7 +261,7 @@ export default function TestsPage() {
                 <span className="text-on-surface">{f.replace('.spec.ts', '')}</span>
                 <button
                   onClick={() => { setSelectedFile(f); runTests(f) }}
-                  className="ml-auto text-xs text-primary font-medium hover:underline"
+                  className={`ml-auto text-xs text-primary font-medium hover:underline ${styles.hitArea}`}
                 >
                   Εκτέλεση
                 </button>

@@ -65,7 +65,7 @@ export default function CommissionRateCard({
           <> · αλλαγή {new Date(data.rateSetAt).toLocaleDateString('el-GR')}{data.rateSetBy ? ` από ${data.rateSetBy}` : ''}</>
         )}
       </p>
-      <p className="text-xs text-on-surface/50 mt-1">
+      <p className="text-xs text-on-surface/60 mt-1">
         Ισχύει για τα νέα ραντεβού. Όσα έχουν ήδη κλειστεί κρατούν το ποσοστό με το οποίο κλείστηκαν.
       </p>
       <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -82,7 +82,7 @@ export default function CommissionRateCard({
             onChange={(e) => setValue(e.target.value)}
             className="w-28 bg-surface-container-highest border-none rounded-lg px-3 py-2 pr-8 text-sm font-medium text-on-surface focus:ring-2 focus:ring-primary/20"
           />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-on-surface/50">%</span>
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-on-surface/60">%</span>
         </div>
         <button
           onClick={() => save(Math.round(parsed * 100) / 100)}

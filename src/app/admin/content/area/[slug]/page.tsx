@@ -8,6 +8,7 @@ import { useAsyncTask } from '@/hooks/useAsyncTask'
 import type { AreaContent } from '@/types/siteContent'
 import { FaqItemsField, StringListField, TextAreaField, TextField, inputClass, labelClass } from '../../components/fields'
 import { useConfirm } from '@/hooks/useConfirm'
+import { styles } from '@/styles/styles'
 
 export default function AreaContentEditor() {
   const confirm = useConfirm()
@@ -92,9 +93,9 @@ export default function AreaContentEditor() {
 
   return (
     <div className="max-w-3xl">
-      <div className="flex items-center justify-between mb-6 gap-3">
+      <div className="flex flex-wrap items-center justify-between mb-6 gap-3">
         <div>
-          <Link href="/admin/content/" className="text-xs text-on-surface/50 hover:text-on-surface">
+          <Link href="/admin/content/" className={`text-xs text-on-surface/60 hover:text-on-surface ${styles.hitArea}`}>
             ← Περιεχόμενο
           </Link>
           <h1 className="text-2xl font-bold font-headline text-on-surface mt-1">{area.name}</h1>
@@ -102,7 +103,7 @@ export default function AreaContentEditor() {
             href={`/location/${slug}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-primary hover:underline"
+            className={`text-xs text-primary hover:underline ${styles.hitArea}`}
           >
             Προβολή /location/{slug}/ ↗
           </a>
@@ -138,10 +139,10 @@ export default function AreaContentEditor() {
       )}
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4 mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
           Βασικά
         </h2>
-        <p className="text-xs text-on-surface/40">
+        <p className="text-xs text-on-surface/60">
           Το slug <code className="text-on-surface/60">{slug}</code> δεν αλλάζει — έρχεται από
           το παλιό site και κρατάει τη θέση της σελίδας στη Google.
         </p>
@@ -175,7 +176,7 @@ export default function AreaContentEditor() {
       </div>
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4 mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">SEO</h2>
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">SEO</h2>
         <TextField label="Τίτλος" value={area.title} onChange={(title) => patch({ title })} />
         <TextAreaField
           label="Περιγραφή"
@@ -187,7 +188,7 @@ export default function AreaContentEditor() {
       </div>
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4 mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
           Κείμενα
         </h2>
         <TextAreaField label="Εισαγωγή" value={area.intro} onChange={(intro) => patch({ intro })} rows={4} />
@@ -205,7 +206,7 @@ export default function AreaContentEditor() {
       </div>
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
           Συχνές ερωτήσεις
         </h2>
         <FaqItemsField items={area.faqs} onChange={(faqs) => patch({ faqs })} />

@@ -268,7 +268,7 @@ export default function PipelineDiagnostics({ onTestEmailLifecycleProgressed }: 
             </ul>
             {diag.configSet.eventDestinations.length > 0 && (
               <div className="mt-2 pt-2 border-t border-outline-variant/20">
-                <p className="text-[10px] uppercase text-on-surface/50 mb-1">Destinations</p>
+                <p className="text-[10px] uppercase text-on-surface/60 mb-1">Destinations</p>
                 {diag.configSet.eventDestinations.map((d) => (
                   <div key={d.name} className="text-xs text-on-surface/70 mb-1 last:mb-0">
                     <span className="font-medium">{d.name}</span>{' '}
@@ -277,7 +277,7 @@ export default function PipelineDiagnostics({ onTestEmailLifecycleProgressed }: 
                     ) : (
                       <span className="text-red-600">disabled</span>
                     )}
-                    <span className="text-on-surface/50">
+                    <span className="text-on-surface/60">
                       {' '}
                       · {d.matchingEventTypes.join(', ') || '(no events)'}
                     </span>
@@ -336,6 +336,7 @@ export default function PipelineDiagnostics({ onTestEmailLifecycleProgressed }: 
           <input
             type="email"
             placeholder="recipient@example.com (defaults to your admin email)"
+            aria-label="Παραλήπτης δοκιμαστικού email"
             value={testRecipient}
             onChange={(e) => setTestRecipient(e.target.value)}
             disabled={testRunning}
@@ -360,11 +361,11 @@ export default function PipelineDiagnostics({ onTestEmailLifecycleProgressed }: 
         {testStatus?.found && (
           <div className="text-xs text-on-surface/80 space-y-0.5">
             <p>
-              <span className="text-on-surface/50">emailId:</span>{' '}
+              <span className="text-on-surface/60">emailId:</span>{' '}
               <code className="font-mono">{testStatus.emailId}</code>
             </p>
             <p>
-              <span className="text-on-surface/50">status:</span>{' '}
+              <span className="text-on-surface/60">status:</span>{' '}
               <strong>{testStatus.status}</strong>
             </p>
             <p>
@@ -400,7 +401,7 @@ export default function PipelineDiagnostics({ onTestEmailLifecycleProgressed }: 
           </div>
         )}
         {testRunning && !testStatus?.deliveredAt && (
-          <p className="text-xs text-on-surface/50 mt-1">
+          <p className="text-xs text-on-surface/60 mt-1">
             Polling every 3s · stops at delivered/bounced or 90s elapsed.
           </p>
         )}

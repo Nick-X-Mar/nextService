@@ -38,7 +38,7 @@ export function waitingFor(since: string | undefined): string {
 }
 
 export function WaitingList({ waiting }: { waiting: RequestWaiting[] }) {
-  if (waiting.length === 0) return <span className="text-on-surface/40">-</span>
+  if (waiting.length === 0) return <span className="text-on-surface/60">-</span>
   return (
     <div className="space-y-1.5 min-w-[13rem]" data-testid="waiting">
       {waiting.map((item, i) => (
@@ -46,7 +46,7 @@ export function WaitingList({ waiting }: { waiting: RequestWaiting[] }) {
           <div className="flex items-center gap-1.5">
             <WaitingOnChip on={item.on} />
             {item.garageName && <span className="text-xs font-medium text-on-surface truncate">{item.garageName}</span>}
-            {item.since && <span className="text-xs text-on-surface/50 whitespace-nowrap">{waitingFor(item.since)}</span>}
+            {item.since && <span className="text-xs text-on-surface/60 whitespace-nowrap">{waitingFor(item.since)}</span>}
           </div>
           <p className="text-xs text-on-surface/70 mt-0.5">{item.reason}</p>
         </div>

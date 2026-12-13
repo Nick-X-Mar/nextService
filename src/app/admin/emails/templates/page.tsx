@@ -6,6 +6,7 @@ import Icon from '@/components/ui/Icon'
 import SegmentedControl from '@/components/SegmentedControl'
 import EmailFrame from './components/EmailFrame'
 import type { AdminEmail } from './components/types'
+import { styles } from '@/styles/styles'
 
 const AUDIENCE_ORDER: AdminEmail['audience'][] = ['client', 'garage', 'account', 'admin']
 
@@ -44,7 +45,7 @@ export default function EmailTemplatesPage() {
 
   return (
     <div className="max-w-5xl">
-      <Link href="/admin/emails/" className="text-xs text-on-surface/50 hover:text-on-surface">
+      <Link href="/admin/emails/" className={`text-xs text-on-surface/60 hover:text-on-surface ${styles.hitArea}`}>
         ← Email Analytics
       </Link>
       <div className="flex items-end justify-between flex-wrap gap-3 mt-1 mb-2">
@@ -115,7 +116,7 @@ function EmailRow({ email }: { email: AdminEmail }) {
             <span className="font-bold">Θέμα:</span> {email.copy.subject}
           </p>
         </div>
-        <Icon name="chevron_right" className="text-on-surface/40 shrink-0" />
+        <Icon name="chevron_right" className="text-on-surface/60 shrink-0" />
       </div>
     </Link>
   )

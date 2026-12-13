@@ -82,7 +82,7 @@ export default function UsersPage() {
     <div>
       <h1 className="text-2xl font-bold font-headline text-on-surface mb-6 flex items-center gap-3">
         Clients
-        {data && <span className="text-sm font-normal text-on-surface/50">{data.total}</span>}
+        {data && <span className="text-sm font-normal text-on-surface/60">{data.total}</span>}
         {/* Row clicks navigate; the table has no per-row control to spin. */}
         {isNavigating() && <Spinner size="sm" className="text-primary" />}
       </h1>
@@ -93,6 +93,7 @@ export default function UsersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, email or phone..."
+          aria-label="Αναζήτηση πελατών"
           className="w-full max-w-sm px-3.5 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
         />
       </div>

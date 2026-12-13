@@ -42,7 +42,7 @@ export default function BlockCard({
           <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-primary">
             {TYPE_LABELS[block.type]}
           </span>
-          <span className="text-[10px] text-on-surface/30">{block.id}</span>
+          <span className="text-[10px] text-on-surface/60">{block.id}</span>
         </div>
         <div className="flex gap-1">
           <button
@@ -166,7 +166,7 @@ export default function BlockCard({
           {block.items.map((item, i) => (
             <div key={i} className="rounded-lg border border-outline-variant/20 bg-surface p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
                   Κάρτα {i + 1}
                 </span>
                 <button
@@ -190,6 +190,7 @@ export default function BlockCard({
                     onChange({ ...block, items })
                   }}
                   placeholder="Εικονίδιο (π.χ. build)"
+                  aria-label={`Κάρτα ${i + 1}: εικονίδιο`}
                   className={inputClass}
                 />
                 <input
@@ -201,6 +202,7 @@ export default function BlockCard({
                     onChange({ ...block, items })
                   }}
                   placeholder="Τίτλος"
+                  aria-label={`Κάρτα ${i + 1}: τίτλος`}
                   className={inputClass}
                 />
               </div>
@@ -213,6 +215,7 @@ export default function BlockCard({
                 }}
                 rows={3}
                 placeholder="Κείμενο"
+                aria-label={`Κάρτα ${i + 1}: κείμενο`}
                 className={`${inputClass} leading-relaxed`}
               />
             </div>
@@ -230,7 +233,7 @@ export default function BlockCard({
       )}
 
       {block.type === 'areas' && (
-        <p className="text-sm text-on-surface/50">
+        <p className="text-sm text-on-surface/60">
           Εδώ εμφανίζεται αυτόματα η λίστα των περιοχών. Το περιεχόμενο κάθε περιοχής το
           αλλάζεις από την ενότητα «Περιοχές».
         </p>

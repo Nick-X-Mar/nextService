@@ -112,7 +112,7 @@ export default function AdminReviewsPage() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
         </div>
       ) : reviews.length === 0 ? (
-        <p className="text-sm text-on-surface/50">Καμία αξιολόγηση.</p>
+        <p className="text-sm text-on-surface/60">Καμία αξιολόγηση.</p>
       ) : (
         <div className="space-y-3">
           {reviews.map((review) => (
@@ -131,7 +131,7 @@ export default function AdminReviewsPage() {
                       ? `${review.clientName} → ${review.garageName}`
                       : `${review.garageName} → ${review.clientName}`}
                   </p>
-                  <p className="text-xs text-on-surface/40">
+                  <p className="text-xs text-on-surface/60">
                     {new Date(review.createdAt).toLocaleString('el-GR')} · {review.requestId}
                   </p>
                 </div>

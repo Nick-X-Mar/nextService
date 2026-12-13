@@ -205,7 +205,7 @@ export default function GarageDetailPage() {
             {garage.phone && ' · '}
             <a href={`mailto:${garage.email}`} className="hover:underline break-all">{garage.email}</a>
           </p>
-          <p className="text-xs text-on-surface/50 mt-1">
+          <p className="text-xs text-on-surface/60 mt-1">
             Εγγραφή {new Date(garage.createdAt).toLocaleDateString('el-GR')}
             {garage.activatedAt && ` · Έγκριση ${new Date(garage.activatedAt).toLocaleDateString('el-GR')}`}
           </p>
@@ -292,7 +292,7 @@ export default function GarageDetailPage() {
         </Link>
       </div>
       {settlements.length === 0 ? (
-        <p className="text-sm text-on-surface/50">Δεν έχει δηλώσει καμία πληρωμή</p>
+        <p className="text-sm text-on-surface/60">Δεν έχει δηλώσει καμία πληρωμή</p>
       ) : (
         <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10">
           {settlements.map((s) => (

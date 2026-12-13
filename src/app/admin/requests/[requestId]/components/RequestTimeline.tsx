@@ -125,7 +125,7 @@ export default function RequestTimeline({ requestId }: RequestTimelineProps) {
       )}
 
       {events && events.length === 0 && (
-        <div className="p-8 text-center text-sm text-on-surface/50">
+        <div className="p-8 text-center text-sm text-on-surface/60">
           Δεν υπάρχουν events για αυτό το αίτημα.
         </div>
       )}

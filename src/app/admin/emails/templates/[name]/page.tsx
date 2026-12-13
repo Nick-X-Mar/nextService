@@ -180,7 +180,7 @@ export default function EmailTemplateEditor() {
 
   return (
     <div className="max-w-6xl">
-      <Link href="/admin/emails/templates/" className="text-xs text-on-surface/50 hover:text-on-surface">
+      <Link href="/admin/emails/templates/" className="text-xs text-on-surface/60 hover:text-on-surface">
         ← Όλα τα emails
       </Link>
       <div className="flex items-start justify-between flex-wrap gap-3 mt-1 mb-6">
@@ -193,7 +193,7 @@ export default function EmailTemplateEditor() {
             <span className="font-bold text-on-surface-variant">Πότε στέλνεται:</span> {email.trigger}
           </p>
           {email.customized && email.updatedAt && (
-            <p className="text-xs text-on-surface/50 mt-1">
+            <p className="text-xs text-on-surface/60 mt-1">
               Τελευταία αλλαγή {new Date(email.updatedAt).toLocaleString('el-GR')}
               {email.updatedBy ? ` από ${email.updatedBy}` : ''}
             </p>
@@ -233,32 +233,32 @@ export default function EmailTemplateEditor() {
         <div className="space-y-4">
           <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4">
             <div>
-              <label className={labelClass}>Θέμα</label>
-              <input type="text" className={inputClass} {...fieldProps('subject')} />
+              <label htmlFor="email-subject" className={labelClass}>Θέμα</label>
+              <input type="text" className={inputClass} id="email-subject" {...fieldProps('subject')} />
             </div>
             <div>
-              <label className={labelClass}>Τίτλος</label>
-              <input type="text" className={inputClass} {...fieldProps('heading')} />
+              <label htmlFor="email-heading" className={labelClass}>Τίτλος</label>
+              <input type="text" className={inputClass} id="email-heading" {...fieldProps('heading')} />
             </div>
             <div>
-              <label className={labelClass}>Κείμενο</label>
-              <textarea rows={10} className={`${inputClass} leading-relaxed`} {...fieldProps('body')} />
-              <p className="text-xs text-on-surface/50 mt-1">
+              <label htmlFor="email-body" className={labelClass}>Κείμενο</label>
+              <textarea rows={10} className={`${inputClass} leading-relaxed`} id="email-body" {...fieldProps('body')} />
+              <p className="text-xs text-on-surface/60 mt-1">
                 Κενή γραμμή = νέα παράγραφος. **έντονα**. Μια παράγραφος με πεδίο που δεν έχει τιμή δεν εμφανίζεται.
               </p>
             </div>
             {email.hasCta && (
               <div>
-                <label className={labelClass}>Κουμπί</label>
-                <input type="text" className={inputClass} {...fieldProps('ctaLabel')} />
-                <p className="text-xs text-on-surface/50 mt-1">
+                <label htmlFor="email-ctaLabel" className={labelClass}>Κουμπί</label>
+                <input type="text" className={inputClass} id="email-ctaLabel" {...fieldProps('ctaLabel')} />
+                <p className="text-xs text-on-surface/60 mt-1">
                   Ο σύνδεσμος του κουμπιού είναι σταθερός και ανοίγει τη σωστή σελίδα της εφαρμογής.
                 </p>
               </div>
             )}
             <div>
-              <label className={labelClass}>Σημείωση κάτω από το κουμπί (προαιρετικό)</label>
-              <textarea rows={2} className={`${inputClass} leading-relaxed`} {...fieldProps('note')} />
+              <label htmlFor="email-note" className={labelClass}>Σημείωση κάτω από το κουμπί (προαιρετικό)</label>
+              <textarea rows={2} className={`${inputClass} leading-relaxed`} id="email-note" {...fieldProps('note')} />
             </div>
           </div>
 
@@ -267,7 +267,7 @@ export default function EmailTemplateEditor() {
               <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">
                 Πεδία
               </h2>
-              <p className="text-xs text-on-surface/50 mb-3">
+              <p className="text-xs text-on-surface/60 mb-3">
                 Πάτα ένα για να μπει εκεί που είναι ο κέρσορας. Στο email γίνεται η πραγματική τιμή.
               </p>
               <div className="space-y-2">

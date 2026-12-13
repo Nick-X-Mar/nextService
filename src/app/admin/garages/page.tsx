@@ -155,6 +155,7 @@ export default function GaragesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name or email..."
+          aria-label="Αναζήτηση συνεργείων"
           className="flex-1 max-w-sm px-3.5 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
         />
       </div>
@@ -220,7 +221,7 @@ export default function GaragesPage() {
                 onChange={(e) => setPercent(e.target.value)}
                 className="w-32 px-3.5 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
               />
-              <p className="text-xs text-on-surface/50 mt-1">
+              <p className="text-xs text-on-surface/60 mt-1">
                 Η προεπιλογή είναι {DEFAULT_COMMISSION_PERCENT}%. Αλλάζει αργότερα από τις Προμήθειες, μόνο για τα νέα ραντεβού.
               </p>
             </div>

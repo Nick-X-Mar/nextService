@@ -167,7 +167,7 @@ export default function HotDealsAdminPage() {
               <span className="material-symbols-outlined text-[18px]">upload</span>
               {uploading ? 'Uploading...' : editing.image ? 'Change Image' : 'Upload Image'}
             </button>
-            <p className="text-xs text-on-surface/40 mt-1">Or paste a URL:</p>
+            <p className="text-xs text-on-surface/60 mt-1">Or paste a URL:</p>
             <input
               type="text"
               value={editing.image || ''}
@@ -299,7 +299,7 @@ export default function HotDealsAdminPage() {
               {(editing.details || []).map((d, i) => (
                 <span key={i} className="inline-flex items-center gap-1 bg-surface-container-high px-3 py-1 rounded-full text-sm text-on-surface">
                   {d}
-                  <button onClick={() => removeDetail(i)} className="text-on-surface/40 hover:text-error">
+                  <button onClick={() => removeDetail(i)} className="text-on-surface/60 hover:text-error">
                     <span className="material-symbols-outlined text-[14px]">close</span>
                   </button>
                 </span>
@@ -383,28 +383,32 @@ export default function HotDealsAdminPage() {
       {deals.length === 0 ? (
         <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-12 text-center">
           <span className="material-symbols-outlined text-[48px] text-on-surface/30">local_offer</span>
-          <p className="text-on-surface/50 mt-3">No deals yet. Create your first hot deal.</p>
+          <p className="text-on-surface/60 mt-3">No deals yet. Create your first hot deal.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {deals.map((deal, index) => (
             <div
               key={deal.dealId}
-              className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 flex items-center gap-4"
+              // Wraps on a phone: the title and subtitle squeezed to nothing between
+              // the picture and the buttons, and only the price told deals apart.
+              className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2"
             >
               {/* Reorder arrows */}
               <div className="flex flex-col gap-0.5">
                 <button
                   onClick={() => moveCard(index, -1)}
                   disabled={index === 0}
-                  className="text-on-surface/40 hover:text-on-surface disabled:opacity-20"
+                  aria-label="Μετακίνηση πάνω"
+                  className="text-on-surface/60 hover:text-on-surface disabled:opacity-20"
                 >
                   <span className="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
                 </button>
                 <button
                   onClick={() => moveCard(index, 1)}
                   disabled={index === deals.length - 1}
-                  className="text-on-surface/40 hover:text-on-surface disabled:opacity-20"
+                  aria-label="Μετακίνηση κάτω"
+                  className="text-on-surface/60 hover:text-on-surface disabled:opacity-20"
                 >
                   <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
                 </button>
@@ -422,11 +426,11 @@ export default function HotDealsAdminPage() {
               </div>
 
               {/* Info */}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 max-sm:order-last max-sm:basis-full">
                 <div className="flex items-center gap-2">
                   <h3 className="font-medium text-on-surface truncate">{deal.title}</h3>
                   {!deal.isActive && (
-                    <span className="text-xs bg-surface-container-high text-on-surface/50 px-2 py-0.5 rounded-full">
+                    <span className="text-xs bg-surface-container-high text-on-surface/60 px-2 py-0.5 rounded-full">
                       Inactive
                     </span>
                   )}
@@ -443,6 +447,7 @@ export default function HotDealsAdminPage() {
                   onClick={() => { setEditing({ ...deal }); setIsNew(false) }}
                   className="p-2 rounded-lg hover:bg-surface-container-high text-on-surface/60 hover:text-on-surface transition-colors"
                   title="Edit"
+                  aria-label={`Επεξεργασία: ${deal.title}`}
                 >
                   <span className="material-symbols-outlined text-[20px]">edit</span>
                 </button>
@@ -451,6 +456,7 @@ export default function HotDealsAdminPage() {
                   disabled={isPending(deal.dealId)}
                   className="p-2 rounded-lg hover:bg-error-container/30 text-on-surface/60 hover:text-error transition-colors disabled:opacity-50"
                   title="Delete"
+                  aria-label={`Διαγραφή: ${deal.title}`}
                 >
                   {isPending(deal.dealId)
                     ? <Spinner size="md" />

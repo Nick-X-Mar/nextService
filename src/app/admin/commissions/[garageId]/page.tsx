@@ -89,7 +89,7 @@ interface GarageCommissionsData {
 
 /** The client's answer on their Πληρωμές page, as one short line. */
 function ClientWordLine({ word }: { word: ClientWord | null }) {
-  if (!word) return <p className="text-[11px] text-on-surface/50">Ο πελάτης δεν έχει απαντήσει</p>
+  if (!word) return <p className="text-[11px] text-on-surface/60">Ο πελάτης δεν έχει απαντήσει</p>
   if (word.status === 'confirmed') return <p className="text-[11px] text-green-700 font-bold">Ο πελάτης επιβεβαίωσε</p>
   return (
     <p className="text-[11px] text-tertiary font-bold">
@@ -206,7 +206,7 @@ export default function GarageCommissionsPage({ params }: { params: Promise<{ ga
       render: (item) => (
         <div>
           <span>{formatEUR(item.basisAmount)}</span>
-          <p className={`text-[11px] ${item.undeclared ? 'font-bold text-tertiary' : 'text-on-surface/50'}`}>
+          <p className={`text-[11px] ${item.undeclared ? 'font-bold text-tertiary' : 'text-on-surface/60'}`}>
             {item.basis === 'declared' ? 'Δηλωμένο ποσό' : item.undeclared ? 'Δεν έχει δηλωθεί — βάσει προσφοράς' : 'Βάσει προσφοράς'}
           </p>
           {item.reason && <p className="text-[11px] text-on-surface/70">Λόγος: {item.reason}</p>}
@@ -221,7 +221,7 @@ export default function GarageCommissionsPage({ params }: { params: Promise<{ ga
       render: (item) => (
         <div>
           <span className="font-semibold text-primary">{formatEUR(item.commission)}</span>
-          <p className="text-[11px] text-on-surface/50">
+          <p className="text-[11px] text-on-surface/60">
             {formatPercent(item.commissionPercent)}
             {item.rateSource !== 'job' && ' · τρέχον ποσοστό'}
           </p>
@@ -272,6 +272,7 @@ export default function GarageCommissionsPage({ params }: { params: Promise<{ ga
         </div>
         <select
           value={month}
+          aria-label="Μήνας"
           onChange={(e) => changeMonth(e.target.value)}
           className="bg-surface-container-lowest border border-outline-variant/30 rounded-lg px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30"
         >
@@ -387,7 +388,7 @@ function FlaggedJobs({
         <span className="material-symbols-outlined text-tertiary text-[20px]">flag</span>
         Δηλώθηκε ότι δεν έγιναν — προς έλεγχο
       </h3>
-      <p className="text-xs text-on-surface/50 mt-1 mb-4">
+      <p className="text-xs text-on-surface/60 mt-1 mb-4">
         Δεν χρεώνονται μέχρι να το επιβεβαιώσετε με τον πελάτη. Αν ο πελάτης πει ότι η εργασία έγινε, χρεώνεται με
         την τιμή της προσφοράς.
       </p>
@@ -425,7 +426,7 @@ function FlaggedJobs({
                   {row.reviewStatus === 'pending' ? 'Προς έλεγχο' : row.reviewStatus === 'confirmed' ? 'Επιβεβαιώθηκε — χωρίς χρέωση' : 'Έγινε — χρεώνεται'}
                 </span>
                 {row.reviewedAt && (
-                  <p className="text-[11px] text-on-surface/50 mt-1">
+                  <p className="text-[11px] text-on-surface/60 mt-1">
                     {new Date(row.reviewedAt).toLocaleDateString('el-GR')}{row.reviewedBy ? ` · ${row.reviewedBy}` : ''}
                   </p>
                 )}
@@ -520,7 +521,7 @@ function SettlementsCard({
         </div>
       </div>
       {settlements.length === 0 ? (
-        <p className="text-sm text-on-surface/50 mt-4">Το συνεργείο δεν έχει δηλώσει πληρωμή.</p>
+        <p className="text-sm text-on-surface/60 mt-4">Το συνεργείο δεν έχει δηλώσει πληρωμή.</p>
       ) : (
         <div className="space-y-2 mt-4">
           {settlements.map((s) => (
@@ -531,7 +532,7 @@ function SettlementsCard({
                 </p>
                 {s.reference && <p className="text-xs text-on-surface/60 break-all">Αρ. συναλλαγής: {s.reference}</p>}
                 {s.reviewedAt && (
-                  <p className="text-[11px] text-on-surface/50">
+                  <p className="text-[11px] text-on-surface/60">
                     {new Date(s.reviewedAt).toLocaleDateString('el-GR')}{s.reviewedBy ? ` · ${s.reviewedBy}` : ''}
                   </p>
                 )}

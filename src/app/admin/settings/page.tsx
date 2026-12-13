@@ -45,8 +45,10 @@ export default function SettingsPage() {
         <h2 className="text-lg font-semibold text-on-surface mb-4">Change Password</h2>
         <form onSubmit={handleChangePassword} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-on-surface/70 mb-1.5">Current Password</label>
+            <label htmlFor="admin-current-password" className="block text-sm font-medium text-on-surface/70 mb-1.5">Current Password</label>
             <input
+              id="admin-current-password"
+              autoComplete="current-password"
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
@@ -55,8 +57,10 @@ export default function SettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-on-surface/70 mb-1.5">New Password</label>
+            <label htmlFor="admin-new-password" className="block text-sm font-medium text-on-surface/70 mb-1.5">New Password</label>
             <input
+              id="admin-new-password"
+              autoComplete="new-password"
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}

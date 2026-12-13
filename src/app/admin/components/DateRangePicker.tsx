@@ -63,19 +63,21 @@ export default function DateRangePicker({ from, to, onChange, presets = true, al
           })}
         </div>
       )}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-w-full">
         <input
           type="date"
           value={from}
+          aria-label="Από"
           onChange={(e) => onChange(e.target.value, to)}
-          className="px-3 py-1.5 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
+          className="min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
         />
-        <span className="text-on-surface/40 text-sm">to</span>
+        <span className="text-on-surface/60 text-sm">to</span>
         <input
           type="date"
           value={to}
+          aria-label="Έως"
           onChange={(e) => onChange(from, e.target.value)}
-          className="px-3 py-1.5 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
+          className="min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
         />
       </div>
     </div>

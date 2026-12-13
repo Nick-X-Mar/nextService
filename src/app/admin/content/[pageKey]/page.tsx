@@ -9,6 +9,7 @@ import type { ContentBlock, ContentBlockType, SitePage } from '@/types/siteConte
 import BlockCard, { blockLabel } from '../components/BlockCard'
 import { TextAreaField, TextField } from '../components/fields'
 import { useConfirm } from '@/hooks/useConfirm'
+import { styles } from '@/styles/styles'
 
 const ADDABLE: ContentBlockType[] = ['heading', 'paragraph', 'list', 'faq', 'cards', 'callout', 'cta']
 
@@ -135,9 +136,9 @@ export default function ContentPageEditor() {
 
   return (
     <div className="max-w-3xl">
-      <div className="flex items-center justify-between mb-6 gap-3">
+      <div className="flex flex-wrap items-center justify-between mb-6 gap-3">
         <div>
-          <Link href="/admin/content/" className="text-xs text-on-surface/50 hover:text-on-surface">
+          <Link href="/admin/content/" className={`text-xs text-on-surface/60 hover:text-on-surface ${styles.hitArea}`}>
             ← Περιεχόμενο
           </Link>
           <h1 className="text-2xl font-bold font-headline text-on-surface mt-1">
@@ -148,7 +149,7 @@ export default function ContentPageEditor() {
               href={meta.path}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary hover:underline"
+              className={`text-xs text-primary hover:underline ${styles.hitArea}`}
             >
               Προβολή {meta.path} ↗
             </a>
@@ -186,7 +187,7 @@ export default function ContentPageEditor() {
       )}
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4 mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
           SEO
         </h2>
         <TextField
@@ -204,7 +205,7 @@ export default function ContentPageEditor() {
       </div>
 
       <div className="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 space-y-4 mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60">
           Επικεφαλίδα
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -229,7 +230,7 @@ export default function ContentPageEditor() {
         />
       </div>
 
-      <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40 mb-3">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60 mb-3">
         Περιεχόμενο
       </h2>
       <div className="space-y-3 mb-4">

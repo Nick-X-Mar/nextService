@@ -24,11 +24,11 @@ interface AreaRow {
 
 function When({ at, by }: { at: string | null; by: string | null }) {
   if (!at) {
-    return <span className="text-xs text-on-surface/40">Αρχικό κείμενο</span>
+    return <span className="text-xs text-on-surface/60">Αρχικό κείμενο</span>
   }
   const date = new Date(at)
   return (
-    <span className="text-xs text-on-surface/50">
+    <span className="text-xs text-on-surface/60">
       {isNaN(date.getTime()) ? '—' : date.toLocaleString('el-GR')}
       {by ? ` · ${by}` : ''}
     </span>
@@ -72,7 +72,7 @@ export default function AdminContentPage() {
       </div>
 
       <section className="mb-10">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40 mb-3">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60 mb-3">
           Σελίδες
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -90,7 +90,7 @@ export default function AdminContentPage() {
                   </span>
                 )}
               </div>
-              <div className="text-xs text-on-surface/40 mb-2">{page.path}</div>
+              <div className="text-xs text-on-surface/60 mb-2">{page.path}</div>
               <When at={page.updatedAt} by={page.updatedBy} />
             </Link>
           ))}
@@ -98,7 +98,7 @@ export default function AdminContentPage() {
       </section>
 
       <section>
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/40 mb-3">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface/60 mb-3">
           Περιοχές
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -120,7 +120,7 @@ export default function AdminContentPage() {
                   {area.coverage === 'active' ? 'Ενεργό' : 'Σύντομα'}
                 </span>
               </div>
-              <div className="text-xs text-on-surface/40 mb-2">/location/{area.slug}/</div>
+              <div className="text-xs text-on-surface/60 mb-2">/location/{area.slug}/</div>
               <When at={area.updatedAt} by={area.updatedBy} />
             </Link>
           ))}
