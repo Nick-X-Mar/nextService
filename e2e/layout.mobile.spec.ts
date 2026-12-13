@@ -250,6 +250,48 @@ test('A hot deal that opens keeps its price in view, and each job is read once',
   await expect(section.getByRole('heading', { level: 3, name: 'Τι περιλάμβανε' })).toHaveCount(jobs)
 })
 
+test('A job with many lines opens with its title and price inside the card', async ({ page }) => {
+  const job = (id: string, title: string, lines: number) => ({
+    dealId: id, slug: id, image: '', title, subtitle: 'VW Golf', description: '', price: '100€', priceNum: 100,
+    category: 'service', workType: '', duration: '1-2 ώρες', icon: 'build',
+    details: Array.from({ length: lines }, (_, i) => `Έλεγχος και αλλαγή εξαρτήματος ${i + 1}`),
+  })
+  // The admin writes the lines, so their number is not ours to assume.
+  await page.route('**/api/hot-deals/', (route) => route.fulfill({
+    json: [job('e2e-many', 'Μεγάλο Service Αυτοκινήτου με όλα τα φίλτρα', 8), job('e2e-few', 'Ολική Βαφή', 2)],
+  }))
+  await page.goto('/')
+  const section = page.locator('#offers')
+  await expect(section.getByRole('button', { name: /^Εργασία \d+$/ })).toHaveCount(2, { timeout: 30_000 })
+  await section.scrollIntoViewIfNeeded()
+
+  const heights: number[] = []
+  for (const name of ['Εργασία 1', 'Εργασία 2']) {
+    await section.getByRole('button', { name, exact: true }).click()
+    await page.waitForTimeout(3_200) // centred, open after 2s, the fold's transition
+    const open = await section.locator('[data-part="title"]').evaluateAll((titles) => {
+      const mid = window.innerWidth / 2
+      const title = titles.find((t) => { const r = t.getBoundingClientRect(); return r.left < mid && r.right > mid })!
+      const card = title.closest('.rounded-2xl')!.getBoundingClientRect()
+      const price = title.parentElement!.querySelector('[data-part="price"]')!.getBoundingClientRect()
+      const panel = title.closest('.rounded-2xl')!.querySelector('[data-part="panel"]')!.getBoundingClientRect()
+      return { above: title.getBoundingClientRect().top - card.top, gap: panel.top - price.bottom, below: card.bottom - panel.bottom, height: card.height }
+    })
+    expect(open.above, `${name}: the title runs over the card's edge`).toBeGreaterThanOrEqual(8)
+    expect(open.gap, `${name}: the panel covers the price`).toBeGreaterThanOrEqual(0)
+    expect(open.below, `${name}: the panel runs under the card's edge`).toBeGreaterThanOrEqual(0)
+    heights.push(Math.round(open.height))
+  }
+  expect(heights[0], 'cards of different heights').toBe(heights[1])
+
+  // The open card's own dot leaves it open.
+  const link = section.locator('div:not([aria-hidden]) > div a[href="/offer/e2e-few/"]:not([tabindex="-1"])')
+  await expect(link).toBeInViewport()
+  await section.getByRole('button', { name: 'Εργασία 2', exact: true }).click()
+  await page.waitForTimeout(800)
+  await expect(link).toBeInViewport()
+})
+
 test('The offer page leaves the footer reachable under its sticky button', async ({ page }) => {
   await page.goto('/offer/set_disk_all_cars/')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

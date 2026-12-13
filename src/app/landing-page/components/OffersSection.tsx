@@ -46,6 +46,8 @@ function Fold({ open, children }: { open: boolean; children: React.ReactNode }) 
 }
 
 const GAP = 24
+/** Around an open card's title, price and panel: 24 above, 12 and 12 between, 16 below. */
+const OPEN_CARD_SPACING = 64
 /** A swipe counts past either of these: far enough, or a quick flick. */
 const SWIPE_DISTANCE = 50
 const SWIPE_VELOCITY = 300
@@ -79,6 +81,9 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
   const [revealedIndex, setRevealedIndex] = useState<number | null>(null)
   const [cardW, setCardW] = useState(0)
   const [containerW, setContainerW] = useState(0)
+  // What the tallest job needs when open. The admin decides how many lines a job
+  // has: at the fixed 420px, five of them pushed the title over the card's edge.
+  const [openHeight, setOpenHeight] = useState(0)
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recenterTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const panStartX = useRef(0)
@@ -124,6 +129,24 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
     return () => window.removeEventListener('resize', measure)
   }, [])
 
+  // Every card gets the same height, whichever is open, so opening one moves
+  // nothing below the row. Measured on the parts, which keep their own height
+  // while the panel is folded.
+  useEffect(() => {
+    const measure = () => {
+      if (!wrapRef.current) return
+      const needed = Array.from(wrapRef.current.children, (card) => {
+        const height = (part: string) => card.querySelector<HTMLElement>(`[data-part="${part}"]`)?.offsetHeight ?? 0
+        return height('title') + height('price') + height('panel') + OPEN_CARD_SPACING
+      })
+      setOpenHeight(Math.max(0, ...needed))
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [offers])
+
   const getOffsetForIndex = useCallback((index: number) => {
     if (cardW <= 0 || containerW <= 0) return 0
     const cardCenter = index * (cardW + GAP) + cardW / 2
@@ -145,9 +168,11 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
 
   // Animate to a physical index, then schedule re-center after spring settles
   const animateTo = useCallback((index: number) => {
+    // Only a move closes the open card. Its own dot, or a swipe that fell short,
+    // closed it for good: the 2s timer below starts on a change of card.
+    if (index !== physicalRef.current) setRevealedIndex(null)
     physicalRef.current = index
     setActivePhysical(index)
-    setRevealedIndex(null)
     x.set(getOffsetForIndex(index))
 
     // Schedule re-center after spring settles (~400ms for this stiffness/damping)
@@ -296,8 +321,11 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
                   setRevealedIndex(extIndex)
                 }}
               >
-                <div className="relative h-[420px] md:h-[480px] rounded-2xl overflow-hidden shadow-xl border border-white/10 bg-surface-container-lowest">
-                  <div className="size-full relative">
+                <div
+                  className="relative h-[420px] md:h-[480px] rounded-2xl overflow-hidden shadow-xl border border-white/10 bg-surface-container-lowest"
+                  style={{ minHeight: openHeight || undefined }}
+                >
+                  <div className="absolute inset-0">
                     {/* Background image */}
                     {offer.image ? (
                       <Image
@@ -332,7 +360,7 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
                       on a phone the panel then sat over the price. */}
                   <div className="absolute inset-x-0 bottom-0 flex flex-col p-4">
                     <div className={`flex flex-col items-center px-2 transition-[padding] duration-500 ease-out ${isRevealed ? 'pb-3' : 'pb-4'}`}>
-                      <h3 className="font-bold text-xl text-white text-center drop-shadow-lg">
+                      <h3 data-part="title" className="font-bold text-xl text-white text-center drop-shadow-lg">
                         {offer.title}
                       </h3>
                       <Fold open={!isRevealed}>
@@ -341,7 +369,7 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
                         </p>
                       </Fold>
 
-                      <span className="mt-3 text-3xl font-black text-tertiary drop-shadow-lg">
+                      <span data-part="price" className="mt-3 text-3xl font-black text-tertiary drop-shadow-lg">
                         {offer.price}
                         <PlusVat />
                       </span>
@@ -360,6 +388,7 @@ export default function OffersSection({ initialOffers }: { initialOffers?: Offer
 
                     <Fold open={isRevealed}>
                       <div
+                        data-part="panel"
                         className={`p-4 rounded-2xl bg-black/60 backdrop-blur-xl transition-all duration-500 ease-out space-y-3 ${
                           isRevealed ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
                         }`}
