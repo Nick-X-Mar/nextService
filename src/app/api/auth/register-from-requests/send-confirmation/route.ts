@@ -44,7 +44,7 @@ function mergeRefusal(guest: Record<string, unknown>, accountId: string): NextRe
     return NextResponse.json(
       {
         code: 'MERGE_IN_PROGRESS',
-        error: 'Τα αιτήματα συνδέονται ήδη με άλλον λογαριασμό. Ανανεώστε τη σελίδα.',
+        error: 'Τα αιτήματα συνδέονται ήδη με άλλον λογαριασμό. Ανανέωσε τη σελίδα.',
       },
       { status: 409 }
     )
@@ -53,7 +53,7 @@ function mergeRefusal(guest: Record<string, unknown>, accountId: string): NextRe
     return NextResponse.json(
       {
         code: 'MERGE_RUNNING',
-        error: 'Η μεταφορά των αιτημάτων στον λογαριασμό σας βρίσκεται σε εξέλιξη. Περιμένετε λίγο — η σελίδα θα ενημερωθεί μόλις ολοκληρωθεί.',
+        error: 'Η μεταφορά των αιτημάτων στον λογαριασμό σου βρίσκεται σε εξέλιξη. Περίμενε λίγο — η σελίδα θα ενημερωθεί μόλις ολοκληρωθεί.',
       },
       { status: 409 }
     )
@@ -80,11 +80,11 @@ async function _POST(request: NextRequest) {
 
     const email = normalizeEmail(body?.email)
     if (!email) {
-      return NextResponse.json({ error: 'Συμπληρώστε ένα έγκυρο email' }, { status: 400 })
+      return NextResponse.json({ error: 'Συμπλήρωσε ένα έγκυρο email' }, { status: 400 })
     }
 
     const tooMany = NextResponse.json(
-      { error: 'Στείλαμε ήδη αρκετά email. Δοκιμάστε ξανά σε 1 ώρα.' },
+      { error: 'Στείλαμε ήδη αρκετά email. Δοκίμασε ξανά σε 1 ώρα.' },
       { status: 429 }
     )
     if (!checkIpRate(clientIp(request)) || !checkGuestRate(guestId) || !checkEmailRate(email)) {
@@ -140,7 +140,7 @@ async function _POST(request: NextRequest) {
           return NextResponse.json(
             {
               code: 'ALREADY_MERGED',
-              error: 'Τα αιτήματα αυτά έχουν ήδη συνδεθεί με λογαριασμό. Συνδεθείτε για να τα δείτε.',
+              error: 'Τα αιτήματα αυτά έχουν ήδη συνδεθεί με λογαριασμό. Συνδέσου για να τα δεις.',
             },
             { status: 409 }
           )
@@ -148,7 +148,7 @@ async function _POST(request: NextRequest) {
         const raced = latest && mergeRefusal(latest, accountId)
         if (raced) return raced
         return NextResponse.json(
-          { code: 'RESEND_COOLDOWN', error: 'Μόλις στείλαμε email. Περιμένετε ένα λεπτό πριν ζητήσετε νέο.' },
+          { code: 'RESEND_COOLDOWN', error: 'Μόλις στείλαμε email. Περίμενε ένα λεπτό πριν ζητήσεις νέο.' },
           { status: 429 }
         )
       }

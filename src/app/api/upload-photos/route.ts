@@ -47,7 +47,7 @@ async function _POST(request: NextRequest) {
 
     if (!checkUploadRate(auth.userId)) {
       return NextResponse.json(
-        { error: 'Πολλά uploads. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλά uploads. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -88,7 +88,7 @@ async function _POST(request: NextRequest) {
     }
     if (auth.userType !== 'client' || existing.Item.clientId !== auth.userId) {
       return NextResponse.json(
-        { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }
@@ -105,7 +105,7 @@ async function _POST(request: NextRequest) {
     // on; the request page hides the add button then, and so does the API.
     if (!OPEN_STATUSES.includes(existing.Item.status as ServiceRequestStatus)) {
       return NextResponse.json(
-        { error: 'Δεν μπορείτε πλέον να προσθέσετε φωτογραφίες σε αυτό το αίτημα' },
+        { error: 'Δεν μπορείς πλέον να προσθέσεις φωτογραφίες σε αυτό το αίτημα' },
         { status: 409 }
       )
     }

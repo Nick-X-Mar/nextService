@@ -48,7 +48,7 @@ export default function GarageAppointmentsChatsPage({ garageId }: GarageAppointm
       <GarageChatsHeader
         garageId={garageId}
         title="Ραντεβού"
-        subtitle="Συνομιλίες για τα ραντεβού και τις εργασίες σας"
+        subtitle="Συνομιλίες για τα ραντεβού και τις εργασίες σου"
         count={appointments.length}
       />
 
@@ -62,7 +62,7 @@ export default function GarageAppointmentsChatsPage({ garageId }: GarageAppointm
             </div>
             <h3 className="text-lg font-bold text-on-surface mb-2">Δεν υπάρχουν ραντεβού</h3>
             <p className="text-sm text-secondary mb-6 max-w-xs mx-auto">
-              Όταν ένας πελάτης αποδεχτεί προσφορά σας, η συνομιλία θα εμφανιστεί εδώ.
+              Όταν ένας πελάτης αποδεχτεί προσφορά σου, η συνομιλία θα εμφανιστεί εδώ.
             </p>
             <button
               onClick={() => navigate(appointmentsHref)}
@@ -70,7 +70,7 @@ export default function GarageAppointmentsChatsPage({ garageId }: GarageAppointm
               className={styles.btnPrimary + ' mx-auto'}
             >
               {isNavigating(appointmentsHref) ? <Spinner size="sm" /> : <Icon name="calendar_month" size="sm" />}
-              Δείτε τα Ραντεβού
+              Δες τα Ραντεβού
             </button>
           </div>
         ) : (

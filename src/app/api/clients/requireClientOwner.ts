@@ -11,7 +11,7 @@ export function requireClientOwner(request: NextRequest, clientId: string): Auth
   const auth = requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (auth.userType !== 'client' || auth.userId !== clientId) {
-    return NextResponse.json({ error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+    return NextResponse.json({ error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
   }
   return auth
 }

@@ -46,7 +46,7 @@ async function _PATCH(
 
     if (trimmed.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Παρακαλώ εισάγετε τουλάχιστον μία ημερομηνία.' },
+        { success: false, error: 'Συμπλήρωσε τουλάχιστον μία ημερομηνία.' },
         { status: 400 }
       )
     }
@@ -71,7 +71,7 @@ async function _PATCH(
       Key: { id: offer.serviceRequestId },
     }))
     if (!requestRes.Item || requestRes.Item.clientId !== clientId) {
-      return NextResponse.json({ success: false, error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+      return NextResponse.json({ success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
     }
 
     const updatedAt = new Date().toISOString()
@@ -146,7 +146,7 @@ async function _PATCH(
     return NextResponse.json(
       {
         success: false,
-        error: 'Δεν ήταν δυνατή η ενημέρωση των ημερομηνιών. Δοκιμάστε ξανά αργότερα.'
+        error: 'Δεν ήταν δυνατή η ενημέρωση των ημερομηνιών. Δοκίμασε ξανά αργότερα.'
       },
       { status: 500 }
     )

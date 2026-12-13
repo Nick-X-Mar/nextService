@@ -6,6 +6,6 @@ export default function Page() {
 
 export const metadata = {
   title: 'Στοιχεία Αυτοκινήτου',
-  description: 'Παρακαλώ συμπληρώστε τα τεχνικά στοιχεία του αυτοκινήτου σας',
+  description: 'Συμπλήρωσε τα τεχνικά στοιχεία του αυτοκινήτου σου',
   robots: { index: false, follow: false },
 }

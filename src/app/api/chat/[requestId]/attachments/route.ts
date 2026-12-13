@@ -48,7 +48,7 @@ async function _POST(
 
     if (!checkAttachmentRate(auth.userId)) {
       return NextResponse.json(
-        { error: 'Πολλά αρχεία. Δοκιμάστε ξανά αργότερα.' },
+        { error: 'Πολλά αρχεία. Δοκίμασε ξανά αργότερα.' },
         { status: 429 }
       )
     }

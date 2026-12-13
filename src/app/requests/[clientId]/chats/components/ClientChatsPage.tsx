@@ -37,7 +37,7 @@ const TABS: { key: TabType; label: string; empty: [string, string] }[] = [
     label: 'Ανοιχτά',
     empty: [
       'Δεν υπάρχουν ανοιχτές συνομιλίες',
-      'Όταν ένα συνεργείο σάς γράψει για ένα αίτημα, η συνομιλία θα εμφανιστεί εδώ.',
+      'Όταν ένα συνεργείο σού γράψει για ένα αίτημα, η συνομιλία θα εμφανιστεί εδώ.',
     ],
   },
   {
@@ -45,7 +45,7 @@ const TABS: { key: TabType; label: string; empty: [string, string] }[] = [
     label: 'Ραντεβού',
     empty: [
       'Δεν υπάρχουν ραντεβού',
-      'Όταν αποδεχτείτε μια προσφορά, η συνομιλία με το συνεργείο θα εμφανιστεί εδώ.',
+      'Όταν αποδεχτείς μια προσφορά, η συνομιλία με το συνεργείο θα εμφανιστεί εδώ.',
     ],
   },
   {
@@ -86,7 +86,7 @@ function StatusChip({ thread }: { thread: ClientThreadView }) {
   if (thread.bucket === 'history') {
     return thread.status === ServiceRequestStatus.CANCELLED
       ? <span className={styles.statusCancelled}>Ακυρώθηκε</span>
-      : <span className="text-[0.65rem] font-black uppercase tracking-[0.1em] text-secondary bg-surface-container px-2 py-1 rounded-sm">Μόνο ανάγνωση</span>
+      : <span className="text-[11px] font-black uppercase tracking-[0.1em] text-secondary bg-surface-container px-2 py-1 rounded-sm">Μόνο ανάγνωση</span>
   }
   switch (thread.status) {
     case ServiceRequestStatus.PENDING:
@@ -292,7 +292,7 @@ export default function ClientChatsPage({ clientId }: ClientChatsPageProps) {
 
                       <div className="flex items-center justify-between">
                         <p className={`text-sm truncate min-w-0 ${hasUnread ? 'text-on-surface font-medium' : 'text-on-surface-variant'}`}>
-                          {thread.lastMessage?.senderType === 'client' ? 'Εσείς: ' : ''}
+                          {thread.lastMessage?.senderType === 'client' ? 'Εσύ: ' : ''}
                           {thread.lastMessage?.message}
                         </p>
                         <div className="flex items-center gap-2 flex-shrink-0 ml-3">
@@ -332,7 +332,7 @@ export default function ClientChatsPage({ clientId }: ClientChatsPageProps) {
               {searchQuery.trim() ? 'Δεν βρέθηκαν συνομιλίες' : tab.empty[0]}
             </h3>
             <p className="text-sm text-on-surface-variant mb-8 max-w-sm mx-auto">
-              {searchQuery.trim() ? 'Δοκιμάστε άλλη αναζήτηση.' : tab.empty[1]}
+              {searchQuery.trim() ? 'Δοκίμασε άλλη αναζήτηση.' : tab.empty[1]}
             </p>
             <button
               onClick={() => navigate(requestsHref)}
@@ -340,7 +340,7 @@ export default function ClientChatsPage({ clientId }: ClientChatsPageProps) {
               className="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-medium text-sm hover:opacity-90 transition-opacity mx-auto disabled:opacity-70 active:scale-95"
             >
               {isNavigating(requestsHref) ? <Spinner size="sm" /> : <Icon name="list_alt" size="sm" />}
-              Δείτε τα Αιτήματά σας
+              Δες τα Αιτήματά σου
             </button>
           </div>
         )}

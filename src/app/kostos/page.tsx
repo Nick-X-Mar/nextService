@@ -89,7 +89,7 @@ export default function PricesPage() {
                 >
                   <div className="mb-2 flex items-center gap-2">
                     <Icon name={entry.job.icon} size="sm" className="text-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                    <span className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                       Από {quotesLabel(entry.quoteCount)}
                     </span>
                   </div>

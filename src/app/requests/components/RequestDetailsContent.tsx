@@ -78,7 +78,7 @@ interface VehicleFormState {
 }
 
 const fuelTypeOptions = [
-  { value: '', label: 'Επιλέξτε καύσιμο' },
+  { value: '', label: 'Διάλεξε καύσιμο' },
   { value: 'petrol', label: 'Βενζίνη' },
   { value: 'diesel', label: 'Πετρέλαιο' },
   { value: 'hybrid', label: 'Υβριδικό' },
@@ -328,7 +328,7 @@ export default function RequestDetailsContent({
     if (dates.length > 5) {
       setCustomDateErrors((prev) => ({
         ...prev,
-        [offerId]: 'Μπορείτε να επιλέξετε έως 5 ημερομηνίες.'
+        [offerId]: 'Μπορείς να επιλέξεις έως 5 ημερομηνίες.'
       }))
       return
     }
@@ -368,7 +368,7 @@ export default function RequestDetailsContent({
     if (selectedDates.length === 0) {
       setCustomDateErrors((prev) => ({
         ...prev,
-        [offer.id]: 'Επιλέξτε τουλάχιστον μία ημερομηνία για να συνεχίσετε.'
+        [offer.id]: 'Διάλεξε τουλάχιστον μία ημερομηνία για να συνεχίσεις.'
       }))
       return
     }
@@ -404,7 +404,7 @@ export default function RequestDetailsContent({
       if (!response.ok || !data.success) {
         const errorMessage =
           data?.error ||
-          'Δεν ήταν δυνατή η αποστολή των ημερομηνιών. Δοκιμάστε ξανά.'
+          'Δεν ήταν δυνατή η αποστολή των ημερομηνιών. Δοκίμασε ξανά.'
         setCustomDateErrors((prev) => ({
           ...prev,
           [offer.id]: errorMessage
@@ -439,7 +439,7 @@ export default function RequestDetailsContent({
       console.error('Error saving client availability dates:', error)
       setCustomDateErrors((prev) => ({
         ...prev,
-        [offer.id]: 'Δεν ήταν δυνατή η αποστολή των ημερομηνιών. Δοκιμάστε ξανά.'
+        [offer.id]: 'Δεν ήταν δυνατή η αποστολή των ημερομηνιών. Δοκίμασε ξανά.'
       }))
     } finally {
       setSavingCustomDates((prev) => ({
@@ -491,7 +491,7 @@ export default function RequestDetailsContent({
 
       if (!response.ok || !data.success) {
         const errorMessage =
-          data?.error || 'Δεν ήταν δυνατή η αποδοχή της προσφοράς. Δοκιμάστε ξανά.'
+          data?.error || 'Δεν ήταν δυνατή η αποδοχή της προσφοράς. Δοκίμασε ξανά.'
         setAcceptError(errorMessage)
         // A 409 means what is on screen is out of date — a new price, an offer
         // that is gone, a request that moved on. Show what is true now, so the
@@ -542,7 +542,7 @@ export default function RequestDetailsContent({
       return 'ok'
     } catch (error) {
       console.error('Error accepting offer:', error)
-      setAcceptError('Παρουσιάστηκε σφάλμα κατά την αποδοχή της προσφοράς. Δοκιμάστε ξανά.')
+      setAcceptError('Παρουσιάστηκε σφάλμα κατά την αποδοχή της προσφοράς. Δοκίμασε ξανά.')
       return 'error'
     } finally {
       setAcceptingOfferId(null)
@@ -572,13 +572,13 @@ export default function RequestDetailsContent({
     const selectedDate = selectedOfferDates[offer.id]
 
     if (!selectedDate) {
-      setAcceptError('Επιλέξτε ημερομηνία για το ραντεβού πριν αποδεχτείτε την προσφορά.')
+      setAcceptError('Διάλεξε ημερομηνία για το ραντεβού πριν αποδεχτείς την προσφορά.')
       return
     }
 
     const hoursForDate = slotsForDate(offer.availabilitySlots, selectedDate)
     if (hoursForDate !== null && hoursForDate.length > 0 && !selectedOfferTimes[offer.id]) {
-      setAcceptError('Επιλέξτε ώρα για το ραντεβού πριν αποδεχτείτε την προσφορά.')
+      setAcceptError('Διάλεξε ώρα για το ραντεβού πριν αποδεχτείς την προσφορά.')
       return
     }
 
@@ -768,7 +768,7 @@ export default function RequestDetailsContent({
     } catch {
       if (mountedRef.current) {
         setOffers([])
-        setOffersError('Δεν ήταν δυνατή η φόρτωση των προσφορών. Δοκιμάστε ξανά αργότερα.')
+        setOffersError('Δεν ήταν δυνατή η φόρτωση των προσφορών. Δοκίμασε ξανά αργότερα.')
       }
     } finally {
       if (mountedRef.current) {
@@ -817,12 +817,12 @@ export default function RequestDetailsContent({
     }
 
     if (!vehicleForm.brand.trim()) {
-      setVehicleFormError('Συμπληρώστε τη μάρκα του οχήματος.')
+      setVehicleFormError('Συμπλήρωσε τη μάρκα του οχήματος.')
       return
     }
 
     if (!vehicleForm.model.trim()) {
-      setVehicleFormError('Συμπληρώστε το μοντέλο του οχήματος.')
+      setVehicleFormError('Συμπλήρωσε το μοντέλο του οχήματος.')
       return
     }
 
@@ -913,8 +913,8 @@ export default function RequestDetailsContent({
       setTimeout(() => setVehicleUpdateMessage(null), 5000)
     } catch (error) {
       console.error('Error updating vehicle details:', error)
-      setVehicleFormError('Παρουσιάστηκε σφάλμα κατά την ενημέρωση. Δοκιμάστε ξανά.')
-      setVehicleUpdateError('Παρουσιάστηκε σφάλμα κατά την ενημέρωση. Δοκιμάστε ξανά.')
+      setVehicleFormError('Παρουσιάστηκε σφάλμα κατά την ενημέρωση. Δοκίμασε ξανά.')
+      setVehicleUpdateError('Παρουσιάστηκε σφάλμα κατά την ενημέρωση. Δοκίμασε ξανά.')
     } finally {
       setVehicleFormSaving(false)
     }
@@ -926,7 +926,7 @@ export default function RequestDetailsContent({
         {/* Status badge */}
         <div className="flex items-center gap-3">
           {getStatusIcon(request.status)}
-          <span className={`text-[0.65rem] font-black uppercase tracking-[0.1em] px-3 py-1 rounded-full ${getStatusColor(request.status)}`}>
+          <span className={`text-[11px] font-black uppercase tracking-[0.1em] px-3 py-1 rounded-full ${getStatusColor(request.status)}`}>
             {getStatusText(request.status)}
           </span>
         </div>
@@ -1025,7 +1025,7 @@ export default function RequestDetailsContent({
           ) : offers.length === 0 ? (
             <div className="bg-blue-50 border border-blue-100 text-blue-700 text-sm rounded-xl p-4 flex items-center gap-2">
               <Icon name="info" size="sm" className="text-blue-600" />
-              Δεν υπάρχουν ακόμη προσφορές από συνεργεία. Θα σας ενημερώσουμε μόλις λάβουμε κάποια.
+              Δεν υπάρχουν ακόμη προσφορές από συνεργεία. Θα σε ενημερώσουμε μόλις λάβουμε κάποια.
             </div>
           ) : (
             <div className="space-y-3">
@@ -1078,7 +1078,7 @@ export default function RequestDetailsContent({
                     header={
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                           Προσφορά {index + 1}
                         </p>
                         {offer.garage?.companyName && (
@@ -1093,7 +1093,7 @@ export default function RequestDetailsContent({
                       </div>
                       <div className="text-right flex items-start justify-end gap-2">
                         <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                           {isAcceptedOffer ? 'Τελικό ποσό' : 'Τιμή'}
                         </p>
                         <p className="text-xl font-black text-on-surface whitespace-nowrap">
@@ -1122,7 +1122,7 @@ export default function RequestDetailsContent({
                       <div className="space-y-4 border-t border-outline-variant/10 pt-4">
                         {offer.notes && (
                           <div className="rounded-xl bg-surface-container-low p-3" data-testid="offer-notes">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1 flex items-center gap-1">
+                            <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1 flex items-center gap-1">
                               <Icon name="sticky_note_2" size="sm" className="text-primary" />
                               Σημείωση συνεργείου
                             </p>
@@ -1132,7 +1132,7 @@ export default function RequestDetailsContent({
 
                         {/* Benefits */}
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
+                          <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
                             Παροχές Εργασίας
                           </p>
                           {benefits.length > 0 ? (
@@ -1155,7 +1155,7 @@ export default function RequestDetailsContent({
 
                         {/* Availability header */}
                         <div className="flex items-center justify-between">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                          <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                             Διαθεσιμότητα συνεργείου
                             {offer.garage?.workdayStartTime && (
                               <span className="normal-case tracking-normal font-semibold text-on-surface-variant/80">
@@ -1164,7 +1164,7 @@ export default function RequestDetailsContent({
                             )}
                           </p>
                           {offer.offerNumber && (
-                            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                            <span className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                               {offer.offerNumber}
                             </span>
                           )}
@@ -1176,7 +1176,7 @@ export default function RequestDetailsContent({
                             <p className="text-sm text-on-surface-variant">
                               {!isOpenForOffers
                                 ? 'Διαθέσιμες ημερομηνίες συνεργείου:'
-                                : 'Επιλέξτε μία από τις διαθέσιμες ημερομηνίες του συνεργείου.'}
+                                : 'Διάλεξε μία από τις διαθέσιμες ημερομηνίες του συνεργείου.'}
                             </p>
                             <div className="flex flex-wrap gap-2">
                               {availabilityDates.map((date) => {
@@ -1217,7 +1217,7 @@ export default function RequestDetailsContent({
                                 <p className="text-sm text-on-surface-variant">
                                   {!isOpenForOffers
                                     ? 'Ώρες συνεργείου:'
-                                    : 'Επιλέξτε ώρα παραλαβής:'}
+                                    : 'Διάλεξε ώρα παραλαβής:'}
                                 </p>
                                 {offerHours.length === 0 ? (
                                   <p className="text-sm text-on-surface-variant">
@@ -1257,7 +1257,7 @@ export default function RequestDetailsContent({
                             {selectedDate && (
                               <div className="mt-2 p-3 bg-primary/5 border border-primary/10 rounded-xl text-sm text-on-surface flex items-center gap-2 flex-wrap">
                                 <Icon name="event_available" filled size="sm" className="text-primary" />
-                                Έχετε επιλέξει:{' '}
+                                Έχεις επιλέξει:{' '}
                                 <span className="font-bold text-primary">
                                   {formatAvailabilityDate(selectedDate)}
                                   {selectedTime
@@ -1268,7 +1268,7 @@ export default function RequestDetailsContent({
                                 </span>
                                 {isOpenForOffers && (
                                   <span className="text-xs text-on-surface-variant">
-                                    (μπορείτε να αλλάξετε επιλογή)
+                                    (μπορείς να αλλάξεις επιλογή)
                                   </span>
                                 )}
                               </div>
@@ -1283,8 +1283,8 @@ export default function RequestDetailsContent({
                         {/* Client availability dates already submitted */}
                         {(offer.clientAvailabilityDates?.length || 0) > 0 && !isCustomOpen && (
                           <div>
-                            <h4 className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
-                              Ημερομηνίες που προτείνατε ({offer.clientAvailabilityDates?.length})
+                            <h4 className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
+                              Ημερομηνίες που πρότεινες ({offer.clientAvailabilityDates?.length})
                             </h4>
                             <div className="flex flex-wrap gap-2">
                               {(offer.clientAvailabilityDates || [])
@@ -1317,13 +1317,13 @@ export default function RequestDetailsContent({
                                   : 'bg-surface-container-lowest border-dashed border-outline-variant/30 text-on-surface-variant hover:border-primary/30 hover:text-primary'
                               }`}
                             >
-                              {isCustomOpen ? 'Κλείσιμο επιλογής ημερομηνιών' : 'Προσθέστε δικές σας ημερομηνίες'}
+                              {isCustomOpen ? 'Κλείσιμο επιλογής ημερομηνιών' : 'Πρόσθεσε δικές σου ημερομηνίες'}
                             </button>
 
                             {isCustomOpen && (
                               <div className="space-y-4" onClick={(e) => e.stopPropagation()}>
                                 <p className="text-sm text-on-surface-variant">
-                                  Επιλέξτε έως 5 ημερομηνίες που σας εξυπηρετούν. Θα ενημερώσουμε το συνεργείο. Τα Σαββατοκύριακα ξεχωρίζουν με πιο απαλό χρώμα.
+                                  Διάλεξε έως 5 ημερομηνίες που σε εξυπηρετούν. Θα ενημερώσουμε το συνεργείο. Τα Σαββατοκύριακα ξεχωρίζουν με πιο απαλό χρώμα.
                                 </p>
                                 <div className="flex justify-center">
                                   <DayPicker
@@ -1453,7 +1453,7 @@ export default function RequestDetailsContent({
                               {isNavigating(`${chatBaseHref}?garageId=${offer.garageId}`)
                                 ? <Spinner size="sm" />
                                 : <Icon name="chat" size="sm" />}
-                              Ρωτήστε το συνεργείο
+                              Ρώτησε το συνεργείο
                             </button>
                           )}
                         </div>
@@ -1471,11 +1471,11 @@ export default function RequestDetailsContent({
             <div className="flex items-start gap-3">
               <Icon name="event_available" filled className="text-blue-600 flex-shrink-0 mt-0.5" size="md" />
               <div>
-                <h4 className="font-bold text-blue-900 mb-1">Το ραντεβού σας έχει επιβεβαιωθεί</h4>
+                <h4 className="font-bold text-blue-900 mb-1">Το ραντεβού σου έχει επιβεβαιωθεί</h4>
                 <p className="text-sm text-blue-800 mb-3">
                   {acceptedGarage?.companyName
-                    ? `${acceptedGarage.companyName} σας περιμένει`
-                    : 'Το συνεργείο σας περιμένει'}
+                    ? `${acceptedGarage.companyName} σε περιμένει`
+                    : 'Το συνεργείο σε περιμένει'}
                   {/* The date opens with its weekday, whose article varies (την
                       Τετάρτη, το Σάββατο) — "στις Τετάρτη" read wrong. */}
                   {request.appointmentDate ? `: ${formatAvailabilityDate(request.appointmentDate)}` : ''}
@@ -1484,7 +1484,7 @@ export default function RequestDetailsContent({
                     : acceptedGarage?.workdayStartTime
                       ? `, από τις ${acceptedGarage.workdayStartTime}`
                       : ''}.
-                  {' '}Θα λάβετε και email με όλα τα στοιχεία.
+                  {' '}Θα λάβεις και email με όλα τα στοιχεία.
                 </p>
                 {/* These two used to be buttons with no onClick at all. */}
                 <div className="flex flex-wrap gap-2">
@@ -1518,7 +1518,7 @@ export default function RequestDetailsContent({
               <div>
                 <h4 className="font-bold text-on-surface mb-1">Αναμονή Απαντήσεων</h4>
                 <p className="text-sm text-on-surface-variant">
-                  Το αίτημά σας έχει σταλεί σε συνεργεία. Περιμένετε προσφορές και θα ενημερωθείτε σύντομα.
+                  Το αίτημά σου έχει σταλεί σε συνεργεία. Περίμενε προσφορές και θα ενημερωθείς σύντομα.
                 </p>
               </div>
             </div>
@@ -1532,7 +1532,7 @@ export default function RequestDetailsContent({
               <div>
                 <h4 className="font-bold text-blue-900 mb-1">Εργασία σε Εξέλιξη</h4>
                 <p className="text-sm text-blue-800">
-                  Η εργασία έχει ξεκινήσει. Θα ενημερωθείτε για την πρόοδο.
+                  Η εργασία έχει ξεκινήσει. Θα ενημερωθείς για την πρόοδο.
                 </p>
               </div>
             </div>
@@ -1549,7 +1549,7 @@ export default function RequestDetailsContent({
                   <p className="text-sm text-green-800">
                     {request.finalAmounts
                       ? `Το συνεργείο δήλωσε ${request.finalAmounts.gross.toFixed(2)}€ (με ΦΠΑ ${request.finalAmounts.vatRate}%).`
-                      : 'Η εργασία έχει ολοκληρωθεί. Ευχαριστούμε που επιλέξατε τις υπηρεσίες μας!'}
+                      : 'Η εργασία έχει ολοκληρωθεί. Ευχαριστούμε που επέλεξες τις υπηρεσίες μας!'}
                   </p>
                 </div>
               </div>
@@ -1570,7 +1570,7 @@ export default function RequestDetailsContent({
               <div>
                 <h4 className="font-bold text-red-900 mb-1">Ακυρώθηκε</h4>
                 <p className="text-sm text-red-800">
-                  Αυτό το αίτημα έχει ακυρωθεί. Εάν χρειάζεστε βοήθεια, μπορείτε να δημιουργήσετε νέο αίτημα.
+                  Αυτό το αίτημα έχει ακυρωθεί. Εάν χρειάζεσαι βοήθεια, μπορείς να δημιουργήσεις νέο αίτημα.
                 </p>
               </div>
             </div>
@@ -1732,15 +1732,15 @@ export default function RequestDetailsContent({
               <ul className="space-y-2 text-sm text-on-surface-variant">
                 <li className="flex items-start gap-2">
                   <Icon name="storefront" size="sm" className="text-primary shrink-0 mt-0.5" />
-                  Πληρώνετε απευθείας στο συνεργείο. Δεν υπάρχει προκαταβολή.
+                  Πληρώνεις απευθείας στο συνεργείο. Δεν υπάρχει προκαταβολή.
                 </li>
                 <li className="flex items-start gap-2">
                   <Icon name="event_busy" size="sm" className="text-primary shrink-0 mt-0.5" />
-                  Μπορείτε να ακυρώσετε δωρεάν μέχρι την ώρα του ραντεβού.
+                  Μπορείς να ακυρώσεις δωρεάν μέχρι την ώρα του ραντεβού.
                 </li>
                 <li className="flex items-start gap-2">
                   <Icon name="call" size="sm" className="text-primary shrink-0 mt-0.5" />
-                  Το συνεργείο θα δει το τηλέφωνό σας, για να επικοινωνήσει μαζί σας αν χρειαστεί.
+                  Το συνεργείο θα δει το τηλέφωνό σου, για να επικοινωνήσει μαζί σου αν χρειαστεί.
                 </li>
               </ul>
               {acceptError && (

@@ -198,7 +198,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
               Δεν υπάρχουν ραντεβού
             </h3>
             <p className="text-base text-secondary leading-relaxed">
-              Δεν έχετε προγραμματισμένα ραντεβού από σήμερα και μετά.
+              Δεν έχεις προγραμματισμένα ραντεβού από σήμερα και μετά.
             </p>
           </div>
         </article>
@@ -220,7 +220,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
                       : <Icon name="event" filled size="md" className="text-primary" />}
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-primary">Ραντεβού</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-primary">Ραντεβού</p>
                     <p className="text-base font-bold text-on-surface">
                       {formatAppointment(offer.appointmentDate, offer.appointmentTime)}
                     </p>
@@ -230,7 +230,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
 
               {/* Status + Price row */}
               <div className="flex items-start justify-between mb-4">
-                <span className="text-[0.65rem] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm">
+                <span className="text-[11px] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm">
                   {getCategoryText(offer.serviceRequest.category)}
                 </span>
                 <div className="text-right">
@@ -312,7 +312,7 @@ export default function Appointments({ garageId, onInactive }: AppointmentsProps
               {/* What the client asked for. Offers carry no description of their own. */}
               {offer.serviceRequest.description && (
                 <div className="border-t border-outline-variant/10 pt-4 mb-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Περιγραφή αιτήματος</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Περιγραφή αιτήματος</p>
                   <p className="text-sm text-on-surface-variant line-clamp-2">
                     {offer.serviceRequest.description}
                   </p>

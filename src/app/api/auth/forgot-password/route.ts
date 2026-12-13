@@ -49,13 +49,13 @@ async function _POST(request: NextRequest) {
     // Rate limit per IP and per email to make brute force / spam expensive.
     if (!checkIpRateLimit(clientIP)) {
       return NextResponse.json(
-        { error: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
     if (!checkEmailRateLimit(email)) {
       return NextResponse.json(
-        { error: 'Πάρα πολλές αιτήσεις για αυτό το email. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πάρα πολλές αιτήσεις για αυτό το email. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }

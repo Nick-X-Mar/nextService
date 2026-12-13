@@ -5,7 +5,7 @@ import ConfirmAccountPage from './components/ConfirmAccountPage'
 // token, so there is nothing here for a search engine.
 export const metadata = {
   title: 'Επιβεβαίωση λογαριασμού',
-  description: 'Επιβεβαιώστε τη μεταφορά των αιτημάτων σας στον λογαριασμό σας',
+  description: 'Επιβεβαίωσε τη μεταφορά των αιτημάτων σου στον λογαριασμό σου',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 }

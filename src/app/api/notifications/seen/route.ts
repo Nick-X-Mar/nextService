@@ -45,7 +45,7 @@ async function _POST(request: NextRequest) {
 
     if (kind === 'offers') {
       if (auth.userType !== 'client') {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       const req = await dynamoDB.send(new GetCommand({
         TableName: TABLES.ServiceRequests,
@@ -53,7 +53,7 @@ async function _POST(request: NextRequest) {
         ProjectionExpression: 'id, clientId',
       }))
       if (req.Item?.clientId !== auth.userId) {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       await dynamoDB.send(new UpdateCommand({
         TableName: TABLES.ServiceRequests,
@@ -64,7 +64,7 @@ async function _POST(request: NextRequest) {
       await markOffersViewed(id, now)
     } else if (kind === 'accepted' || kind === 'dates') {
       if (auth.userType !== 'garage') {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       const garageId = await requireActiveGarage(request)
       if (garageId instanceof NextResponse) return garageId
@@ -74,7 +74,7 @@ async function _POST(request: NextRequest) {
         ProjectionExpression: 'id, garageId',
       }))
       if (offer.Item?.garageId !== garageId) {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       await dynamoDB.send(new UpdateCommand({
         TableName: TABLES.Offers,
@@ -87,7 +87,7 @@ async function _POST(request: NextRequest) {
       // `id` is the request: the garage arrives from a link to a job it can no
       // longer open, and only the request id is in that link.
       if (auth.userType !== 'garage') {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       const offers = await offersOn(id)
       await Promise.all(

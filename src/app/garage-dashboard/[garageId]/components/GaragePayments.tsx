@@ -183,7 +183,7 @@ export default function GaragePayments() {
             { label: 'Προμήθεια', value: sums.commission },
           ].map((s) => (
             <div key={s.label} className="rounded-xl bg-surface-container-low p-3 min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant truncate">{s.label}</dt>
+              <dt className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant truncate">{s.label}</dt>
               <dd className="text-sm sm:text-base font-black text-on-surface truncate">{euro(s.value)}</dd>
             </div>
           ))}
@@ -339,7 +339,7 @@ function DeclarePaymentModal({
       onClose()
     })
 
-  const label = 'block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1'
+  const label = 'block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1'
   const field = 'w-full px-3 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-highest text-sm text-on-surface'
 
   return (

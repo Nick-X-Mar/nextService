@@ -9,7 +9,7 @@ import { SITE_URL } from '@/lib/site-url'
 // land here still pass their authority onward.
 export const metadata = {
   title: 'Σύνδεση',
-  description: 'Συνδεθείτε στον λογαριασμό σας για να δείτε τα αιτήματά σας',
+  description: 'Συνδέσου στον λογαριασμό σου για να δεις τα αιτήματά σου',
   robots: { index: false, follow: true },
   // Its own share tags: without them it inherited the homepage's og:url and title.
   openGraph: {

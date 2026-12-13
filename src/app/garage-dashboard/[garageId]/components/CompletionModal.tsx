@@ -138,7 +138,7 @@ export default function CompletionModal({
         ? 'border-primary bg-primary/5 text-primary'
         : 'border-outline-variant/30 bg-surface-container-lowest text-on-surface'
     }`
-  const label = 'block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2'
+  const label = 'block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2'
   const field = 'w-full px-3 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-highest text-sm text-on-surface'
 
   return (
@@ -296,7 +296,7 @@ export default function CompletionModal({
         )}
 
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">
+          <label className="block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">
             Σημειώσεις (προαιρετικά)
           </label>
           <textarea
@@ -309,7 +309,7 @@ export default function CompletionModal({
         </div>
 
         <div className="border-t border-outline-variant/20 pt-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
+          <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
             Αξιολόγηση πελάτη (προαιρετικά)
           </p>
           <StarRating value={rating} onChange={setRating} label="Αξιολόγηση πελάτη" />

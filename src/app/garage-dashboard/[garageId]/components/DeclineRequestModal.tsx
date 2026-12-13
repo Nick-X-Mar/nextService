@@ -81,7 +81,7 @@ export default function DeclineRequestModal({
           ενημερώνεται.
         </p>
         <fieldset>
-          <legend className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
+          <legend className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-2">
             Λόγος <span className="text-tertiary">*</span>
           </legend>
           <div className="space-y-2">

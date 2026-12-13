@@ -72,7 +72,7 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
         await syncSession().catch(() => null)
         setOutcome({ kind: 'done', clientId: data.clientId })
       } catch {
-        setOutcome({ kind: 'failed', message: 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.' })
+        setOutcome({ kind: 'failed', message: 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.' })
       }
     })
 
@@ -88,7 +88,7 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
           </div>
           <h1 className="text-xl font-black tracking-tight text-on-surface mb-3">Ο λογαριασμός επιβεβαιώθηκε</h1>
           <p className={`${styles.bodyText} mb-6`}>
-            Τα αιτήματά σας μεταφέρθηκαν στον λογαριασμό σας και συνδεθήκατε σε αυτή τη συσκευή.
+            Τα αιτήματά σου μεταφέρθηκαν στον λογαριασμό σου και συνδέθηκες σε αυτή τη συσκευή.
           </p>
           <button
             type="button"
@@ -100,7 +100,7 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
             className={`${styles.btnPrimary} w-full justify-center text-base py-3`}
           >
             {redirecting ? <Spinner size="sm" /> : <Icon name="list_alt" size="sm" />}
-            Δείτε τα αιτήματά σας
+            Δες τα αιτήματά σου
           </button>
         </div>
       </Shell>
@@ -121,7 +121,7 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
           <p className={`${styles.bodyText} mb-6`}>
             {outcome.kind === 'failed'
               ? outcome.message
-              : 'Ο σύνδεσμος είναι ελλιπής. Ανοίξτε τον ξανά από το email που λάβατε.'}
+              : 'Ο σύνδεσμος είναι ελλιπής. Άνοιξέ τον ξανά από το email που έλαβες.'}
           </p>
           <Link href="/login/" className={styles.linkStandalone}>
             Μετάβαση στη σύνδεση
@@ -137,12 +137,12 @@ function ConfirmLink({ guestId, token }: { guestId: string; token: string }) {
         <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-primary/10 mb-6">
           <Icon name="link" className="text-primary" size="xl" />
         </div>
-        <h1 className="text-xl font-black tracking-tight text-on-surface mb-3">Σύνδεση αιτημάτων στον λογαριασμό σας</h1>
+        <h1 className="text-xl font-black tracking-tight text-on-surface mb-3">Σύνδεση αιτημάτων στον λογαριασμό σου</h1>
         <p className={`${styles.bodyText} mb-2`}>
           Κάποιος ζήτησε να μεταφερθούν σε αυτόν τον λογαριασμό αιτήματα που καταχωρήθηκαν χωρίς σύνδεση.
         </p>
         <p className={`${styles.smallText} mb-6`}>
-          Αν δεν το ζητήσατε εσείς, κλείστε αυτή τη σελίδα — ο λογαριασμός σας δεν θα αλλάξει.
+          Αν δεν το ζήτησες εσύ, κλείσε αυτή τη σελίδα — ο λογαριασμός σου δεν θα αλλάξει.
         </p>
         <button
           type="button"
@@ -205,7 +205,7 @@ function MergedElsewhere() {
         setRedirecting(true)
         enterAccount(`/requests/${identity?.id || data.user?.id}/`)
       } catch {
-        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
       }
     })
 
@@ -217,7 +217,7 @@ function MergedElsewhere() {
         </div>
         <h1 className="text-xl font-black tracking-tight text-on-surface mb-3">Ο λογαριασμός επιβεβαιώθηκε</h1>
         <p className={`${styles.bodyText} mb-6`}>
-          Τα αιτήματά σας μεταφέρθηκαν στον λογαριασμό σας. Συνδεθείτε για να τα δείτε.
+          Τα αιτήματά σου μεταφέρθηκαν στον λογαριασμό σου. Συνδέσου για να τα δεις.
         </p>
         <form
           onSubmit={(e) => {
@@ -261,7 +261,7 @@ function MergedElsewhere() {
         </form>
         <div className="mt-4">
           <Link href="/forgot-password/" className={styles.linkStandalone}>
-            Ξεχάσατε τον κωδικό;
+            Ξέχασες τον κωδικό;
           </Link>
         </div>
       </div>

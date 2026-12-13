@@ -16,7 +16,7 @@ export default function Breadcrumb({ label, trail = [] }: { label: string; trail
   const steps: BreadcrumbStep[] = [{ name: 'Αρχική', href: '/' }, ...trail]
   return (
     <nav aria-label="Διαδρομή πλοήγησης" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
         {steps.map((step) => (
           <li key={step.href} className="flex items-center gap-1.5">
             <Link

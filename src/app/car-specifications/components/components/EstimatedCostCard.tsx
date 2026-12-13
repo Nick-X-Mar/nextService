@@ -52,7 +52,7 @@ export default function EstimatedCostCard({ estimate, isLoading }: EstimatedCost
           </div>
         </div>
         <p className="text-sm font-bold text-primary mt-2 ml-[52px]">
-          Συνεχίστε για να λάβετε προσφορές από τα συνεργεία.
+          Συνέχισε για να λάβεις προσφορές από τα συνεργεία.
         </p>
       </div>
     )
@@ -84,7 +84,7 @@ export default function EstimatedCostCard({ estimate, isLoading }: EstimatedCost
         <p className="text-xs font-semibold text-on-surface-variant/80 mt-3 ml-[52px]">{basis}</p>
       )}
       <p className="text-xs font-semibold text-tertiary mt-2 ml-[52px]">
-        Ενδεικτική εκτίμηση — συμπληρώστε τα στοιχεία σας για να λάβετε πραγματικές προσφορές από συνεργεία
+        Ενδεικτική εκτίμηση — συμπλήρωσε τα στοιχεία σου για να λάβεις πραγματικές προσφορές από συνεργεία
       </p>
     </div>
   )

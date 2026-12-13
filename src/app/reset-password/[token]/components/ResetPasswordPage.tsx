@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
         error('Σφάλμα', data.error || 'Δεν ήταν δυνατή η επαναφορά')
       }
     } catch {
-      error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+      error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
     } finally {
       setIsLoading(false)
     }
@@ -129,7 +129,7 @@ export default function ResetPasswordPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Επαναλάβετε τον κωδικό"
+                placeholder="Επανάλαβε τον κωδικό"
                 required
                 disabled={isLoading}
                 className={styles.input}
@@ -145,7 +145,7 @@ export default function ResetPasswordPage() {
               disabled={isLoading}
             >
               {isLoading ? <Spinner size="sm" /> : <Icon name="lock_reset" size="sm" />}
-              {isLoading ? 'Παρακαλώ περιμένετε...' : 'Ενημέρωση κωδικού'}
+              {isLoading ? 'Περίμενε...' : 'Ενημέρωση κωδικού'}
             </button>
           </form>
 

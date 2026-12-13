@@ -89,7 +89,7 @@ export default function CancellationModal({
           <div className="flex gap-3 p-3 bg-amber-50 rounded-xl">
             <Icon name="schedule" size="sm" className="text-amber-700 mt-0.5 shrink-0" />
             <p className="text-xs text-amber-800 leading-relaxed">
-              Το ραντεβού έχει ήδη ξεκινήσει και δεν μπορεί πλέον να ακυρωθεί. Επικοινωνήστε με το συνεργείο.
+              Το ραντεβού έχει ήδη ξεκινήσει και δεν μπορεί πλέον να ακυρωθεί. Επικοινώνησε με το συνεργείο.
             </p>
           </div>
         ) : (
@@ -101,14 +101,14 @@ export default function CancellationModal({
                   <div className="flex gap-3 p-3 bg-green-50 rounded-xl">
                     <Icon name="redeem" size="sm" className="text-green-700 mt-0.5 shrink-0" />
                     <p className="text-xs text-green-800 leading-relaxed">
-                      Θα λάβετε <strong>{refundPoints} πόντους</strong> στο πορτοφόλι σας.
+                      Θα λάβεις <strong>{refundPoints} πόντους</strong> στο πορτοφόλι σου.
                     </p>
                   </div>
                 ) : (
                   <div className="flex gap-3 p-3 bg-amber-50 rounded-xl">
                     <Icon name="warning" size="sm" className="text-amber-700 mt-0.5 shrink-0" />
                     <p className="text-xs text-amber-800 leading-relaxed">
-                      Δεν δικαιούστε επιστροφή πόντων λόγω εγγύτητας στο ραντεβού
+                      Δεν δικαιούσαι επιστροφή πόντων λόγω εγγύτητας στο ραντεβού
                       (λιγότερο από {CANCELLATION_DEADLINE_DAYS} ημέρες πριν).
                     </p>
                   </div>

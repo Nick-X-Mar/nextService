@@ -49,7 +49,7 @@ export default function LoginModal({ isOpen, onClose, email, firstName, onLoginS
         setError(result.error || 'Σφάλμα σύνδεσης')
       }
     } catch {
-      setError('Σφάλμα σύνδεσης. Δοκιμάστε ξανά.')
+      setError('Σφάλμα σύνδεσης. Δοκίμασε ξανά.')
     } finally {
       setIsLoading(false)
     }
@@ -68,7 +68,7 @@ export default function LoginModal({ isOpen, onClose, email, firstName, onLoginS
           </div>
           <div>
             <p className="text-sm font-bold text-on-surface">
-              Καλώς ήρθατε πίσω{firstName ? `, ${firstName}` : ''}!
+              Καλώς ήρθες πίσω{firstName ? `, ${firstName}` : ''}!
             </p>
             <p className="text-xs text-on-surface-variant">{email}</p>
           </div>
@@ -84,7 +84,7 @@ export default function LoginModal({ isOpen, onClose, email, firstName, onLoginS
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError('') }}
               onKeyDown={handleKeyDown}
-              placeholder="Εισάγετε τον κωδικό σας"
+              placeholder="Βάλε τον κωδικό σου"
               className="w-full bg-surface-container-highest border-none rounded-xl px-4 py-4 pr-12 font-medium text-on-surface focus:ring-2 focus:ring-primary/20 transition-all"
               autoFocus
             />
@@ -103,7 +103,7 @@ export default function LoginModal({ isOpen, onClose, email, firstName, onLoginS
             </p>
           ) : (
             <p className="text-xs text-on-surface-variant">
-              Αν κάνατε εγγραφή στέλνοντας αίτημα, ο κωδικός είναι το κινητό σας.
+              Αν έκανες εγγραφή στέλνοντας αίτημα, ο κωδικός είναι το κινητό σου.
             </p>
           )}
         </div>

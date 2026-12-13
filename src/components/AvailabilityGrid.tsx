@@ -160,7 +160,7 @@ export default function AvailabilityGrid({
                           : 'bg-surface-container-high hover:bg-surface-container-highest'
                       }`}
                     >
-                      <span className="block text-[10px] font-black uppercase tracking-wider text-on-surface-variant">
+                      <span className="block text-xs font-black uppercase tracking-wider text-on-surface-variant">
                         {weekday}
                       </span>
                       <span className="block text-[11px] font-bold text-on-surface">{day}</span>

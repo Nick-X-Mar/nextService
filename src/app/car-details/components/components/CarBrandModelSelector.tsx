@@ -444,7 +444,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
   }
 
   const clearAll = async () => {
-    if (await confirm({ title: 'Καθαρισμός φόρμας', message: 'Θέλετε να διαγράψετε όλα τα στοιχεία της φόρμας;', confirmLabel: 'Διαγραφή', danger: true })) {
+    if (await confirm({ title: 'Καθαρισμός φόρμας', message: 'Θέλεις να διαγράψεις όλα τα στοιχεία της φόρμας;', confirmLabel: 'Διαγραφή', danger: true })) {
       clearFormData()
       navigate('/')
     }
@@ -458,13 +458,13 @@ export default function CarBrandModelSelector({ category }: { category: string }
 
           {/* Description */}
           <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+            <label className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
               Περιγραφή Αιτήματος {descriptionRequired && <span className="text-error">*</span>}
             </label>
             <DictationField
               label="Περιγραφή Αιτήματος"
               rows={3}
-              placeholder="Περιγράψτε τι χρειάζεται το αυτοκίνητό σας..."
+              placeholder="Περίγραψε τι χρειάζεται το αυτοκίνητό σου..."
               value={description}
               onChange={(value) => setDescription(value)}
             />
@@ -480,7 +480,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
           {/* Vehicle selector for logged-in users */}
           {vehicles.length > 0 && (
             <div className="space-y-2">
-              <label htmlFor="car-saved-vehicle" className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+              <label htmlFor="car-saved-vehicle" className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                 <Icon name="directions_car" size="sm" className="text-primary inline-block mr-1 align-text-bottom" />
                 Τα Οχήματά μου
               </label>
@@ -503,7 +503,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
 
           {/* Brand */}
           <div className="space-y-2">
-            <label id="car-brand-label" htmlFor="car-brand-trigger" className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+            <label id="car-brand-label" htmlFor="car-brand-trigger" className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
               Μάρκα <span className="text-error">*</span>
             </label>
             <SearchablePicker
@@ -512,7 +512,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
               open={brandOpen}
               onToggle={() => { setBrandOpen(!brandOpen); setModelOpen(false); setBrandSearch('') }}
               onClose={() => { setBrandOpen(false); setBrandSearch('') }}
-              value={isBrandOther ? 'Άλλο' : brand ? titleCase(brand) : 'Επιλέξτε...'}
+              value={isBrandOther ? 'Άλλο' : brand ? titleCase(brand) : 'Διάλεξε...'}
               hasValue={!!currentBrand}
               search={brandSearch}
               onSearchChange={setBrandSearch}
@@ -551,7 +551,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
           {/* Custom Brand */}
           {isBrandOther && (
             <div className="space-y-2">
-              <label htmlFor="car-custom-brand" className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+              <label htmlFor="car-custom-brand" className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                 Μάρκα (Άλλο) <span className="text-error">*</span>
               </label>
               <input
@@ -571,7 +571,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
               <label
                 id="car-model-label"
                 htmlFor={isBrandOther ? 'car-model-input' : 'car-model-trigger'}
-                className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant"
+                className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant"
               >
                 Μοντέλο <span className="text-error">*</span>
               </label>
@@ -582,7 +582,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
                   open={modelOpen}
                   onToggle={() => { setModelOpen(!modelOpen); setBrandOpen(false); setModelSearch('') }}
                   onClose={() => { setModelOpen(false); setModelSearch('') }}
-                  value={isModelOther ? 'Άλλο' : model || 'Επιλέξτε...'}
+                  value={isModelOther ? 'Άλλο' : model || 'Διάλεξε...'}
                   hasValue={!!model}
                   search={modelSearch}
                   onSearchChange={setModelSearch}
@@ -629,7 +629,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
           {/* Custom Model (when brand is from list but model is "other") */}
           {isModelOther && !isBrandOther && (
             <div className="space-y-2">
-              <label htmlFor="car-custom-model" className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+              <label htmlFor="car-custom-model" className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                 Μοντέλο (Άλλο) <span className="text-error">*</span>
               </label>
               <input
@@ -637,7 +637,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
                 type="text"
                 value={customModel}
                 onChange={(e) => setCustomModel(e.target.value)}
-                placeholder="Εισάγετε μοντέλο..."
+                placeholder="Γράψε μοντέλο..."
                 className="w-full h-14 bg-surface-container-highest rounded-xl px-4 border-none focus:ring-2 focus:ring-primary font-bold text-sm"
               />
             </div>
@@ -645,7 +645,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
 
           {/* Model Year */}
           <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+            <label className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
               Έτος Μοντέλου <span className="text-error">*</span>
             </label>
             <div className="relative">
@@ -679,7 +679,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
           {/* Engine CC — hidden for bodywork */}
           {!isBodywork && (
           <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+            <label className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
               Κυβισμός (CC) <span className="text-error">*</span>
             </label>
             <div className="relative">

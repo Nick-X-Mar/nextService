@@ -56,14 +56,14 @@ function ownerRefusal(row: Record<string, unknown> | undefined): NextResponse | 
   // A closed (anonymized) account is gone too, whatever cookie still names it.
   if (!row || row.mergedInto || row.anonymizedAt) {
     return NextResponse.json(
-      { error: 'Η σύνδεσή σας έληξε. Συνδεθείτε ξανά για να στείλετε το αίτημα.' },
+      { error: 'Η σύνδεσή σου έληξε. Συνδέσου ξανά για να στείλεις το αίτημα.' },
       { status: 401 }
     )
   }
   if (row.mergingInto) {
     return NextResponse.json(
       {
-        error: 'Τα αιτήματά σας μεταφέρονται αυτή τη στιγμή στον λογαριασμό σας. Συνδεθείτε σε αυτόν και στείλτε ξανά το αίτημα.',
+        error: 'Τα αιτήματά σου μεταφέρονται αυτή τη στιγμή στον λογαριασμό σου. Συνδέσου σε αυτόν και στείλε ξανά το αίτημα.',
         code: 'MERGE_IN_PROGRESS',
       },
       { status: 409 }
@@ -257,7 +257,7 @@ async function _POST(request: NextRequest) {
     const category = text(body.category)
     const description = text(body.description)
     if (description.length > 2000) return badRequest('Η περιγραφή έχει όριο 2000 χαρακτήρες')
-    if (category === OTHER_CATEGORY && !description) return badRequest('Γράψτε στην περιγραφή τι χρειάζεται το αυτοκίνητο')
+    if (category === OTHER_CATEGORY && !description) return badRequest('Γράψε στην περιγραφή τι χρειάζεται το αυτοκίνητο')
 
     // ── The saved vehicle, if the client picked one ─────────────────────────────
     // Only ever one of their own. The id and the "original" data both used to be
@@ -307,7 +307,7 @@ async function _POST(request: NextRequest) {
         return badRequest('Πρέπει να αποδεχτείς τους Όρους Χρήσης και την Πολιτική Απορρήτου')
       }
       if (!checkGuestSignupRate(clientIp(request))) {
-        return NextResponse.json({ error: 'Πολλές εγγραφές. Δοκιμάστε ξανά σε 1 ώρα.' }, { status: 429 })
+        return NextResponse.json({ error: 'Πολλές εγγραφές. Δοκίμασε ξανά σε 1 ώρα.' }, { status: 429 })
       }
 
       // The form's live check fails open (a 429 or 500 there reads as "free"), so

@@ -41,18 +41,18 @@ async function _POST(request: NextRequest) {
     const email = normalizeEmail(body?.email)
     const password = body?.password
     if (!email || typeof password !== 'string' || !password) {
-      return NextResponse.json({ error: 'Συμπληρώστε email και κωδικό' }, { status: 400 })
+      return NextResponse.json({ error: 'Συμπλήρωσε email και κωδικό' }, { status: 400 })
     }
 
     if (!checkIpRate(clientIp(request))) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες σύνδεσης. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες σύνδεσης. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
     if (!checkEmailRate(email)) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες για αυτό το email. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες για αυτό το email. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -72,7 +72,7 @@ async function _POST(request: NextRequest) {
       return NextResponse.json(
         {
           code: 'MERGE_IN_PROGRESS',
-          error: 'Τα αιτήματα συνδέονται ήδη με άλλον λογαριασμό. Ανανεώστε τη σελίδα.',
+          error: 'Τα αιτήματα συνδέονται ήδη με άλλον λογαριασμό. Ανανέωσε τη σελίδα.',
         },
         { status: 409 }
       )
@@ -81,7 +81,7 @@ async function _POST(request: NextRequest) {
     const summary = await mergeGuestInto(guestId, accountId)
     if (!(await finalizeGuestMerge(guestId, accountId))) {
       return NextResponse.json(
-        { code: 'MERGE_CONFLICT', error: 'Η σύνδεση των αιτημάτων δεν ολοκληρώθηκε. Δοκιμάστε ξανά.' },
+        { code: 'MERGE_CONFLICT', error: 'Η σύνδεση των αιτημάτων δεν ολοκληρώθηκε. Δοκίμασε ξανά.' },
         { status: 409 }
       )
     }

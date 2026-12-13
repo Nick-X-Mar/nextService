@@ -21,7 +21,7 @@ export default function AreaGrid({ areas }: { areas: AreaContent[] }) {
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <Icon name="location_on" size="sm" className="text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                <span className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                   {a.region}
                 </span>
               </div>

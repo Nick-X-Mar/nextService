@@ -14,7 +14,7 @@ async function _POST(
     const auth = await requireChatParticipant(request)
     if (auth instanceof NextResponse) return auth
     if (auth.userType !== 'client' && auth.userType !== 'garage') {
-      return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+      return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
     }
 
     const { requestId } = await params
@@ -44,7 +44,7 @@ async function _POST(
 
     if (auth.userType === 'client') {
       if (requestResult.Item.clientId !== auth.userId) {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       // Malformed or empty body → 400, the same as a missing garageId.
       const body: unknown = await request.json().catch(() => null)

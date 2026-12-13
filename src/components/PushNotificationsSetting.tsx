@@ -7,15 +7,16 @@ import Switch from '@/components/Switch'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useToast } from '@/hooks/useToast'
 
-// A garage's screens address it formally, a client's informally.
+// Both are addressed in the informal singular, like the rest of the app; the
+// copy differs only in what each audience is told about.
 const COPY = {
   garage: {
     detail: 'Νέα αιτήματα, ραντεβού και μηνύματα, ακόμα κι όταν η εφαρμογή είναι κλειστή',
     needsInstall: 'Στο iPhone οι ειδοποιήσεις έρχονται μόνο στην εφαρμογή NextService.',
-    install: 'Δείτε πώς μπαίνει στην οθόνη σας',
-    denied: 'Τις έχετε μπλοκάρει σε αυτόν τον browser. Επιτρέψτε τις από τις ρυθμίσεις του για να τις ενεργοποιήσετε.',
-    unsupported: 'Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Ανοίξτε το NextService σε Chrome, Edge ή Safari.',
-    failed: 'Δοκιμάστε ξανά σε λίγο.',
+    install: 'Δες πώς μπαίνει στην οθόνη σου',
+    denied: 'Τις έχεις μπλοκάρει σε αυτόν τον browser. Επίτρεψέ τις από τις ρυθμίσεις του για να τις ενεργοποιήσεις.',
+    unsupported: 'Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Άνοιξε το NextService σε Chrome, Edge ή Safari.',
+    failed: 'Δοκίμασε ξανά σε λίγο.',
   },
   client: {
     detail: 'Νέες προσφορές και μηνύματα από τα συνεργεία, ακόμα κι όταν η εφαρμογή είναι κλειστή',

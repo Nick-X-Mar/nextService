@@ -30,10 +30,10 @@ The type ramp lives in `styles.ts` — use these, don't hand-roll sizes:
 | `styles.cardTitle` | `text-lg font-bold text-on-surface` |
 | `styles.bodyText` | `text-base text-secondary leading-relaxed` |
 | `styles.smallText` | `text-sm text-on-surface-variant` |
-| `styles.labelUpper` | `text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant` |
+| `styles.labelUpper` | `text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant` |
 | `styles.titleHighlight` | `text-primary` |
 
-The **uppercase micro-label** (`text-[10px] font-bold uppercase tracking-[0.1em]`) is a defining trait of this app — it's used for every form label, section eyebrow and metadata line. Weights skew heavy: `font-bold` / `font-black` for anything structural, `font-medium` for input values. There is no light-weight body text.
+The **uppercase micro-label** (`text-xs font-bold uppercase tracking-[0.1em]`, 12px) is a defining trait of this app — it's used for every form label, section eyebrow and metadata line. It was 10px until 2026-12; nothing a person reads goes below 11px (status chips, spec tiles, the bottom bar on a 360px phone), and only the numbers in a 16–20px count badge stay at 10px. Weights skew heavy: `font-bold` / `font-black` for anything structural, `font-medium` for input values. There is no light-weight body text.
 
 ## Icons
 
@@ -137,7 +137,7 @@ All user-facing text is **Greek**. Write it as a Greek speaker would — natural
 
 ## Status colors
 
-Request/offer statuses have fixed treatments in `styles.ts` — `statusPending` (primary/amber), `statusInProgress` and `statusAppointment` (blue), `statusCompleted` (green), `statusCancelled` (red), all as `text-[0.65rem] font-black uppercase tracking-[0.1em]` chips. Reuse them; don't pick new colors for a status.
+Request/offer statuses have fixed treatments in `styles.ts` — `statusPending` (primary/amber), `statusInProgress` and `statusAppointment` (blue), `statusCompleted` (green), `statusCancelled` (red), all as `text-[11px] font-black uppercase tracking-[0.1em]` chips. Reuse them; don't pick new colors for a status.
 
 ## Relationship to the `frontend-design` plugin
 

@@ -28,7 +28,7 @@ async function _POST(
     if (clientId instanceof NextResponse) return clientId
 
     if (!checkRate(clientId)) {
-      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκιμάστε αργότερα.' }, { status: 429 })
+      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκίμασε αργότερα.' }, { status: 429 })
     }
 
     const { requestId } = await params

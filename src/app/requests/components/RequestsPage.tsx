@@ -359,7 +359,7 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
       )
 
       if (data.refundPoints) {
-        success('Ακύρωση', `Το ραντεβού ακυρώθηκε. ${data.refundPoints} πόντοι πιστώθηκαν στο πορτοφόλι σας.`)
+        success('Ακύρωση', `Το ραντεβού ακυρώθηκε. ${data.refundPoints} πόντοι πιστώθηκαν στο πορτοφόλι σου.`)
       } else {
         success('Ακύρωση', 'Το ραντεβού ακυρώθηκε.')
       }
@@ -415,7 +415,7 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
         {/* Page header */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold tracking-tight mb-2">Τα Αιτήματά μου</h2>
-          <p className="text-on-surface-variant text-sm">Διαχειριστείτε τα αιτήματα και τα ραντεβού σας.</p>
+          <p className="text-on-surface-variant text-sm">Διαχειρίσου τα αιτήματα και τα ραντεβού σου.</p>
         </div>
 
         {/* Renders nothing when there is nothing waiting on the user. */}
@@ -548,7 +548,7 @@ function RequestsPageContent({ clientId }: RequestsPageProps) {
                     <Icon name="inbox" className="text-on-surface-variant" size="xl" />
                   </div>
                   <h3 className="text-lg font-bold text-on-surface mb-2">Δεν υπάρχουν αιτήματα</h3>
-                  <p className="text-sm text-on-surface-variant mb-6">Δεν έχετε κάνει ακόμα κανένα αίτημα υπηρεσίας.</p>
+                  <p className="text-sm text-on-surface-variant mb-6">Δεν έχεις κάνει ακόμα κανένα αίτημα υπηρεσίας.</p>
                   <button
                     onClick={() => navigate('/')}
                     disabled={isNavigating('/')}

@@ -204,7 +204,7 @@ test('A garage with an unread message on an open request starts on its open chat
   await expect(card).toContainText('Kia Sorento', { timeout: 30_000 })
   // The client wrote last: the card says the conversation waits on the garage.
   await expect(card).toHaveAttribute('data-awaiting-reply', 'true')
-  await expect(card).toContainText('Περιμένει απάντησή σας')
+  await expect(card).toContainText('Περιμένει απάντησή σου')
 
   // A tab in the URL is the garage's own choice: no detour.
   await page.goto(`${dashboard}?tab=requests`)
@@ -215,7 +215,7 @@ test('A garage with an unread message on an open request starts on its open chat
   await page.goto(`${dashboard}?tab=offers`)
   const offer = page.locator(`article[data-request-id="${requestId}"]`)
   await expect(offer).toHaveAttribute('data-awaiting-reply', 'true', { timeout: 30_000 })
-  await offer.getByRole('button', { name: /Ο πελάτης σάς έγραψε/ }).click()
+  await offer.getByRole('button', { name: /Ο πελάτης σού έγραψε/ }).click()
   await page.waitForURL(new RegExp(`/chat/${requestId}/$`))
 
   // Once the message is read, the account opens on the feed again.
@@ -232,10 +232,10 @@ test('A garage with an unread message on an open request starts on its open chat
   // The list reads messages from a GSI, which may not hold the reply yet.
   await expect(async () => {
     await page.reload()
-    await expect(card).toContainText('Εσείς: Ναι, στις 10:00.', { timeout: 5_000 })
+    await expect(card).toContainText('Εσύ: Ναι, στις 10:00.', { timeout: 5_000 })
   }).toPass({ timeout: 45_000 })
   await expect(card).not.toHaveAttribute('data-awaiting-reply')
-  await expect(card).not.toContainText('Περιμένει απάντησή σας')
+  await expect(card).not.toContainText('Περιμένει απάντησή σου')
   await page.goto(`${dashboard}?tab=offers`)
   await expect(offer).toBeVisible({ timeout: 30_000 })
   await expect(offer).not.toHaveAttribute('data-awaiting-reply')
@@ -250,4 +250,41 @@ test('Marking a notification seen with an empty or malformed body is a 400, not 
     })
     expect(resp.status(), `body: ${JSON.stringify(data)}`).toBe(400)
   }
+})
+
+test('What came in since the garage last looked pulses on its tab and shows on the title, until the tab is opened', async ({ page, request }) => {
+  const client = await newClient(request, 'attention')
+  const garage = await newGarage(request, { prefix: 'attention' })
+  await newRequest(request, client, { brand: 'Fiat', model: 'Panda' })
+  await signInGarage(page, garage)
+  // As if the garage last opened the feed when it held nothing.
+  await page.evaluate((id) => localStorage.setItem(`attention:${id}`, JSON.stringify({ requests: 0 })), garage.id)
+
+  await page.goto(`/garage-dashboard/${garage.id}/?tab=settings`)
+  const badge = page.locator('aside [aria-label$="αιτήματα σε αναμονή προσφοράς"]')
+  await expect(badge).toHaveAttribute('aria-label', /^Ήρθαν νέα: /, { timeout: 30_000 })
+  await expect.poll(() => page.title(), { timeout: 15_000 }).toMatch(/^\(\d+\+?\) /)
+
+  // Opening the feed is looking at it: the beat stops and the title clears.
+  await page.goto(`/garage-dashboard/${garage.id}/?tab=requests`)
+  await expect(badge).toBeVisible({ timeout: 30_000 })
+  await expect(badge).not.toHaveAttribute('aria-label', /^Ήρθαν νέα: /)
+  await expect.poll(() => page.title(), { timeout: 15_000 }).not.toMatch(/^\(\d+\+?\) /)
+})
+
+test('Off the requests feed the alerts take one line that opens into the cards', async ({ page, request }) => {
+  const client = await newClient(request, 'compact')
+  const garage = await newGarage(request, { prefix: 'compact' })
+  const requestId = await newRequest(request, client, { brand: 'Opel', model: 'Corsa' })
+  await makeOffer(request, garage, requestId)
+  expect((await postMessage(request, client.token, requestId, 'Γεια σας, πότε μπορώ να έρθω;', garage.id)).status()).toBe(200)
+  await summaryUntil(request, garage.token, (s) => s.alerts.length > 0)
+  await signInGarage(page, garage)
+
+  await page.goto(`/garage-dashboard/${garage.id}/?tab=settings`)
+  const line = page.getByRole('button', { name: /ειδοποίηση|ειδοποιήσεις/ }).filter({ hasText: 'Δες τες' })
+  await expect(line).toBeVisible({ timeout: 30_000 })
+  await expect(line).toHaveAttribute('aria-expanded', 'false')
+  await line.click()
+  await expect(page.getByRole('button', { name: 'Σύμπτυξη' })).toBeVisible()
 })

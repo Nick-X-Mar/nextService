@@ -41,7 +41,7 @@ async function _GET(
       Key: { id: requestId }
     }))
     if (!requestResult.Item || requestResult.Item.clientId !== clientId) {
-      return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+      return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
     }
 
     const clientReadAt = (requestResult.Item.clientReadAt || {}) as Record<string, string>

@@ -15,7 +15,7 @@ import Breadcrumb from '@/components/content/Breadcrumb'
 /** The pieces the price pages (/kostos/) share. All of it is server-rendered. */
 
 const CARD = 'rounded-xl border border-outline-variant/10 bg-surface-container-lowest shadow-[0_4px_24px_rgba(27,28,28,0.04)]'
-const TH = 'px-4 py-3 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant'
+const TH = 'px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant'
 
 /** The visible breadcrumb: the same steps as the page's BreadcrumbList. */
 export function PriceCrumbs({ crumbs }: { crumbs: PriceCrumb[] }) {
@@ -33,7 +33,7 @@ export function TypicalPrice({ from, quoteCount, of }: {
 }) {
   return (
     <div className={`${CARD} p-6`}>
-      <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Συνήθως από</p>
+      <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">Συνήθως από</p>
       <p className="mt-1 text-5xl font-black tracking-tight text-primary" data-testid="typical-price">
         {from}€<PlusVat className="text-on-surface-variant" />
       </p>

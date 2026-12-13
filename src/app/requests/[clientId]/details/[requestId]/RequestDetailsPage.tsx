@@ -49,7 +49,7 @@ export default function RequestDetailsPage({ clientId, requestId }: RequestDetai
         return
       }
       if (response.status === 401 || response.status === 403) {
-        setError('Δεν έχετε πρόσβαση σε αυτό το αίτημα.')
+        setError('Δεν έχεις πρόσβαση σε αυτό το αίτημα.')
         return
       }
       if (!response.ok) throw new Error('Failed to fetch request')

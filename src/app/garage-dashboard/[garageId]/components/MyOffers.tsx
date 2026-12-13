@@ -199,7 +199,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
             </h3>
             <p className="text-base text-secondary leading-relaxed mb-4">
               {filter === 'all'
-                ? 'Δεν έχετε κάνει ακόμα καμία προσφορά.'
+                ? 'Δεν έχεις κάνει ακόμα καμία προσφορά.'
                 : `Δεν υπάρχουν ${FILTERS.find((f) => f.value === filter)?.label.toLowerCase()} προσφορές.`
               }
             </p>
@@ -212,7 +212,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
                 {isNavigating(requestsHref)
                   ? <Spinner size="sm" />
                   : <Icon name="add" size="sm" />}
-                Δείτε διαθέσιμα αιτήματα
+                Δες διαθέσιμα αιτήματα
               </button>
             )}
           </div>
@@ -256,7 +256,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
                     ? <Spinner size="sm" />
                     : <Icon name="mark_chat_unread" size="sm" filled className="flex-shrink-0" />}
                   <span className="flex-1 min-w-0">
-                    <span className="block text-xs font-bold">Ο πελάτης σάς έγραψε</span>
+                    <span className="block text-xs font-bold">Ο πελάτης σού έγραψε</span>
                     <span className="block text-xs truncate">{thread.lastMessage.message}</span>
                   </span>
                   <span className="flex items-center gap-1 text-xs font-bold flex-shrink-0">
@@ -276,7 +276,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
                     {typeof price === 'number' ? price.toLocaleString('el-GR') : '-'}{' '}
                     <span className="text-sm font-bold text-on-surface-variant">€ {PLUS_VAT}</span>
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mt-1">
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mt-1">
                     {new Date(offer.createdAt).toLocaleDateString('el-GR')}
                   </p>
                 </div>
@@ -344,8 +344,8 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
                         ? 'Ο πελάτης πρότεινε μία νέα ημερομηνία'
                         : `Ο πελάτης πρότεινε ${offer.clientAvailabilityDates.length} νέες ημερομηνίες`}
                     </p>
-                    <p className="text-[10px] text-amber-700">
-                      Πατήστε για να δείτε τις προτεινόμενες ημερομηνίες
+                    <p className="text-xs text-amber-700">
+                      Πάτα για να δεις τις προτεινόμενες ημερομηνίες
                     </p>
                   </div>
                   <Icon name="arrow_forward" size="sm" className="text-amber-600 flex-shrink-0" />
@@ -356,7 +356,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
               <div className="border-t border-outline-variant/10 pt-4 space-y-3">
                 {offer.serviceRequest.description && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Περιγραφή αιτήματος</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Περιγραφή αιτήματος</p>
                     <p className="text-sm text-on-surface-variant line-clamp-2">
                       {offer.serviceRequest.description}
                     </p>
@@ -364,13 +364,13 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
                 )}
                 {offer.notes && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Η σημείωσή σας</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Η σημείωσή σου</p>
                     <p className="text-sm text-on-surface-variant line-clamp-2 whitespace-pre-line">{offer.notes}</p>
                   </div>
                 )}
                 {offer.benefits && offer.benefits.length > 0 && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Παροχές</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">Παροχές</p>
                     <p className="text-sm text-on-surface-variant line-clamp-2">
                       {offer.benefits.join(' · ')}
                     </p>
@@ -396,7 +396,7 @@ export default function MyOffers({ garageId, onInactive }: MyOffersProps) {
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <span className={styles.statusCancelled}>Δεν αναλήφθηκε</span>
-                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                   {new Date(decline.declinedAt).toLocaleDateString('el-GR')}
                 </p>
               </div>

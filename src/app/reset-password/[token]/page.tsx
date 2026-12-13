@@ -4,7 +4,7 @@ import ResetPasswordPage from './components/ResetPasswordPage'
 // never be indexed or followed.
 export const metadata = {
   title: 'Νέος κωδικός',
-  description: 'Ορίστε νέο κωδικό για τον λογαριασμό σας',
+  description: 'Όρισε νέο κωδικό για τον λογαριασμό σου',
   robots: { index: false, follow: false },
 }
 

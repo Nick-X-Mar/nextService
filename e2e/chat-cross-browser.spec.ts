@@ -56,7 +56,7 @@ test.describe('Chat across browser engines', () => {
     const started = Date.now()
     await page.goto(`/requests/${clientId}/chats/${requestId}/`)
 
-    const composer = page.getByPlaceholder('Γράψτε μήνυμα...')
+    const composer = page.getByPlaceholder('Γράψε μήνυμα...')
     await expect(composer).toBeVisible({ timeout: 20_000 })
     const loadMs = Date.now() - started
 

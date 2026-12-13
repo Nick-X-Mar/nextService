@@ -29,7 +29,7 @@ async function _GET(request: NextRequest) {
       return NextResponse.json({ status: 'merged' })
     }
     if (!isGuestRow(row)) {
-      return NextResponse.json({ code: 'NOT_GUEST', error: 'Δεν είστε επισκέπτης' }, { status: 403 })
+      return NextResponse.json({ code: 'NOT_GUEST', error: 'Δεν είσαι επισκέπτης' }, { status: 403 })
     }
     // A merge moving the requests right now is pending whichever way it began.
     if (mergeClaimIsFresh(row)) {

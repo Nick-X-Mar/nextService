@@ -123,7 +123,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
       return // offline — the next poll tries again
     }
     if (identity?.userType === 'client' && identity.id !== guestId) {
-      enterAccount(identity.id, 'Συνδεθήκατε στον λογαριασμό σας.')
+      enterAccount(identity.id, 'Συνδέθηκες στον λογαριασμό σου.')
       return
     }
     // Still this row and still signed in: it was registered from another tab
@@ -241,10 +241,10 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
           return
         }
         await syncSession().catch(() => null)
-        success('Η εγγραφή ολοκληρώθηκε', 'Από εδώ και πέρα θα λαμβάνετε ειδοποιήσεις για τα αιτήματά σας.')
+        success('Η εγγραφή ολοκληρώθηκε', 'Από εδώ και πέρα θα λαμβάνεις ειδοποιήσεις για τα αιτήματά σου.')
         onRegisteredRef.current()
       } catch {
-        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
       }
     })
 
@@ -271,11 +271,11 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
         enterAccount(
           data.client.id,
           data.vehicleDeduplicated
-            ? 'Συνδεθήκατε και τα οχήματά σας ενώθηκαν με τα υπάρχοντα.'
-            : 'Συνδεθήκατε στον λογαριασμό σας.'
+            ? 'Συνδέθηκες και τα οχήματά σου ενώθηκαν με τα υπάρχοντα.'
+            : 'Συνδέθηκες στον λογαριασμό σου.'
         )
       } catch {
-        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
       }
     })
 
@@ -314,7 +314,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
         setMergeOpen(false)
         setPhase('waiting')
       } catch {
-        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+        error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
       }
     })
 
@@ -340,16 +340,16 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
                 <>
                   <p className="text-base font-bold text-on-surface mb-1">Ο σύνδεσμος έληξε</p>
                   <p className="text-sm text-on-surface-variant mb-4">
-                    Ο σύνδεσμος επιβεβαίωσης ισχύει για 1 ώρα. Ζητήστε νέο για να μεταφερθούν τα αιτήματά σας.
+                    Ο σύνδεσμος επιβεβαίωσης ισχύει για 1 ώρα. Ζήτησε νέο για να μεταφερθούν τα αιτήματά σου.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-base font-bold text-on-surface mb-1">Ελέγξτε το email σας</p>
+                  <p className="text-base font-bold text-on-surface mb-1">Έλεγξε το email σου</p>
                   <p className="text-sm text-on-surface-variant mb-3">
                     Στείλαμε σύνδεσμο επιβεβαίωσης στο{' '}
-                    <strong className="text-on-surface break-all">{pendingEmail || 'email του λογαριασμού σας'}</strong>.
-                    Ανοίξτε τον, σε αυτή ή σε άλλη συσκευή, για να μεταφερθούν τα αιτήματά σας στον λογαριασμό.
+                    <strong className="text-on-surface break-all">{pendingEmail || 'email του λογαριασμού σου'}</strong>.
+                    Άνοιξέ τον, σε αυτή ή σε άλλη συσκευή, για να μεταφερθούν τα αιτήματά σου στον λογαριασμό.
                     Ο σύνδεσμος ισχύει για 1 ώρα.
                   </p>
                   <p className="text-xs font-bold text-primary flex items-center gap-2 mb-4">
@@ -389,11 +389,11 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
               <Icon name="notifications_active" filled className="text-primary" size="lg" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-base font-bold text-on-surface mb-1">Εγγραφείτε για ειδοποιήσεις</p>
+              <p className="text-base font-bold text-on-surface mb-1">Κάνε εγγραφή για ειδοποιήσεις</p>
               <p className="text-sm text-on-surface-variant mb-4">
-                Ως επισκέπτης βλέπετε τα αιτήματά σας, αλλά για να λαμβάνετε{' '}
+                Ως επισκέπτης βλέπεις τα αιτήματά σου, αλλά για να λαμβάνεις{' '}
                 <span className="text-primary font-bold">ειδοποιήσεις και ενημερώσεις από τα συνεργεία</span>{' '}
-                ολοκληρώστε την εγγραφή σας.
+                ολοκλήρωσε την εγγραφή σου.
               </p>
 
               {phase === 'intro' ? (
@@ -542,14 +542,14 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
       <Modal
         isOpen={mergeOpen}
         onClose={() => setMergeOpen(false)}
-        title={mergeIsTaken ? 'Υπάρχει ήδη λογαριασμός' : 'Σύνδεση με τον λογαριασμό σας'}
+        title={mergeIsTaken ? 'Υπάρχει ήδη λογαριασμός' : 'Σύνδεση με τον λογαριασμό σου'}
         size="md"
       >
         <div className="space-y-5" data-testid="guest-merge-modal">
           <p className="text-sm text-on-surface-variant">
             {mergeIsTaken
-              ? 'Αυτό το email ανήκει ήδη σε λογαριασμό. Επιβεβαιώστε ότι είναι δικός σας και τα αιτήματά σας θα μεταφερθούν σε αυτόν.'
-              : 'Επιβεβαιώστε ότι ο λογαριασμός είναι δικός σας και τα αιτήματά σας θα μεταφερθούν σε αυτόν.'}
+              ? 'Αυτό το email ανήκει ήδη σε λογαριασμό. Επιβεβαίωσε ότι είναι δικός σου και τα αιτήματά σου θα μεταφερθούν σε αυτόν.'
+              : 'Επιβεβαίωσε ότι ο λογαριασμός είναι δικός σου και τα αιτήματά σου θα μεταφερθούν σε αυτόν.'}
           </p>
 
           <div className="space-y-1.5">
@@ -592,7 +592,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
                 Σύνδεση με κωδικό
               </button>
               <Link href="/forgot-password/" className={`${styles.linkStandalone} text-sm`}>
-                Ξεχάσατε τον κωδικό;
+                Ξέχασες τον κωδικό;
               </Link>
             </div>
           </form>
@@ -605,7 +605,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
 
           <div className="space-y-3">
             <p className="text-sm text-on-surface-variant">
-              Θα στείλουμε έναν σύνδεσμο επιβεβαίωσης στο email του λογαριασμού. Τα αιτήματα μεταφέρονται μόλις τον ανοίξετε.
+              Θα στείλουμε έναν σύνδεσμο επιβεβαίωσης στο email του λογαριασμού. Τα αιτήματα μεταφέρονται μόλις τον ανοίξεις.
             </p>
             <button
               type="button"

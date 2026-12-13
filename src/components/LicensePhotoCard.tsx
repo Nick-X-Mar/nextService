@@ -40,7 +40,7 @@ export default function LicensePhotoCard({ url }: { url?: string | null }) {
         />
       </button>
       <p className="text-xs text-on-surface-variant mt-2">
-        Πατήστε τη φωτογραφία για να ανοίξει σε πλήρες μέγεθος. Με διπλό πάτημα μεγεθύνεται.
+        Πάτησε τη φωτογραφία για να ανοίξει σε πλήρες μέγεθος. Με διπλό πάτημα μεγεθύνεται.
       </p>
       {open && (
         <PhotoViewer photos={[{ url, alt: 'Άδεια κυκλοφορίας' }]} startIndex={0} onClose={() => setOpen(false)} />

@@ -271,7 +271,7 @@ export default function GarageDashboardPage({ garageId }: GarageDashboardPagePro
     () => {
       // The watch has already refreshed the session, which reloads garageData.
       setInactiveFromApi(false)
-      success('Ο λογαριασμός σας ενεργοποιήθηκε!', 'Καλώς ήρθατε — μπορείτε πλέον να δείτε αιτήματα πελατών.')
+      success('Ο λογαριασμός σου ενεργοποιήθηκε!', 'Καλώς ήρθες — μπορείς πλέον να δεις αιτήματα πελατών.')
     }
   )
 
@@ -383,7 +383,7 @@ export default function GarageDashboardPage({ garageId }: GarageDashboardPagePro
           )}
           {accountState !== 'deactivated' && (
             <p className={`${styles.smallText} text-center mt-3`}>
-              Όσο περιμένετε, συμπληρώστε το ωράριο, την περιγραφή και τις παροχές σας.
+              Όσο περιμένεις, συμπλήρωσε το ωράριο, την περιγραφή και τις παροχές σου.
             </p>
           )}
         </div>
@@ -467,8 +467,11 @@ export default function GarageDashboardPage({ garageId }: GarageDashboardPagePro
           companyName={authGarage?.companyName}
           activatedAt={authGarage?.activatedAt}
         />
-        {/* Renders nothing when there is nothing waiting on the user. */}
-        <AlertStack className="mb-6" />
+        {/* Renders nothing when there is nothing waiting on the user. The
+            cards in full on the requests feed, the garage's home; one line
+            that opens into them on the other tabs, where three cards used to
+            fill a phone's first screen before the tab's own content. */}
+        <AlertStack className="mb-6" variant={activeTab === 'requests' ? 'full' : 'compact'} />
         {renderContent()}
       </div>
     </div>

@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useNewRequestNotifier } from '@/hooks/useNewRequestNotifier'
 import { useRealtimeRequests, type BroadcastRequest, type RequestUpdatePayload } from '@/hooks/useRealtimeRequests'
 import { useToast } from '@/hooks/useToast'
+import { useAttention, type AttentionKey } from '@/hooks/useAttention'
 import { getCategoryText } from '@/utils/categoryLabels'
 import { ServiceRequestStatus } from '@/types/statuses'
 import {
@@ -35,6 +36,12 @@ interface NotificationsState extends NotificationSummary {
   markRequestsSeen: () => void
   /** Re-poll now — e.g. right after opening a thread or an offer. */
   refresh: () => void
+  /** More of it than when its screen was last open (useAttention). */
+  isNew: (key: AttentionKey) => boolean
+  /** The screen for `key` is open: what it shows now is seen. */
+  markSeen: (key: AttentionKey) => void
+  /** How many things are new in all: the tab title's and app icon's number. */
+  attentionTotal: number
 }
 
 const NotificationsContext = createContext<NotificationsState>({
@@ -43,6 +50,9 @@ const NotificationsContext = createContext<NotificationsState>({
   liveRequests: [],
   markRequestsSeen: () => {},
   refresh: () => {},
+  isNew: () => false,
+  markSeen: () => {},
+  attentionTotal: 0,
 })
 
 // Slow enough to be invisible in cost (the summary is cached server-side for
@@ -71,7 +81,7 @@ const MAX_LIVE_REQUESTS = 8
  * silent everywhere else in the app.
  */
 export function NotificationsProvider({ children }: { children: React.ReactNode }) {
-  const { userType, garage } = useAuth()
+  const { userType, garage, client } = useAuth()
   const [summary, setSummary] = useState<NotificationSummary>(EMPTY_SUMMARY)
   const [loaded, setLoaded] = useState(false)
   const [liveRequests, setLiveRequests] = useState<LiveRequest[]>([])
@@ -229,8 +239,10 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     businessTypes: summary.businessTypes,
   })
 
+  const attention = useAttention(summary, loaded, enabled ? (garage?.id ?? client?.id ?? null) : null, userType)
+
   return (
-    <NotificationsContext.Provider value={{ ...summary, loaded, liveRequests, markRequestsSeen, refresh }}>
+    <NotificationsContext.Provider value={{ ...summary, loaded, liveRequests, markRequestsSeen, refresh, ...attention }}>
       {children}
     </NotificationsContext.Provider>
   )

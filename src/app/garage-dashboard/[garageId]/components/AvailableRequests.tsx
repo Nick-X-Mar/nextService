@@ -333,16 +333,16 @@ export default function AvailableRequests({ garageId, onInactive }: AvailableReq
                 {/* Category badge + date row */}
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-[0.65rem] font-black uppercase tracking-[0.1em] text-primary bg-primary/10 px-2 py-1 rounded-sm">
+                    <span className="text-[11px] font-black uppercase tracking-[0.1em] text-primary bg-primary/10 px-2 py-1 rounded-sm">
                       {getCategoryText(request.category)}
                     </span>
                     {isNew && (
-                      <span className="text-[0.6rem] font-black uppercase tracking-[0.1em] text-on-primary bg-primary px-2 py-1 rounded-sm">
+                      <span className="text-[11px] font-black uppercase tracking-[0.1em] text-on-primary bg-primary px-2 py-1 rounded-sm">
                         Νέο
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                  <span className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                     {new Date(request.createdAt).toLocaleDateString('el-GR')}
                   </span>
                 </div>

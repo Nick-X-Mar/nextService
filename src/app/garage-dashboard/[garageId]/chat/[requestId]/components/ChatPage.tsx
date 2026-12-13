@@ -395,7 +395,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
         if (err.code === 'CHAT_READ_ONLY') {
           setReadOnlyNotice(err.error || 'Η συνομιλία είναι μόνο για ανάγνωση.')
         }
-        showToast({ type: 'error', title: err.error || 'Δεν στάλθηκε το μήνυμα. Δοκιμάστε ξανά.' })
+        showToast({ type: 'error', title: err.error || 'Δεν στάλθηκε το μήνυμα. Δοκίμασε ξανά.' })
       }
     } catch (error) {
       console.error('Error sending message:', error)
@@ -547,14 +547,14 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                 <Icon name="chat_bubble_outline" size="lg" className="text-secondary" />
               </div>
               <p className="text-sm font-bold text-on-surface mb-1">Δεν υπάρχουν μηνύματα ακόμα</p>
-              <p className="text-xs text-secondary">Ξεκινήστε τη συνομιλία!</p>
+              <p className="text-xs text-secondary">Ξεκίνα τη συνομιλία!</p>
             </div>
           ) : (
             groupedMessages.map((group, groupIndex) => (
               <div key={groupIndex}>
                 {/* Date Separator */}
                 <div className="flex justify-center my-4">
-                  <span className="text-[10px] uppercase tracking-[0.15em] text-secondary bg-surface-container px-4 py-1 rounded-full">
+                  <span className="text-xs uppercase tracking-[0.15em] text-secondary bg-surface-container px-4 py-1 rounded-full">
                     {getDateSeparator(group.messages[0].timestamp)}
                   </span>
                 </div>
@@ -575,7 +575,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                           : 'bg-surface-container-low text-on-surface rounded-xl rounded-tl-none'
                       } px-4 py-2.5`}>
                         {!isGarage && (
-                          <p className="text-[10px] font-bold text-primary mb-0.5">{message.senderName}</p>
+                          <p className="text-xs font-bold text-primary mb-0.5">{message.senderName}</p>
                         )}
                         {(message.attachments?.length ?? 0) > 0 && (
                           <div className="mb-1.5 -mx-1">
@@ -588,7 +588,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                         {message.message && (
                           <p className="text-sm leading-relaxed">{message.message}</p>
                         )}
-                        <p className={`text-[10px] mt-1 ${
+                        <p className={`text-xs mt-1 ${
                           isGarage ? 'text-white/60' : 'text-secondary'
                         }`}>
                           {formatMessageTime(message.timestamp)}
@@ -681,7 +681,7 @@ export default function ChatPage({ garageId, requestId }: ChatPageProps) {
                 onChange={(e) => setNewMessage(e.target.value)}
                 onKeyDown={handleKeyPress}
                 onInput={handleTextareaInput}
-                placeholder={attachments.hasPending ? 'Προσθέστε λεζάντα (προαιρετικά)...' : 'Γράψτε μήνυμα...'}
+                placeholder={attachments.hasPending ? 'Πρόσθεσε λεζάντα (προαιρετικά)...' : 'Γράψε μήνυμα...'}
                 aria-label={attachments.hasPending ? 'Λεζάντα φωτογραφίας' : 'Μήνυμα'}
                 className="flex-1 bg-surface-container-highest border-0 rounded-xl px-4 py-3 text-sm font-medium text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all resize-none max-h-[120px]"
                 rows={1}

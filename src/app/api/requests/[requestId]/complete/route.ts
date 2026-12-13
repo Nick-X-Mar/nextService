@@ -97,7 +97,7 @@ async function _POST(
     if (garageId instanceof NextResponse) return garageId
 
     if (!checkRate(garageId)) {
-      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκιμάστε αργότερα.' }, { status: 429 })
+      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκίμασε αργότερα.' }, { status: 429 })
     }
 
     const { requestId } = await params
@@ -138,7 +138,7 @@ async function _POST(
     // they render a "δήλωσε το" button that answers 403 forever.
     const assignedGarageId = await resolveAssignedGarage(serviceRequest)
     if (assignedGarageId !== garageId) {
-      return NextResponse.json({ error: 'Δεν έχετε πρόσβαση σε αυτό το αίτημα' }, { status: 403 })
+      return NextResponse.json({ error: 'Δεν έχεις πρόσβαση σε αυτό το αίτημα' }, { status: 403 })
     }
     if (serviceRequest.status !== ServiceRequestStatus.APPOINTMENT) {
       return NextResponse.json(

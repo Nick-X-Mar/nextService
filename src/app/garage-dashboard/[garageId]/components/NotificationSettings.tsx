@@ -33,7 +33,7 @@ export default function NotificationSettings() {
         </div>
         <div>
           <h3 className="text-lg font-bold text-on-surface">Ειδοποιήσεις</h3>
-          <p className="text-xs text-secondary">Πώς θέλετε να ενημερώνεστε για νέα αιτήματα και μηνύματα</p>
+          <p className="text-xs text-secondary">Πώς θέλεις να ενημερώνεσαι για νέα αιτήματα και μηνύματα</p>
         </div>
       </div>
 
@@ -61,7 +61,7 @@ export default function NotificationSettings() {
                   <p className="text-xs text-secondary truncate">
                     {browserNotifSupported
                       ? 'Ειδοποίηση του συστήματος όταν το παράθυρο δεν είναι ενεργό'
-                      : 'Ο browser σας δεν υποστηρίζει ειδοποιήσεις συστήματος'}
+                      : 'Ο browser σου δεν υποστηρίζει ειδοποιήσεις συστήματος'}
                   </p>
                 </div>
               </div>
@@ -76,7 +76,7 @@ export default function NotificationSettings() {
 
             {browserNotifSupported && browserNotifPermission === 'denied' && (
               <p className="text-xs text-error px-3">
-                Έχετε αρνηθεί τις ειδοποιήσεις στον browser. Αλλάξτε το από τις ρυθμίσεις του browser για να τις ενεργοποιήσετε.
+                Έχεις αρνηθεί τις ειδοποιήσεις στον browser. Άλλαξέ το από τις ρυθμίσεις του browser για να τις ενεργοποιήσεις.
               </p>
             )}
           </>

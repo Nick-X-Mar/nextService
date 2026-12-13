@@ -30,7 +30,7 @@ export default function PillToggle<T extends string | boolean>({
   return (
     <div className="space-y-2">
       {label && (
-        <label className="block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
           {label}
         </label>
       )}
@@ -43,8 +43,8 @@ export default function PillToggle<T extends string | boolean>({
             aria-pressed={option.value === value}
             className={
               option.value === value
-                ? 'flex-1 py-2 rounded-full font-bold text-[10px] bg-primary text-on-primary shadow-sm text-center active:scale-95 transition-all'
-                : 'flex-1 py-2 rounded-full font-bold text-[10px] text-secondary text-center active:scale-95 transition-all'
+                ? 'flex-1 py-2 rounded-full font-bold text-xs bg-primary text-on-primary shadow-sm text-center active:scale-95 transition-all'
+                : 'flex-1 py-2 rounded-full font-bold text-xs text-secondary text-center active:scale-95 transition-all'
             }
           >
             {option.label}

@@ -235,9 +235,9 @@ test('The request form asks for email and mobile, the mobile being the password'
   }, '/car-specifications/')
 
   const email = `e2e-b-phone-ui-${Date.now()}@test.com`
-  await expect(page.getByText('Βάλτε ενεργό email για να λάβετε την προσφορά σας.')).toBeVisible()
+  await expect(page.getByText('Βάλε ενεργό email για να λάβεις την προσφορά σου.')).toBeVisible()
   await page.locator('#guest-email').fill(email)
-  await expect(page.getByText('ο αριθμός του κινητού σας θα είναι ο')).toBeVisible()
+  await expect(page.getByText('ο αριθμός του κινητού σου θα είναι ο')).toBeVisible()
   await expect(page.locator('#guest-password')).toHaveCount(0)
   await expect(page.getByText('+30', { exact: true })).toBeVisible()
 
@@ -579,7 +579,7 @@ test.describe('Request funnel in the browser', () => {
   test('Without the άδεια, the form says both numbers are needed', async ({ page }) => {
     await seedDraft(page, { ...mechanicalRequest(), owner: 'guest' }, '/car-specifications/')
     await page.getByRole('button', { name: 'Αριθμός Κινητήρα' }).click()
-    await expect(page.getByText('Συμπληρώστε τον αριθμό κινητήρα')).toBeVisible()
+    await expect(page.getByText('Συμπλήρωσε τον αριθμό κινητήρα')).toBeVisible()
     await page.getByRole('textbox', { name: 'Αριθμός κινητήρα' }).fill('KFV12345')
     // Engine number alone is not enough — the button stays off until the VIN is in.
     await page.locator('#guest-email').fill(`e2e-vin-${Date.now()}@test.com`)
@@ -611,7 +611,7 @@ test.describe('Request funnel in the browser', () => {
     await page.getByRole('button', { name: 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ' }).click()
 
     // The login modal opens on the 409, and the form switches to "log in instead".
-    await expect(page.getByText('Καλώς ήρθατε πίσω')).toBeVisible()
+    await expect(page.getByText('Καλώς ήρθες πίσω')).toBeVisible()
     await expect(page.getByText('Αυτό το email χρησιμοποιείται ήδη')).toBeVisible()
     expect(await requestsWithDescription(marker)).toHaveLength(0)
   })

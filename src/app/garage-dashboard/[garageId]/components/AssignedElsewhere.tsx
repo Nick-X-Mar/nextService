@@ -36,7 +36,7 @@ export default function AssignedElsewhere({ garageId, requestId }: { garageId: s
           <Icon name="assignment_turned_in" size="lg" className="text-secondary" />
         </div>
         <h2 className={`${styles.sectionTitle} mb-2`}>Ο πελάτης επέλεξε άλλη προσφορά</h2>
-        <p className={`${styles.bodyText} mb-6`}>Το αίτημα ανατέθηκε σε άλλο συνεργείο και δεν είναι πλέον διαθέσιμο. Ευχαριστούμε για την προσφορά σας.</p>
+        <p className={`${styles.bodyText} mb-6`}>Το αίτημα ανατέθηκε σε άλλο συνεργείο και δεν είναι πλέον διαθέσιμο. Ευχαριστούμε για την προσφορά σου.</p>
         <Link href={`/garage-dashboard/${garageId}/`} className="text-sm font-bold text-primary hover:underline">
           Πίσω στον πίνακα
         </Link>

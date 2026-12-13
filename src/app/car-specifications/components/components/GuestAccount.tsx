@@ -142,14 +142,14 @@ export default function GuestAccountFields({ account }: { account: GuestAccount 
             <div className="bg-tertiary/10 border border-tertiary/20 rounded-xl p-3 flex items-start gap-2">
               <Icon name="info" size="sm" className="text-tertiary mt-0.5 shrink-0" />
               <p className="text-xs text-on-surface-variant">
-                Είστε συνδεδεμένοι ως <span className="font-bold text-on-surface">συνεργείο</span>. Με την αποστολή θα δημιουργηθεί λογαριασμός πελάτη με αυτό το email και θα αποσυνδεθείτε από το συνεργείο.
+                Έχεις συνδεθεί ως <span className="font-bold text-on-surface">συνεργείο</span>. Με την αποστολή θα δημιουργηθεί λογαριασμός πελάτη με αυτό το email και θα αποσυνδεθείς από το συνεργείο.
               </p>
             </div>
           )}
           {/* Email */}
           <div className="space-y-3">
             <p className="text-sm font-bold text-on-surface">
-              Βάλτε ενεργό email για να λάβετε την προσφορά σας.
+              Βάλε ενεργό email για να λάβεις την προσφορά σου.
             </p>
             <label htmlFor="guest-email" className="text-[0.7rem] font-black uppercase tracking-widest text-on-surface-variant/80">
               Email <span className="text-error">*</span>
@@ -184,7 +184,7 @@ export default function GuestAccountFields({ account }: { account: GuestAccount 
             {emailExists && (
               <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 space-y-3">
                 <p className="text-sm text-on-surface">
-                  Αυτό το email χρησιμοποιείται ήδη. Συνδεθείτε για να συνεχίσετε.
+                  Αυτό το email χρησιμοποιείται ήδη. Συνδέσου για να συνεχίσεις.
                 </p>
                 <button
                   type="button"
@@ -279,8 +279,8 @@ function PhoneField({
       <div className="bg-primary-fixed/40 border border-primary/10 rounded-xl p-4 flex items-start gap-3">
         <Icon name="key" className="text-primary shrink-0" />
         <p className="text-sm text-on-surface leading-relaxed">
-          Το email σας θα είναι το <strong>όνομα χρήστη</strong> και ο αριθμός του κινητού σας θα είναι ο{' '}
-          <strong>κωδικός</strong> για την είσοδό σας στην πλατφόρμα μας.
+          Το email σου θα είναι το <strong>όνομα χρήστη</strong> και ο αριθμός του κινητού σου θα είναι ο{' '}
+          <strong>κωδικός</strong> για την είσοδό σου στην πλατφόρμα μας.
         </p>
       </div>
       <label htmlFor="guest-phone" className="text-[0.7rem] font-black uppercase tracking-widest text-on-surface-variant/80">
@@ -327,7 +327,7 @@ function PhoneField({
         </p>
       ) : (
         <p className="text-xs text-on-surface-variant">
-          Τον αριθμό τον βλέπει μόνο το συνεργείο με το οποίο θα κλείσετε ραντεβού.
+          Τον αριθμό τον βλέπει μόνο το συνεργείο με το οποίο θα κλείσεις ραντεβού.
         </p>
       )}
     </div>

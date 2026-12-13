@@ -351,7 +351,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
     showToast({
       type: 'warning',
       title: 'Η προσφορά δεν αποθηκεύτηκε',
-      message: message || 'Η προσφορά άλλαξε στο μεταξύ. Δείτε την τρέχουσα κατάστασή της.',
+      message: message || 'Η προσφορά άλλαξε στο μεταξύ. Δες την τρέχουσα κατάστασή της.',
       duration: 6000,
     })
     await loadData(true)
@@ -415,12 +415,12 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       showToast({
         type: 'success',
         title: 'Η ημερομηνία προστέθηκε',
-        message: 'Η ημερομηνία προστέθηκε στη διαθεσιμότητά σας.',
+        message: 'Η ημερομηνία προστέθηκε στη διαθεσιμότητά σου.',
         duration: 2000,
       })
     } catch (error) {
       console.error('Error updating availability:', error)
-      showToast({ type: 'error', title: 'Η ημερομηνία δεν προστέθηκε', message: 'Δοκιμάστε ξανά.' })
+      showToast({ type: 'error', title: 'Η ημερομηνία δεν προστέθηκε', message: 'Δοκίμασε ξανά.' })
     }
   })
 
@@ -444,7 +444,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       showToast({
         type: 'error',
         title: 'Ατελής συμπλήρωση',
-        message: 'Παρακαλώ συμπληρώστε το πεδίο «Ποσό Προσφοράς»',
+        message: 'Συμπλήρωσε το πεδίο «Ποσό Προσφοράς»',
         duration: 4000
       })
       return
@@ -455,7 +455,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       showToast({
         type: 'error',
         title: 'Ατελής συμπλήρωση',
-        message: 'Παρακαλώ επιλέξτε τουλάχιστον μία ημερομηνία διαθεσιμότητας',
+        message: 'Διάλεξε τουλάχιστον μία ημερομηνία διαθεσιμότητας',
         duration: 4000
       })
       return
@@ -515,7 +515,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
         type: 'success',
         title: existingOffer ? 'Η προσφορά ενημερώθηκε' : 'Η προσφορά στάλθηκε',
         message: existingOffer
-          ? 'Ο πελάτης βλέπει πλέον τη νέα σας προσφορά.'
+          ? 'Ο πελάτης βλέπει πλέον τη νέα σου προσφορά.'
           : 'Θα ειδοποιηθεί ο πελάτης.',
         duration: 3000
       })
@@ -525,7 +525,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       showToast({
         type: 'error',
         title: 'Σφάλμα συστήματος',
-        message: 'Παρουσιάστηκε απροσδόκητο σφάλμα. Παρακαλώ δοκιμάστε ξανά.',
+        message: 'Παρουσιάστηκε απροσδόκητο σφάλμα. Δοκίμασε ξανά.',
         duration: 5000
       })
     }
@@ -554,9 +554,9 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
           <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
             <Icon name="hourglass_top" filled size="lg" className="text-amber-600" />
           </div>
-          <h2 className={`${styles.sectionTitle} mb-2`}>Ο λογαριασμός σας εξετάζεται</h2>
+          <h2 className={`${styles.sectionTitle} mb-2`}>Ο λογαριασμός σου εξετάζεται</h2>
           <p className={`${styles.bodyText} mb-6`}>
-            Θα βλέπετε αιτήματα και θα στέλνετε προσφορές μόλις εγκριθεί το συνεργείο σας.
+            Θα βλέπεις αιτήματα και θα στέλνεις προσφορές μόλις εγκριθεί το συνεργείο σου.
           </p>
           <button
             onClick={() => navigate(dashboardHref)}
@@ -611,7 +611,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
             </button>
             <div className="flex-1">
               <h1 className="text-xl font-bold text-on-surface">
-                {!existingOffer ? 'Νέα Προσφορά' : readOnly ? 'Η προσφορά σας' : 'Ενημέρωση Προσφοράς'}
+                {!existingOffer ? 'Νέα Προσφορά' : readOnly ? 'Η προσφορά σου' : 'Ενημέρωση Προσφοράς'}
               </h1>
               <p className="text-xs text-secondary">
                 {[
@@ -657,7 +657,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               <Icon name="event_available" filled size="md" className="text-green-700" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-green-700">Ραντεβού</p>
+              <p className="text-xs font-bold uppercase tracking-[0.1em] text-green-700">Ραντεβού</p>
               <p className="text-base font-bold text-green-900">
                 {formatAppointment(existingOffer.appointmentDate, existingOffer.appointmentTime)}
               </p>
@@ -674,7 +674,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 <Icon name="person" size="sm" className="text-primary" filled />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                   {serviceRequest.client?.lastName ? 'Ονοματεπώνυμο' : 'Όνομα'}
                 </p>
                 <p className="text-sm font-bold text-on-surface">{clientName}</p>
@@ -686,7 +686,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                   <Icon name="call" size="sm" className="text-primary" filled />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Τηλέφωνο</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">Τηλέφωνο</p>
                   <p className="text-sm font-bold text-on-surface">{serviceRequest.client.phoneNumber}</p>
                 </div>
               </div>
@@ -697,7 +697,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                   <Icon name="mail" size="sm" className="text-primary" filled />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Email</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">Email</p>
                   <p className="text-sm font-bold text-on-surface">{serviceRequest.client.email}</p>
                 </div>
               </div>
@@ -705,7 +705,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
           </div>
           {!readOnly && !serviceRequest.client?.phoneNumber && (
             <p className={`${styles.smallText} mt-4`}>
-              Το τηλέφωνο και τα υπόλοιπα στοιχεία του πελάτη εμφανίζονται μόλις αποδεχτεί την προσφορά σας. Μέχρι τότε, μιλήστε του μέσα από τη συνομιλία.
+              Το τηλέφωνο και τα υπόλοιπα στοιχεία του πελάτη εμφανίζονται μόλις αποδεχτεί την προσφορά σου. Μέχρι τότε, μίλησε μαζί του μέσα από τη συνομιλία.
             </p>
           )}
         </div>
@@ -820,11 +820,11 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
             <p className="mt-3 text-xs text-on-surface-variant flex items-start gap-1" data-testid="offer-amount-suggestion">
               <Icon name="history" size="sm" className="text-on-surface-variant/70 shrink-0" />
               <span>
-                Συμπληρώθηκε από την προσφορά σας
+                Συμπληρώθηκε από την προσφορά σου
                 {suggestion.quotedAt
                   ? ` της ${new Date(suggestion.quotedAt).toLocaleDateString('el-GR', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Athens' })}`
                   : ''}{' '}
-                για την ίδια εργασία στο ίδιο μοντέλο. Αλλάξτε το αν χρειάζεται.
+                για την ίδια εργασία στο ίδιο μοντέλο. Άλλαξέ το αν χρειάζεται.
               </span>
             </p>
           )}
@@ -867,7 +867,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
             </p>
           </div>
           <p className="text-xs text-secondary mb-5">
-            Επιλέξτε τις ημέρες που μπορείτε να δεχτείτε το όχημα (έως 2 μήνες). Τα Σαββατοκύριακα
+            Διάλεξε τις ημέρες που μπορείς να δεχτείς το όχημα (έως 2 μήνες). Τα Σαββατοκύριακα
             ξεχωρίζουν με πιο απαλό χρώμα.
           </p>
 
@@ -958,10 +958,10 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               </div>
               <div>
                 <p className="text-sm font-bold text-amber-900">Ο πελάτης πρότεινε νέες ημερομηνίες</p>
-                <p className="text-xs text-amber-700">Οι ημερομηνίες που δηλώσατε δεν τον εξυπηρετούν. Προτείνει τις παρακάτω:</p>
+                <p className="text-xs text-amber-700">Οι ημερομηνίες που δήλωσες δεν τον εξυπηρετούν. Προτείνει τις παρακάτω:</p>
               </div>
             </div>
-            <p className="text-xs text-amber-700 mb-2">Πατήστε σε όσες ημερομηνίες σας εξυπηρετούν ώστε να διαλέξει τελικά μία ο πελάτης:</p>
+            <p className="text-xs text-amber-700 mb-2">Πάτα σε όσες ημερομηνίες σε εξυπηρετούν ώστε να διαλέξει τελικά μία ο πελάτης:</p>
             <div className="flex flex-wrap gap-2">
               {clientAvailabilityDates
                 .filter((d) => !isPastAthensDate(d))
@@ -1000,7 +1000,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                         month: '2-digit',
                         year: 'numeric'
                       })}
-                      {alreadyAdded && <span className="text-[10px] uppercase tracking-wider">Προστέθηκε</span>}
+                      {alreadyAdded && <span className="text-xs uppercase tracking-wider">Προστέθηκε</span>}
                     </button>
                   )
                 })}
@@ -1083,8 +1083,8 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 <p className="text-sm font-bold text-green-900">Η προσφορά έχει γίνει αποδεκτή</p>
                 <p className="text-xs text-green-700">
                   {existingOffer?.appointmentDate
-                    ? `Ο πελάτης αποδέχτηκε την προσφορά σας. Ραντεβού: ${formatAppointment(existingOffer.appointmentDate, existingOffer.appointmentTime)}.`
-                    : 'Ο πελάτης αποδέχτηκε την προσφορά σας. Το ραντεβού έχει προγραμματιστεί.'}
+                    ? `Ο πελάτης αποδέχτηκε την προσφορά σου. Ραντεβού: ${formatAppointment(existingOffer.appointmentDate, existingOffer.appointmentTime)}.`
+                    : 'Ο πελάτης αποδέχτηκε την προσφορά σου. Το ραντεβού έχει προγραμματιστεί.'}
                 </p>
               </div>
             </div>
@@ -1101,7 +1101,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 </p>
                 <p className="text-xs text-on-surface-variant">
                   {serviceRequest.status === ServiceRequestStatus.CANCELLED
-                    ? 'Η εργασία δεν θα γίνει. Δεν χρειάζεται να κάνετε κάτι.'
+                    ? 'Η εργασία δεν θα γίνει. Δεν χρειάζεται να κάνεις κάτι.'
                     : 'Ο πελάτης έκλεισε ραντεβού με άλλο συνεργείο.'}
                 </p>
               </div>

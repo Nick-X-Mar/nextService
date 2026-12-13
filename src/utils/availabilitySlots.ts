@@ -133,7 +133,7 @@ export function parseAvailabilityDates(
   }
   const dates = Array.from(new Set(raw)).sort()
   if (dates.length > max) {
-    return { error: `Μπορείτε να δηλώσετε έως ${max} ημερομηνίες` }
+    return { error: `Μπορείς να δηλώσεις έως ${max} ημερομηνίες` }
   }
   if (dates.some((d) => isPastAthensDate(d))) {
     return { error: 'Μία ή περισσότερες ημερομηνίες έχουν ήδη περάσει' }

@@ -23,8 +23,8 @@ export const styles = {
   featureIcon: "flex items-center justify-center h-14 w-14 rounded-full bg-surface-container text-primary",
 
   // Label style from designs (uppercase micro text)
-  labelUpper: "text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant",
-  labelPrimary: "text-[10px] font-bold uppercase tracking-[0.1em] text-primary",
+  labelUpper: "text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant",
+  labelPrimary: "text-xs font-bold uppercase tracking-[0.1em] text-primary",
 
   // Buttons
   btnPrimary: "bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-3 rounded-lg text-sm font-bold transition-all duration-200 active:scale-95 shadow-lg shadow-primary/20 flex items-center gap-2",
@@ -41,8 +41,8 @@ export const styles = {
 
   // Pill toggles (smaller, side-by-side)
   pillToggleContainer: "flex bg-surface-container p-1 rounded-full",
-  pillToggleActive: "flex-1 py-2 rounded-full font-bold text-[10px] bg-primary text-on-primary shadow-sm text-center",
-  pillToggleInactive: "flex-1 py-2 rounded-full font-bold text-[10px] text-secondary text-center",
+  pillToggleActive: "flex-1 py-2 rounded-full font-bold text-xs bg-primary text-on-primary shadow-sm text-center",
+  pillToggleInactive: "flex-1 py-2 rounded-full font-bold text-xs text-secondary text-center",
 
   // Switch/Toggle Controls
   switchActive: "relative inline-flex h-6 w-11 items-center rounded-full transition-colors bg-primary",
@@ -50,7 +50,7 @@ export const styles = {
   switchThumbActive: "inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6",
   switchThumbInactive: "inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1",
   switchContainer: "flex items-center justify-between",
-  switchLabel: "block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant",
+  switchLabel: "block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant",
   switchDescription: "text-xs text-secondary mt-1",
 
   // Information Icons & Tooltips
@@ -70,7 +70,7 @@ export const styles = {
 
   // Form Groups & Layout
   fieldGroup: "space-y-3",
-  fieldLabel: "block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant",
+  fieldLabel: "block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant",
   fieldLabelWithIcon: "flex items-center gap-2 mb-2",
   fieldContainer: "space-y-3",
 
@@ -86,7 +86,7 @@ export const styles = {
   input: "w-full h-14 bg-surface-container-highest border-0 rounded-xl px-4 font-medium text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all",
   select: "w-full h-14 bg-surface-container-highest border-0 rounded-xl px-4 font-medium text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all",
   textarea: "w-full bg-surface-container-highest border-0 rounded-xl p-4 font-medium text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all resize-none",
-  label: "block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant",
+  label: "block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant",
 
   // Layout
   container: "max-w-7xl mx-auto px-5 md:px-8",
@@ -108,12 +108,12 @@ export const styles = {
   chipActive: "min-h-11 bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-label uppercase tracking-wider whitespace-nowrap cursor-pointer",
 
   // Status Badges
-  statusPending: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-primary bg-primary/10 px-2 py-1 rounded-sm",
-  statusInProgress: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm",
-  statusAppointment: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm",
-  statusCompleted: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-green-700 bg-green-100 px-2 py-1 rounded-sm",
-  statusCancelled: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-red-700 bg-red-100 px-2 py-1 rounded-sm",
-  statusAwaitingReply: "text-[0.65rem] font-black uppercase tracking-[0.1em] text-on-primary-container bg-primary-container px-2 py-1 rounded-sm",
+  statusPending: "text-[11px] font-black uppercase tracking-[0.1em] text-primary bg-primary/10 px-2 py-1 rounded-sm",
+  statusInProgress: "text-[11px] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm",
+  statusAppointment: "text-[11px] font-black uppercase tracking-[0.1em] text-blue-700 bg-blue-100 px-2 py-1 rounded-sm",
+  statusCompleted: "text-[11px] font-black uppercase tracking-[0.1em] text-green-700 bg-green-100 px-2 py-1 rounded-sm",
+  statusCancelled: "text-[11px] font-black uppercase tracking-[0.1em] text-red-700 bg-red-100 px-2 py-1 rounded-sm",
+  statusAwaitingReply: "text-[11px] font-black uppercase tracking-[0.1em] text-on-primary-container bg-primary-container px-2 py-1 rounded-sm",
 
   // Bento grid for vehicle specs.
   // `min-w-0` on the cell is load-bearing: a grid item's automatic minimum size
@@ -125,8 +125,8 @@ export const styles = {
   // which then broke as "Χειροκίνητ/ο", so below 400px the grid has two.
   specGrid: "grid grid-cols-2 min-[400px]:grid-cols-3 gap-2",
   specCell: "bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center min-w-0",
-  // 10px and full-strength: at 9px in `outline` at 70% it stood at 2.4:1.
-  specLabel: "text-[10px] font-black uppercase text-on-surface-variant",
+  // 11px and full-strength: at 9px in `outline` at 70% it stood at 2.4:1.
+  specLabel: "text-[11px] font-black uppercase text-on-surface-variant",
   specValue: "text-xs font-bold text-center break-words max-w-full",
 
   // Mobile

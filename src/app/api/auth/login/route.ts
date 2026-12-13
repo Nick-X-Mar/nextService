@@ -50,13 +50,13 @@ async function _POST(request: NextRequest) {
 
     if (!checkIPRate(clientIP)) {
       return NextResponse.json({
-        error: 'Πολλές προσπάθειες σύνδεσης. Δοκιμάστε ξανά σε 1 ώρα.'
+        error: 'Πολλές προσπάθειες σύνδεσης. Δοκίμασε ξανά σε 1 ώρα.'
       }, { status: 429 })
     }
 
     if (!checkEmailRate(email)) {
       return NextResponse.json({
-        error: 'Πολλές προσπάθειες για αυτό το email. Δοκιμάστε ξανά σε 1 ώρα.'
+        error: 'Πολλές προσπάθειες για αυτό το email. Δοκίμασε ξανά σε 1 ώρα.'
       }, { status: 429 })
     }
 

@@ -55,7 +55,7 @@ export default function GarageChatsPage({ garageId }: GarageChatsPageProps) {
             </div>
             <h3 className="text-lg font-bold text-on-surface mb-2">Δεν υπάρχουν ανοιχτές συνομιλίες</h3>
             <p className="text-sm text-secondary mb-6 max-w-xs mx-auto">
-              Δεν έχετε ακόμα συνομιλίες με πελάτες για ανοιχτά αιτήματα.
+              Δεν έχεις ακόμα συνομιλίες με πελάτες για ανοιχτά αιτήματα.
             </p>
             <button
               onClick={() => navigate(feedHref)}
@@ -63,7 +63,7 @@ export default function GarageChatsPage({ garageId }: GarageChatsPageProps) {
               className={styles.btnPrimary + ' mx-auto'}
             >
               {isNavigating(feedHref) ? <Spinner size="sm" /> : <Icon name="search" size="sm" />}
-              Δείτε Νέα Αιτήματα
+              Δες Νέα Αιτήματα
             </button>
           </div>
         )}

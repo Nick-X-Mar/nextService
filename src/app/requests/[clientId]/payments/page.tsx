@@ -6,5 +6,5 @@ export default function Page() {
 
 export const metadata = {
   title: 'Πληρωμές',
-  description: 'Οι εργασίες σας με τα συνεργεία και τι πληρώσατε',
+  description: 'Οι εργασίες σου με τα συνεργεία και τι πλήρωσες',
 }

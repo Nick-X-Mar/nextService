@@ -66,7 +66,7 @@ async function _PATCH(
     }
     if (auth.userType !== 'client' || vehicleResult.Item.clientId !== auth.userId) {
       return NextResponse.json(
-        { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }

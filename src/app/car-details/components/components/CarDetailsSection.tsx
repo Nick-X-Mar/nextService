@@ -59,7 +59,7 @@ export default function CarDetailsSection() {
           Στοιχεία <span className="text-primary">Οχήματος</span>
         </h1>
         <p className="mt-2 text-sm text-secondary leading-relaxed">
-          Συμπληρώστε τα στοιχεία του οχήματος και την περιγραφή
+          Συμπλήρωσε τα στοιχεία του οχήματος και την περιγραφή
         </p>
 
         {/* Selected category badge */}

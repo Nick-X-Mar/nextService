@@ -209,7 +209,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
         navigate(`/requests/${createdFor}/`)
         return
       }
-      error('Σφάλμα', 'Σφάλμα κατά την αποστολή. Παρακαλώ δοκίμασε ξανά.')
+      error('Σφάλμα', 'Σφάλμα κατά την αποστολή. Δοκίμασε ξανά.')
       release()
     }
   }
@@ -230,7 +230,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
           Φωτογραφίες Ζημιάς
         </h1>
         <p className="mt-1 text-sm text-on-surface-variant leading-relaxed">
-          Ανεβάστε 1-3 φωτογραφίες για αξιολόγηση της εργασίας
+          Ανέβασε 1-3 φωτογραφίες για αξιολόγηση της εργασίας
         </p>
 
         {/* Selected Vehicle summary card */}
@@ -328,7 +328,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
                     <p className="text-xs text-on-surface-variant mt-1">
                       JPG, PNG ή HEIC — μικραίνουν αυτόματα πριν σταλούν
                     </p>
-                    <p className="text-[10px] text-on-surface-variant/50 mt-1">
+                    <p className="text-xs text-on-surface-variant/50 mt-1">
                       Μέχρι {MAX_PHOTOS - photos.length} ακόμα {MAX_PHOTOS - photos.length === 1 ? 'φωτογραφία' : 'φωτογραφίες'}
                     </p>
                   </label>
@@ -360,7 +360,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
                     >
                       <Icon name="close" size="sm" />
                     </button>
-                    <p className="text-[10px] text-on-surface-variant mt-1 truncate">
+                    <p className="text-xs text-on-surface-variant mt-1 truncate">
                       {photos[index]?.name}
                     </p>
                   </div>
@@ -376,9 +376,9 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
               <div>
                 <h4 className="text-xs font-bold text-on-surface mb-1">Συμβουλές για καλές φωτογραφίες:</h4>
                 <ul className="text-[11px] text-on-surface-variant space-y-0.5">
-                  <li>Φωτογραφίστε τη ζημιά από κοντά και από μακριά</li>
-                  <li>Χρησιμοποιήστε καλό φωτισμό (φυσικό φως)</li>
-                  <li>Συμπεριλάβετε το περιβάλλον της ζημιάς</li>
+                  <li>Φωτογράφισε τη ζημιά από κοντά και από μακριά</li>
+                  <li>Χρησιμοποίησε καλό φωτισμό (φυσικό φως)</li>
+                  <li>Συμπεριέλαβε το περιβάλλον της ζημιάς</li>
                 </ul>
               </div>
             </div>

@@ -309,15 +309,15 @@ export async function resolveThread(
   requestedGarageId: string | null | undefined
 ): Promise<{ garageId: string } | ChatPermissionError> {
   if (auth.userType === 'client' && request.clientId !== auth.userId) {
-    return { error: 'Δεν έχετε πρόσβαση', status: 403 }
+    return { error: 'Δεν έχεις πρόσβαση', status: 403 }
   }
   if (auth.userType === 'garage' && requestedGarageId && requestedGarageId !== auth.userId) {
-    return { error: 'Δεν έχετε πρόσβαση', status: 403 }
+    return { error: 'Δεν έχεις πρόσβαση', status: 403 }
   }
 
   const garageId = auth.userType === 'garage' ? auth.userId : requestedGarageId
   if (!garageId) {
-    return { error: 'Επιλέξτε συνεργείο πριν στείλετε μήνυμα', status: 400 }
+    return { error: 'Διάλεξε συνεργείο πριν στείλεις μήνυμα', status: 400 }
   }
 
   const state = await threadWriteStateFor(request, garageId, auth.userType)
@@ -479,7 +479,7 @@ async function notifyByPush(args: {
 }): Promise<void> {
   const { requestId, request, senderType, senderName, garageId, message, hasAttachments } = args
   const text = message.length > PUSH_PREVIEW_LENGTH ? `${message.slice(0, PUSH_PREVIEW_LENGTH - 1)}…` : message
-  const body = text || (hasAttachments ? 'Σας έστειλε φωτογραφία' : '')
+  const body = text || (hasAttachments ? 'Σου έστειλε φωτογραφία' : '')
   if (!body) return
 
   try {

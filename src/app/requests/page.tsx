@@ -7,5 +7,5 @@ export default function RequestsPage() {
 
 export const metadata = {
   title: 'Αιτήματα Υπηρεσιών',
-  description: 'Δείτε όλα τα αιτήματα υπηρεσιών που έχετε κάνει',
+  description: 'Δες όλα τα αιτήματα υπηρεσιών που έχεις κάνει',
 }

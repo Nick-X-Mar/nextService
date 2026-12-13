@@ -127,7 +127,7 @@ test.describe.serial('Garage business type', () => {
     // None left: the save is refused on the page.
     await group.getByRole('button', { name: 'Συνεργείο' }).click()
     await page.getByRole('button', { name: 'Αποθήκευση' }).click()
-    await expect(page.getByText('Επιλέξτε αν είστε συνεργείο, φανοποιείο ή βουλκανιζατέρ').first()).toBeVisible()
+    await expect(page.getByText('Διάλεξε αν είσαι συνεργείο, φανοποιείο ή βουλκανιζατέρ').first()).toBeVisible()
 
     await group.getByRole('button', { name: 'Φανοποιείο' }).click()
     await group.getByRole('button', { name: 'Βουλκανιζατέρ' }).click()
@@ -157,7 +157,7 @@ test('The registration form asks what kind of shop it is', async ({ page }) => {
 
   // Nothing picked: the form says so and sends nothing.
   await page.getByRole('button', { name: 'Εγγραφή Εταιρείας' }).click()
-  await expect(page.getByText('Επιλέξτε αν είστε συνεργείο, φανοποιείο ή βουλκανιζατέρ').first()).toBeVisible()
+  await expect(page.getByText('Διάλεξε αν είσαι συνεργείο, φανοποιείο ή βουλκανιζατέρ').first()).toBeVisible()
 
   const registered = page.waitForResponse((r) => r.url().includes('/api/auth/register-professional') && r.request().method() === 'POST')
   await page.getByRole('group', { name: 'Τύπος επιχείρησης' }).getByRole('button', { name: 'Φανοποιείο' }).click()
@@ -246,7 +246,7 @@ test.describe.serial('Pending garage', () => {
   test('The dashboard shows the review screen and keeps the profile reachable', async ({ page }) => {
     await setAuthCookie(page, pending.token)
     await page.goto(`/garage-dashboard/${pending.id}/`)
-    await expect(page.getByRole('heading', { name: 'Η αίτησή σας εξετάζεται' })).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByRole('heading', { name: 'Η αίτησή σου εξετάζεται' })).toBeVisible({ timeout: 45_000 })
 
     await page.getByRole('button', { name: 'Στοιχεία συνεργείου' }).click()
     await expect(page).toHaveURL(/\?tab=settings/)
@@ -266,7 +266,7 @@ test.describe.serial('Pending garage', () => {
       await route.fulfill({ response: real, json: { ...body, user: { ...body.user, isActive: true } } })
     })
     await page.goto(`/garage-dashboard/${pending.id}/`)
-    await expect(page.getByRole('heading', { name: 'Η αίτησή σας εξετάζεται' })).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByRole('heading', { name: 'Η αίτησή σου εξετάζεται' })).toBeVisible({ timeout: 45_000 })
     await expect(page.getByRole('heading', { name: 'Νέα Αιτήματα' })).toHaveCount(0)
   })
 

@@ -13,5 +13,5 @@ export default async function Page({ params }: PageProps) {
 
 export const metadata = {
   title: 'Συνομιλίες',
-  description: 'Δείτε όλες τις συνομιλίες σας με τα συνεργεία',
+  description: 'Δες όλες τις συνομιλίες σου με τα συνεργεία',
 }

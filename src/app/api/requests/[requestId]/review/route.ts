@@ -69,13 +69,13 @@ async function resolveParty(
 
   if (auth.userType === 'client') {
     if (auth.userId !== clientId) {
-      return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+      return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
     }
     return { party: { direction: 'client_to_garage', clientId, garageId }, serviceRequest }
   }
 
   if (auth.userId !== garageId) {
-    return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+    return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
   }
   return { party: { direction: 'garage_to_client', clientId, garageId }, serviceRequest }
 }

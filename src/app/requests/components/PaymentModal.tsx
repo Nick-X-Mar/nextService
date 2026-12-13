@@ -133,7 +133,7 @@ function BreakdownStep({
       <div className="flex gap-3 p-3 bg-tertiary-container/30 rounded-xl">
         <Icon name="info" size="sm" className="text-tertiary mt-0.5 shrink-0" />
         <p className="text-xs text-on-surface-variant leading-relaxed">
-          Η προκαταβολή εξασφαλίζει τη κράτηση του ραντεβού σας.
+          Η προκαταβολή εξασφαλίζει τη κράτηση του ραντεβού σου.
           Το υπόλοιπο καταβάλλεται απευθείας στο συνεργείο μετά την ολοκλήρωση της εργασίας.
         </p>
       </div>
@@ -209,13 +209,13 @@ function PaymentStep({
       }
 
       if (result.error) {
-        const msg = result.error.message || 'Η πληρωμή απέτυχε. Δοκιμάστε ξανά.'
+        const msg = result.error.message || 'Η πληρωμή απέτυχε. Δοκίμασε ξανά.'
         setPaymentError(msg)
         onError(msg)
       } else if (result.paymentIntent?.status === 'succeeded') {
         onSuccess(result.paymentIntent.id)
       } else {
-        setPaymentError('Η πληρωμή δεν ολοκληρώθηκε. Δοκιμάστε ξανά.')
+        setPaymentError('Η πληρωμή δεν ολοκληρώθηκε. Δοκίμασε ξανά.')
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Σφάλμα πληρωμής'

@@ -96,7 +96,7 @@ export default function ClientPaymentsPage() {
         <div>
           <h1 className="text-2xl font-bold text-on-surface">Πληρωμές</h1>
           <p className="text-sm text-secondary mt-1">
-            Οι εργασίες σας με τα συνεργεία. Την εργασία την πληρώνετε απευθείας στο συνεργείο.
+            Οι εργασίες σου με τα συνεργεία. Την εργασία την πληρώνεις απευθείας στο συνεργείο.
           </p>
         </div>
 
@@ -105,7 +105,7 @@ export default function ClientPaymentsPage() {
             <p className="text-sm text-secondary mb-3">Δεν φορτώθηκαν οι πληρωμές.</p>
             <button onClick={load} className={styles.btnPrimary}>
               <Icon name="refresh" size="sm" />
-              Δοκιμάστε ξανά
+              Δοκίμασε ξανά
             </button>
           </div>
         ) : !jobs ? (
@@ -124,7 +124,7 @@ export default function ClientPaymentsPage() {
             </div>
 
             <div className={card}>
-              <p className={styles.labelUpper}>Πληρώσατε συνολικά</p>
+              <p className={styles.labelUpper}>Πλήρωσες συνολικά</p>
               <p data-testid="client-paid-total" className="text-3xl font-black tracking-tight text-on-surface mt-1">
                 {euro(paid)}
               </p>
@@ -190,7 +190,7 @@ export default function ClientPaymentsPage() {
                         <p className="text-sm font-bold text-on-surface mb-2">
                           {job.state === 'completed'
                             ? job.declared
-                              ? `Πληρώσατε ${euro(job.declared.gross)};`
+                              ? `Πλήρωσες ${euro(job.declared.gross)};`
                               : 'Έγινε η εργασία;'
                             : 'Το συνεργείο δήλωσε ότι η εργασία δεν έγινε. Ισχύει;'}
                         </p>
@@ -215,12 +215,12 @@ export default function ClientPaymentsPage() {
                     )}
                     {job.confirmation?.status === 'confirmed' && (
                       <p className="text-xs text-green-700 mt-3 flex items-center gap-1">
-                        <Icon name="check_circle" size="sm" filled /> Το επιβεβαιώσατε
+                        <Icon name="check_circle" size="sm" filled /> Το επιβεβαίωσες
                       </p>
                     )}
                     {job.confirmation?.status === 'disputed' && (
                       <p className="text-xs text-tertiary mt-3 flex items-center gap-1">
-                        <Icon name="report" size="sm" /> Δηλώσατε διαφωνία — θα επικοινωνήσουμε μαζί σας
+                        <Icon name="report" size="sm" /> Δήλωσες διαφωνία — θα επικοινωνήσουμε μαζί σου
                       </p>
                     )}
                   </article>
@@ -268,7 +268,7 @@ function DisputeModal({ job, onClose, onDone }: { job: ClientJob | null; onClose
         return
       }
       if (value === undefined && !note.trim()) {
-        showError('Πείτε μας τι έγινε ή πόσο πληρώσατε.')
+        showError('Πες μας τι έγινε ή πόσο πλήρωσες.')
         return
       }
       const res = await fetch(`/api/requests/${job.requestId}/confirm/`, {
@@ -278,15 +278,15 @@ function DisputeModal({ job, onClose, onDone }: { job: ClientJob | null; onClose
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        showError(data.error || 'Δεν καταχωρήθηκε. Δοκιμάστε ξανά.')
+        showError(data.error || 'Δεν καταχωρήθηκε. Δοκίμασε ξανά.')
         return
       }
-      success('Καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σας.')
+      success('Καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου.')
       onDone()
       onClose()
     })
 
-  const label = 'block text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1'
+  const label = 'block text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1'
   const field = 'w-full px-3 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-highest text-sm text-on-surface'
 
   return (
@@ -294,7 +294,7 @@ function DisputeModal({ job, onClose, onDone }: { job: ClientJob | null; onClose
       <div className="space-y-4">
         {job?.state === 'completed' && (
           <div>
-            <label htmlFor="dispute-amount" className={label}>Πόσο πληρώσατε (με ΦΠΑ)</label>
+            <label htmlFor="dispute-amount" className={label}>Πόσο πλήρωσες (με ΦΠΑ)</label>
             <div className="relative">
               <input
                 id="dispute-amount"
@@ -317,7 +317,7 @@ function DisputeModal({ job, onClose, onDone }: { job: ClientJob | null; onClose
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             maxLength={1000}
-            placeholder={job?.state === 'completed' ? 'Τι διαφέρει από τη δήλωση του συνεργείου' : 'Η εργασία έγινε; Πείτε μας τι έγινε'}
+            placeholder={job?.state === 'completed' ? 'Τι διαφέρει από τη δήλωση του συνεργείου' : 'Η εργασία έγινε; Πες μας τι έγινε'}
             className={field}
           />
         </div>

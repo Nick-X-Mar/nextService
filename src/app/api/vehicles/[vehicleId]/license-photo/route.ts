@@ -34,7 +34,7 @@ async function _POST(
 
     if (!checkUploadRate(auth.userId)) {
       return NextResponse.json(
-        { error: 'Πολλά uploads. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλά uploads. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -59,7 +59,7 @@ async function _POST(
     // Only the owner uploads their own άδεια — a garage has no business writing here.
     if (auth.userType !== 'client' || vehicleRow.Item.clientId !== auth.userId) {
       return NextResponse.json(
-        { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }

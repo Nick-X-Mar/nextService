@@ -37,7 +37,7 @@ export default function Footer() {
       try {
         await navigator.share({
           title: 'NextService',
-          text: 'Βρες τον καλύτερο συνεργείο για το αυτοκίνητό σου!',
+          text: 'Βρες το καλύτερο συνεργείο για το αυτοκίνητό σου.',
           url: window.location.origin,
         })
       } catch {

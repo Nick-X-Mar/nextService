@@ -149,7 +149,7 @@ export async function requireGuestSession(
     return NextResponse.json({ error: 'Απαιτείται σύνδεση' }, { status: 401 })
   }
   if (claimedGuestId !== undefined && claimedGuestId !== auth.userId) {
-    return NextResponse.json({ error: 'Δεν έχετε πρόσβαση σε αυτόν τον λογαριασμό' }, { status: 403 })
+    return NextResponse.json({ error: 'Δεν έχεις πρόσβαση σε αυτόν τον λογαριασμό' }, { status: 403 })
   }
 
   const guest = await getClient(auth.userId)
@@ -160,14 +160,14 @@ export async function requireGuestSession(
     return NextResponse.json(
       {
         code: 'ALREADY_MERGED',
-        error: 'Τα αιτήματα αυτά έχουν ήδη συνδεθεί με λογαριασμό. Συνδεθείτε για να τα δείτε.',
+        error: 'Τα αιτήματα αυτά έχουν ήδη συνδεθεί με λογαριασμό. Συνδέσου για να τα δεις.',
       },
       { status: 409 }
     )
   }
   if (!isGuestRow(guest)) {
     return NextResponse.json(
-      { code: 'NOT_GUEST', error: 'Ο λογαριασμός σας είναι ήδη εγγεγραμμένος.' },
+      { code: 'NOT_GUEST', error: 'Ο λογαριασμός σου είναι ήδη εγγεγραμμένος.' },
       { status: 409 }
     )
   }

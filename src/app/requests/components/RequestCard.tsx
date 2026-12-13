@@ -106,7 +106,7 @@ export default function RequestCard({
         <div className="md:flex-1 md:min-w-0">
           {/* Status + Vehicle + Date row */}
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusColor(request.status)}`}>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${getStatusColor(request.status)}`}>
               {getStatusText(request.status)}
             </span>
             {request.vehicle && (
@@ -126,7 +126,7 @@ export default function RequestCard({
             </div>
             <div className="flex items-center gap-1 text-on-surface-variant/70">
               <Icon name="calendar_month" size="sm" />
-              <span className="text-[10px] font-medium">{formatDate(request.createdAt)}</span>
+              <span className="text-xs font-medium">{formatDate(request.createdAt)}</span>
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export default function RequestCard({
                 <Icon name="event" filled className="text-blue-600" size="sm" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-blue-600">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-blue-600">
                   Ημερομηνία Ραντεβού
                 </p>
                 <p className="text-sm font-bold text-blue-900">
@@ -159,7 +159,7 @@ export default function RequestCard({
         <div className="flex items-center gap-4 mt-4 md:mt-0 md:flex-shrink-0 border-t border-surface-container pt-4 md:border-t-0 md:pt-0 md:border-l md:border-surface-container md:pl-6">
           {estimatedCost && (
             <div className="text-right mr-2 hidden md:block">
-              <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Εκτίμηση</p>
+              <p className="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Εκτίμηση</p>
               <p className="text-xl font-bold text-tertiary">{estimatedCost}€<PlusVat /></p>
             </div>
           )}

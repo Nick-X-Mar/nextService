@@ -76,7 +76,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
 
   const handleSave = async () => {
     if ((formData.businessTypes?.length ?? 0) === 0) {
-      error('Σφάλμα', 'Επιλέξτε αν είστε συνεργείο, φανοποιείο ή βουλκανιζατέρ')
+      error('Σφάλμα', 'Διάλεξε αν είσαι συνεργείο, φανοποιείο ή βουλκανιζατέρ')
       return
     }
     try {
@@ -106,7 +106,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
       }
     } catch (err) {
       console.error('Error updating garage data:', err)
-      error('Σφάλμα', err instanceof Error ? err.message : 'Δεν ήταν δυνατή η ενημέρωση των στοιχείων. Παρακαλώ δοκιμάστε ξανά.')
+      error('Σφάλμα', err instanceof Error ? err.message : 'Δεν ήταν δυνατή η ενημέρωση των στοιχείων. Δοκίμασε ξανά.')
     } finally {
       setIsLoading(false)
     }
@@ -143,15 +143,15 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
           Προφίλ Συνεργείου
         </h2>
         <p className="text-base text-secondary leading-relaxed mt-1">
-          Διαχειριστείτε τα στοιχεία του συνεργείου σας
+          Διαχειρίσου τα στοιχεία του συνεργείου σου
         </p>
       </div>
 
       <InlineNudge
         when={(formData.businessTypes?.length ?? 0) === 0}
         icon="storefront"
-        title="Δηλώστε τι είδους επιχείρηση είστε"
-        detail="Συνεργείο, φανοποιείο ή βουλκανιζατέρ — επιλέξτε όσα ισχύουν στον Τύπο Επιχείρησης παρακάτω."
+        title="Δήλωσε τι είδους επιχείρηση είσαι"
+        detail="Συνεργείο, φανοποιείο ή βουλκανιζατέρ — διάλεξε όσα ισχύουν στον Τύπο Επιχείρησης παρακάτω."
       />
 
       <InlineNudge
@@ -178,7 +178,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
             <div key={item.field} className={item.fullWidth ? 'md:col-span-2' : ''}>
               <div className="flex items-center gap-2 mb-2">
                 <Icon name={item.icon} size="sm" className="text-primary" />
-                <label htmlFor={`garage-${item.field}`} className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                <label htmlFor={`garage-${item.field}`} className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                   {item.label} {item.required && '*'}
                 </label>
               </div>
@@ -203,7 +203,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
           </div>
           <div>
             <h3 className="text-lg font-bold text-on-surface">Τύπος Επιχείρησης *</h3>
-            <p className="text-xs text-secondary">Επιλέξτε όσα ισχύουν</p>
+            <p className="text-xs text-secondary">Διάλεξε όσα ισχύουν</p>
           </div>
         </div>
         <BusinessTypePicker value={formData.businessTypes || []} onChange={handleBusinessTypes} disabled={isLoading} />
@@ -217,7 +217,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
           </div>
           <div>
             <h3 className="text-lg font-bold text-on-surface">Παροχές Εργασίας</h3>
-            <p className="text-xs text-secondary">Δωρεάν παροχές για τους πελάτες σας</p>
+            <p className="text-xs text-secondary">Δωρεάν παροχές για τους πελάτες σου</p>
           </div>
         </div>
 
@@ -286,7 +286,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
                 <Icon name="edit_note" size="md" className="text-on-primary" />
                 <div>
                   <p className="text-sm font-bold text-on-primary">Μη αποθηκευμένες αλλαγές</p>
-                  <p className="text-xs text-on-primary/70">Αποθηκεύστε τις αλλαγές σας</p>
+                  <p className="text-xs text-on-primary/70">Αποθήκευσε τις αλλαγές σου</p>
                 </div>
               </div>
               <div className="flex gap-2">

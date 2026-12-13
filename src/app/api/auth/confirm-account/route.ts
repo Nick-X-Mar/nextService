@@ -36,7 +36,7 @@ function refusal(status: number, code: string, error: string) {
 async function _POST(request: NextRequest) {
   try {
     if (!checkIpRate(clientIp(request))) {
-      return refusal(429, 'RATE_LIMITED', 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε λίγο.')
+      return refusal(429, 'RATE_LIMITED', 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά σε λίγο.')
     }
 
     const body = await request.json().catch(() => ({}))
@@ -51,7 +51,7 @@ async function _POST(request: NextRequest) {
     if (!guest) return invalid()
 
     if (guest.mergedInto) {
-      return refusal(410, 'ALREADY_USED', 'Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί. Συνδεθείτε για να δείτε τα αιτήματά σας.')
+      return refusal(410, 'ALREADY_USED', 'Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί. Συνδέσου για να δεις τα αιτήματά σου.')
     }
     if (!isGuestRow(guest) || !mergeTokenMatches(token, guest.mergeTokenHash)) return invalid()
 
@@ -61,7 +61,7 @@ async function _POST(request: NextRequest) {
     const nowMs = Date.now()
     const now = new Date(nowMs).toISOString()
     if (!mergeLinkIsUsable(guest, nowMs)) {
-      return refusal(410, 'EXPIRED', 'Ο σύνδεσμος έχει λήξει. Ζητήστε νέο από τη σελίδα των αιτημάτων σας.')
+      return refusal(410, 'EXPIRED', 'Ο σύνδεσμος έχει λήξει. Ζήτησε νέο από τη σελίδα των αιτημάτων σου.')
     }
 
     const accountId = guest.mergeTargetId as string
@@ -69,7 +69,7 @@ async function _POST(request: NextRequest) {
     // The link was mailed to an address, not to an id: if that account no
     // longer carries the address, whoever reads that inbox no longer owns it.
     if (!account || account.mergedInto || account.email !== guest.mergeEmail) {
-      return refusal(409, 'ACCOUNT_CHANGED', 'Ο λογαριασμός άλλαξε από τότε που στάλθηκε το email. Ζητήστε νέο σύνδεσμο.')
+      return refusal(409, 'ACCOUNT_CHANGED', 'Ο λογαριασμός άλλαξε από τότε που στάλθηκε το email. Ζήτησε νέο σύνδεσμο.')
     }
 
     // Consumes the token. Conditioned on the very hash presented, so a newer
@@ -89,14 +89,14 @@ async function _POST(request: NextRequest) {
     if (!claimed) {
       const latest = await getClient(guestId)
       if (latest?.mergedInto) {
-        return refusal(410, 'ALREADY_USED', 'Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί. Συνδεθείτε για να δείτε τα αιτήματά σας.')
+        return refusal(410, 'ALREADY_USED', 'Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί. Συνδέσου για να δεις τα αιτήματά σου.')
       }
       return invalid()
     }
 
     const summary = await mergeGuestInto(guestId, accountId)
     if (!(await finalizeGuestMerge(guestId, accountId))) {
-      return refusal(409, 'MERGE_CONFLICT', 'Η σύνδεση των αιτημάτων δεν ολοκληρώθηκε. Δοκιμάστε ξανά.')
+      return refusal(409, 'MERGE_CONFLICT', 'Η σύνδεση των αιτημάτων δεν ολοκληρώθηκε. Δοκίμασε ξανά.')
     }
 
     await logEvent({
@@ -114,7 +114,7 @@ async function _POST(request: NextRequest) {
   } catch (error) {
     console.error('[confirm-account] error:', error)
     return NextResponse.json(
-      { success: false, error: 'Σφάλμα κατά την επιβεβαίωση. Δοκιμάστε ξανά.' },
+      { success: false, error: 'Σφάλμα κατά την επιβεβαίωση. Δοκίμασε ξανά.' },
       { status: 500 }
     )
   }

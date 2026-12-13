@@ -230,25 +230,25 @@ export default function ServiceVehicleCard({
         {vehicle?.vinNumber && (
           <div className={styles.specCell}>
             <p className={styles.specLabel}>Αρ. Πλαισίου</p>
-            <p className={`${styles.specValue} text-[10px]`}>{vehicle.vinNumber}</p>
+            <p className={`${styles.specValue}`}>{vehicle.vinNumber}</p>
           </div>
         )}
         {vehicle?.engineNumber && (
           <div className={styles.specCell}>
             <p className={styles.specLabel}>Αρ. Κινητήρα</p>
-            <p className={`${styles.specValue} text-[10px]`}>{vehicle.engineNumber}</p>
+            <p className={`${styles.specValue}`}>{vehicle.engineNumber}</p>
           </div>
         )}
         {vehicle?.color && (
           <div className={styles.specCell}>
             <p className={styles.specLabel}>Χρώμα</p>
-            <p className={`${styles.specValue} text-[10px]`}>{vehicle.color}</p>
+            <p className={`${styles.specValue}`}>{vehicle.color}</p>
           </div>
         )}
         {vehicle?.nickname && (
           <div className={styles.specCell}>
             <p className={styles.specLabel}>Όνομα Οχήματος</p>
-            <p className={`${styles.specValue} text-[10px] break-words`}>{vehicle.nickname}</p>
+            <p className={`${styles.specValue} break-words`}>{vehicle.nickname}</p>
           </div>
         )}
       </div>

@@ -564,7 +564,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                                 {garage.companyName}
                               </h3>
                               {garage.lastMessageTime && (
-                                <span className="text-[10px] text-secondary ml-2 flex-shrink-0">
+                                <span className="text-xs text-secondary ml-2 flex-shrink-0">
                                   {formatTime(garage.lastMessageTime)}
                                 </span>
                               )}
@@ -647,7 +647,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                           <Icon name="chat_bubble_outline" size="xl" className="text-outline" />
                         </div>
                         <p className="text-sm font-medium text-on-surface mb-1">Δεν υπάρχουν μηνύματα ακόμα</p>
-                        <p className="text-xs text-secondary">Ξεκινήστε τη συνομιλία!</p>
+                        <p className="text-xs text-secondary">Ξεκίνα τη συνομιλία!</p>
                       </div>
                     ) : (
                       messages.map((message, index) => {
@@ -662,7 +662,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                           <div key={messageKey}>
                             {showDate && (
                               <div className="flex justify-center my-4">
-                                <span className="text-[10px] uppercase tracking-[0.15em] text-secondary bg-surface-container px-4 py-1 rounded-full">
+                                <span className="text-xs uppercase tracking-[0.15em] text-secondary bg-surface-container px-4 py-1 rounded-full">
                                   {formatDate(message.timestamp)}
                                 </span>
                               </div>
@@ -685,7 +685,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                                   <p className="text-sm leading-relaxed">{message.message}</p>
                                 )}
                                 <div className={`flex items-center gap-1 mt-1 ${isClient ? 'justify-end' : 'justify-start'}`}>
-                                  <p className={`text-[10px] ${
+                                  <p className={`text-xs ${
                                     isClient ? 'text-white/70' : 'text-secondary'
                                   }`}>
                                     {formatTime(message.timestamp)}
@@ -771,7 +771,7 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                                 sendMessage()
                               }
                             }}
-                            placeholder={attachments.hasPending ? 'Προσθέστε λεζάντα (προαιρετικά)...' : 'Γράψτε μήνυμα...'}
+                            placeholder={attachments.hasPending ? 'Πρόσθεσε λεζάντα (προαιρετικά)...' : 'Γράψε μήνυμα...'}
                 aria-label={attachments.hasPending ? 'Λεζάντα φωτογραφίας' : 'Μήνυμα'}
                             rows={1}
                             maxLength={MAX_CHAT_MESSAGE_LENGTH}
@@ -803,8 +803,8 @@ export default function IndividualChatPage({ clientId, requestId }: IndividualCh
                     <div className="w-20 h-20 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-4">
                       <Icon name="chat_bubble_outline" size="xl" className="text-outline" />
                     </div>
-                    <p className="text-sm font-medium text-on-surface mb-1">Επιλέξτε ένα συνεργείο</p>
-                    <p className="text-xs text-secondary">για να ξεκινήσετε τη συνομιλία</p>
+                    <p className="text-sm font-medium text-on-surface mb-1">Διάλεξε ένα συνεργείο</p>
+                    <p className="text-xs text-secondary">για να ξεκινήσεις τη συνομιλία</p>
                   </div>
                 </div>
               )}

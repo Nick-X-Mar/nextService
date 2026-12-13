@@ -42,7 +42,7 @@ async function _POST(request: NextRequest) {
     if (garageId instanceof NextResponse) return garageId
 
     if (!checkRate(garageId)) {
-      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκιμάστε αργότερα.' }, { status: 429 })
+      return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκίμασε αργότερα.' }, { status: 429 })
     }
 
     const body = (await request.json().catch(() => null)) ?? {}

@@ -28,7 +28,7 @@ async function _POST(request: NextRequest) {
   const auth = requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (!checkRate(auth.userId)) {
-    return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκιμάστε αργότερα.' }, { status: 429 })
+    return NextResponse.json({ error: 'Πάρα πολλές αιτήσεις. Δοκίμασε αργότερα.' }, { status: 429 })
   }
 
   const body = (await request.json().catch(() => null)) ?? {}

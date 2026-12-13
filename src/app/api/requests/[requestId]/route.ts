@@ -57,7 +57,7 @@ async function _GET(
     // Authorization: clients can only view their own requests
     if (auth.userType === 'client' && auth.userId !== serviceRequest.clientId) {
       return NextResponse.json(
-        { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }
@@ -65,7 +65,7 @@ async function _GET(
     // Authorization: if garage passes viewerGarageId, it must match authenticated user
     if (viewerGarageId && auth.userType === 'garage' && viewerGarageId !== auth.userId) {
       return NextResponse.json(
-        { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }
@@ -105,7 +105,7 @@ async function _GET(
 
         if (!hasOwnOffer) {
           return NextResponse.json(
-            { error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+            { error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
             { status: 403 }
           )
         }
@@ -289,7 +289,7 @@ async function _PATCH(
 
     if (clientAvailabilityDates.length > 5) {
       return NextResponse.json(
-        { error: 'Μπορείτε να προτείνετε έως 5 ημερομηνίες' },
+        { error: 'Μπορείς να προτείνεις έως 5 ημερομηνίες' },
         { status: 400 }
       )
     }
@@ -364,7 +364,7 @@ async function _PATCH(
     } catch (err) {
       if (err instanceof Error && err.name === 'ConditionalCheckFailedException') {
         return NextResponse.json(
-          { error: 'Το αίτημα άλλαξε στο μεταξύ. Ανανεώστε τη σελίδα.' },
+          { error: 'Το αίτημα άλλαξε στο μεταξύ. Ανανέωσε τη σελίδα.' },
           { status: 409 }
         )
       }

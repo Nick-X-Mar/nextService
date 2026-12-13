@@ -201,7 +201,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
         saved = response.ok
         if (!saved) {
           const result = await response.json().catch(() => ({}))
-          error('Δεν αποθηκεύτηκαν', result.error || 'Δοκιμάστε ξανά.')
+          error('Δεν αποθηκεύτηκαν', result.error || 'Δοκίμασε ξανά.')
           release()
           return
         }
@@ -210,7 +210,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
       }
     }
     if (!saved) {
-      error('Δεν αποθηκεύτηκαν', 'Συμπληρώστε τον αριθμό πλαισίου και κινητήρα και δοκιμάστε ξανά.')
+      error('Δεν αποθηκεύτηκαν', 'Συμπλήρωσε τον αριθμό πλαισίου και κινητήρα και δοκίμασε ξανά.')
       setLicensePhoto(null)
       setHasLicensePhoto(false)
       release()
@@ -263,7 +263,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
           account.onEmailTaken()
           error('Υπάρχει ήδη λογαριασμός', result.error)
         } else {
-          error('Δεν στάλθηκε το αίτημα', result.error || 'Σφάλμα κατά την αποστολή. Δοκιμάστε ξανά.')
+          error('Δεν στάλθηκε το αίτημα', result.error || 'Σφάλμα κατά την αποστολή. Δοκίμασε ξανά.')
         }
         release()
         return
@@ -317,7 +317,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
         navigate(`/requests/${createdFor}/`)
         return
       }
-      error('Σφάλμα', 'Σφάλμα κατά την αποστολή. Παρακαλώ δοκιμάστε ξανά.')
+      error('Σφάλμα', 'Σφάλμα κατά την αποστολή. Δοκίμασε ξανά.')
       release()
     }
   }
@@ -338,7 +338,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
           Τεχνικά Στοιχεία
         </h1>
         <p className="mt-1 text-sm text-on-surface-variant leading-relaxed">
-          Συμπληρώστε τα προχωρημένα τεχνικά στοιχεία του οχήματός σας
+          Συμπλήρωσε τα προχωρημένα τεχνικά στοιχεία του οχήματός σου
         </p>
 
         {/* Selected Vehicle summary card */}
@@ -403,7 +403,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                 {showEngineInfo && (
                   <div className="absolute top-6 left-0 z-50 bg-surface-container-lowest border border-outline-variant/20 rounded-xl shadow-lg p-4 w-64">
                     <div className="text-left">
-                      <p className="text-sm font-bold text-on-surface mb-2">Πού θα βρείτε τον αριθμό κινητήρα:</p>
+                      <p className="text-sm font-bold text-on-surface mb-2">Πού θα βρεις τον αριθμό κινητήρα:</p>
                       <Image
                         src="/images/engine-number-location.jpg"
                         alt="Θέση αριθμού κινητήρα"
@@ -460,7 +460,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                 {/* Without the άδεια both numbers are needed — say so up front,
                     rather than leaving the submit button grey with no reason. */}
                 <p className="text-xs text-on-surface-variant">
-                  Συμπληρώστε τον αριθμό κινητήρα <span className="font-bold text-on-surface">και</span> τον αριθμό πλαισίου.
+                  Συμπλήρωσε τον αριθμό κινητήρα <span className="font-bold text-on-surface">και</span> τον αριθμό πλαισίου.
                 </p>
                 <input
                   type="text"
@@ -479,14 +479,14 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                 <div className="bg-tertiary/10 border border-tertiary/20 rounded-xl p-3 flex items-start gap-2">
                   <Icon name="info" size="sm" className="text-tertiary mt-0.5 shrink-0" />
                   <p className="text-xs text-on-surface-variant">
-                    Ανεβάστε μια <span className="font-bold text-on-surface">καθαρή και ευανάγνωστη</span> φωτογραφία της άδειας κυκλοφορίας. Θα αντλήσουμε αυτόματα τα στοιχεία του οχήματος (αρ. κινητήρα, πλαισίου).
+                    Ανέβασε μια <span className="font-bold text-on-surface">καθαρή και ευανάγνωστη</span> φωτογραφία της άδειας κυκλοφορίας. Θα αντλήσουμε αυτόματα τα στοιχεία του οχήματος (αρ. κινητήρα, πλαισίου).
                   </p>
                 </div>
                 {/* What the document looks like and which boxes have to be readable */}
                 <div className="bg-surface-container-low border border-outline-variant/20 rounded-2xl p-3">
                   <LicenseSample className="w-full h-auto" />
                   <p className="text-xs text-on-surface-variant mt-2">
-                    Φωτογραφίστε την μπροστινή όψη. Τα <span className="font-bold text-primary">σημειωμένα πεδία</span> πρέπει να διαβάζονται καθαρά.
+                    Φωτογράφισε την μπροστινή όψη. Τα <span className="font-bold text-primary">σημειωμένα πεδία</span> πρέπει να διαβάζονται καθαρά.
                   </p>
                 </div>
                 {/* Show existing license photo from vehicle */}
@@ -504,7 +504,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                     <div className="p-3 flex items-center justify-between">
                       <p className="text-xs font-bold text-green-700 flex items-center gap-1">
                         <Icon name="check_circle" size="sm" className="text-green-600" />
-                        Φωτογραφία από το όχημά σας
+                        Φωτογραφία από το όχημά σου
                       </p>
                       <label htmlFor="license-photo" className="text-xs font-bold text-primary cursor-pointer hover:underline">
                         Αλλαγή
@@ -610,7 +610,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                 {showVinInfo && (
                   <div className="absolute top-6 left-0 z-50 bg-surface-container-lowest border border-outline-variant/20 rounded-xl shadow-lg p-4 w-64">
                     <div className="text-left">
-                      <p className="text-sm font-bold text-on-surface mb-2">Πού θα βρείτε τον αριθμό πλαισίου:</p>
+                      <p className="text-sm font-bold text-on-surface mb-2">Πού θα βρεις τον αριθμό πλαισίου:</p>
                       <Image
                         src="/images/vin-number-location.jpg"
                         alt="Θέση αριθμού πλαισίου VIN"

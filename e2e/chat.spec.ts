@@ -256,7 +256,7 @@ test.describe.serial('Read-only once the request leaves the market', () => {
     await page.goto(`/garage-dashboard/${loser.id}/chat/${requestId}/`)
     await expect(page.getByTestId('assigned-elsewhere')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByText('Μπορώ αύριο')).toHaveCount(0)
-    await expect(page.getByPlaceholder('Γράψτε μήνυμα...')).toHaveCount(0)
+    await expect(page.getByPlaceholder('Γράψε μήνυμα...')).toHaveCount(0)
 
     await page.goto(`/garage-dashboard/${loser.id}/offers/${requestId}/`)
     await expect(page.getByTestId('assigned-elsewhere')).toBeVisible({ timeout: 30_000 })
@@ -265,11 +265,11 @@ test.describe.serial('Read-only once the request leaves the market', () => {
     await loginAsClient(page, request, client.email, PASSWORD)
     await page.goto(`/requests/${client.clientId}/chats/${requestId}/?garageId=${loser.id}`)
     await expect(page.getByText('κλείστηκε με άλλο συνεργείο', { exact: false })).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByPlaceholder('Γράψτε μήνυμα...')).toHaveCount(0)
+    await expect(page.getByPlaceholder('Γράψε μήνυμα...')).toHaveCount(0)
 
     // …while the thread with the garage that did the job stays open.
     await page.goto(`/requests/${client.clientId}/chats/${requestId}/?garageId=${winner.id}`)
-    await expect(page.getByPlaceholder('Γράψτε μήνυμα...')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByPlaceholder('Γράψε μήνυμα...')).toBeVisible({ timeout: 30_000 })
   })
 
   test('A cancelled appointment is read-only for every garage, the winner included', async ({ request }) => {
@@ -332,13 +332,13 @@ test.describe('A photo sent into a thread that has since closed', () => {
     // Both chats open while the request is still on the market.
     await signInGarage(page, loser)
     await page.goto(`/garage-dashboard/${loser.id}/chat/${requestId}/`)
-    await expect(page.getByPlaceholder('Γράψτε μήνυμα...')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByPlaceholder('Γράψε μήνυμα...')).toBeVisible({ timeout: 30_000 })
 
     const clientContext = await browser.newContext()
     const clientPage = await clientContext.newPage()
     await loginAsClient(clientPage, request, client.email, PASSWORD)
     await clientPage.goto(`/requests/${client.clientId}/chats/${requestId}/?garageId=${loser.id}`)
-    await expect(clientPage.getByPlaceholder('Γράψτε μήνυμα...')).toBeVisible({ timeout: 30_000 })
+    await expect(clientPage.getByPlaceholder('Γράψε μήνυμα...')).toBeVisible({ timeout: 30_000 })
 
     // …then the client books the other garage.
     await acceptOffer(request, client, requestId, winnerOffer)
@@ -356,7 +356,7 @@ test.describe('A photo sent into a thread that has since closed', () => {
         mimeType: 'image/png',
         buffer: PNG,
       })
-      const caption = p.getByPlaceholder('Προσθέστε λεζάντα (προαιρετικά)...')
+      const caption = p.getByPlaceholder('Πρόσθεσε λεζάντα (προαιρετικά)...')
       await expect(caption).toBeVisible()
       const refused = p.waitForResponse((r) => r.url().includes(`/api/chat/${requestId}/attachments/`))
       await caption.press('Enter')
@@ -419,7 +419,7 @@ test.describe('A garage that has only quoted', () => {
 
     await loginAsClient(page, request, client.email, PASSWORD)
     await page.goto(`/requests/${client.clientId}/chats/${requestId}/?garageId=${quoting.id}`)
-    const composer = page.getByPlaceholder('Γράψτε μήνυμα...')
+    const composer = page.getByPlaceholder('Γράψε μήνυμα...')
     await expect(composer).toBeVisible({ timeout: 30_000 })
     await composer.fill('Καλησπέρα, έχετε διαθεσιμότητα;')
     const sent = page.waitForResponse((r) => r.url().includes('/messages/') && r.request().method() === 'POST')
@@ -748,13 +748,13 @@ test.describe('The garage chat pages of a garage the server reports inactive', (
     expect(resp.status()).toBe(403)
     expect((await resp.json()).code).toBe('GARAGE_INACTIVE')
 
-    await expect(page.getByText('Η αίτησή σας εξετάζεται')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Η αίτησή σου εξετάζεται')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByRole('button', { name: 'Κατάσταση αίτησης' })).toBeVisible()
-    await expect(page.getByPlaceholder('Γράψτε μήνυμα...')).toHaveCount(0)
+    await expect(page.getByPlaceholder('Γράψε μήνυμα...')).toHaveCount(0)
     expect(logs.some((l) => l.includes('Subscribing to AppSync channel'))).toBe(false)
 
     await page.goto(`/garage-dashboard/${pending.id}/chats/`)
-    await expect(page.getByText('Η αίτησή σας εξετάζεται')).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText('Η αίτησή σου εξετάζεται')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByText('Δεν ήταν δυνατή η φόρτωση των συνομιλιών')).toHaveCount(0)
   })
 })

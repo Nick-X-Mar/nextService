@@ -191,7 +191,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
             <Icon name="directions_car" className="text-on-surface-variant" size="lg" />
           </div>
           <h3 className={`${styles.cardTitle} mb-2`}>Δεν υπάρχουν οχήματα</h3>
-          <p className={styles.bodyText}>Δεν έχετε καταχωρήσει κάποιο όχημα ακόμα.</p>
+          <p className={styles.bodyText}>Δεν έχεις καταχωρήσει κάποιο όχημα ακόμα.</p>
         </div>
       </div>
     )
@@ -352,7 +352,7 @@ export default function VehiclesSection({ vehicles, onUpdate }: VehiclesSectionP
                   onChange={(e) => handleInputChange('fuelType', e.target.value)}
                   className={styles.select}
                 >
-                  <option value="">Επιλέξτε</option>
+                  <option value="">Διάλεξε</option>
                   <option value="petrol">Βενζίνη</option>
                   <option value="diesel">Ντίζελ</option>
                   <option value="electric">Ηλεκτρικό</option>

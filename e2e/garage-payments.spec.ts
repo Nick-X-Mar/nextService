@@ -291,7 +291,7 @@ test.describe.serial('Πληρωμές', () => {
     await page.goto(`/requests/${client.clientId}/payments/`)
     const job = page.getByTestId('client-job').first()
     await expect(job).toContainText('248,00€', { timeout: 20_000 })
-    await expect(job).toContainText('Δηλώσατε διαφωνία')
+    await expect(job).toContainText('Δήλωσες διαφωνία')
     await expect(page.getByTestId('client-paid-total')).toHaveText('248,00€')
   })
 })

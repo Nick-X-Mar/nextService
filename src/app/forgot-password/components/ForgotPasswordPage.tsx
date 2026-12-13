@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault()
 
     if (!email.trim()) {
-      error('Σφάλμα', 'Συμπληρώστε το email σας')
+      error('Σφάλμα', 'Συμπλήρωσε το email σου')
       return
     }
 
@@ -40,10 +40,10 @@ export default function ForgotPasswordPage() {
         setSubmitted(true)
       } else {
         const data = await response.json().catch(() => ({}))
-        error('Σφάλμα', data.error || 'Κάτι πήγε στραβά. Δοκιμάστε ξανά.')
+        error('Σφάλμα', data.error || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.')
       }
     } catch {
-      error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκιμάστε ξανά.')
+      error('Σφάλμα', 'Δεν ήταν δυνατή η επικοινωνία. Δοκίμασε ξανά.')
     } finally {
       setIsLoading(false)
     }
@@ -135,7 +135,7 @@ export default function ForgotPasswordPage() {
               disabled={isLoading}
             >
               {isLoading ? <Spinner size="sm" /> : <Icon name="mail" size="sm" />}
-              {isLoading ? 'Παρακαλώ περιμένετε...' : 'Στείλε μου σύνδεσμο'}
+              {isLoading ? 'Περίμενε...' : 'Στείλε μου σύνδεσμο'}
             </button>
           </form>
 

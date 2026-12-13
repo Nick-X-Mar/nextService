@@ -60,7 +60,7 @@ export default function RegisterProfessionalPage() {
 
   const { checkNow, isChecking } = useGarageApprovalWatch(
     hasGarageSession && !isApproved,
-    () => success('Ο λογαριασμός σας ενεργοποιήθηκε!', 'Μπορείτε πλέον να δείτε αιτήματα και να στείλετε προσφορές.')
+    () => success('Ο λογαριασμός σου ενεργοποιήθηκε!', 'Μπορείς πλέον να δεις αιτήματα και να στείλεις προσφορές.')
   )
 
   // GarageStatusPanel spins its "enter" button for as long as the promise it
@@ -105,7 +105,7 @@ export default function RegisterProfessionalPage() {
 
   const validateForm = (): boolean => {
     if (businessTypes.length === 0) {
-      error('Σφάλμα', 'Επιλέξτε αν είστε συνεργείο, φανοποιείο ή βουλκανιζατέρ')
+      error('Σφάλμα', 'Διάλεξε αν είσαι συνεργείο, φανοποιείο ή βουλκανιζατέρ')
       return false
     }
 
@@ -163,7 +163,7 @@ export default function RegisterProfessionalPage() {
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(formData.email)) {
-      error('Σφάλμα', 'Παρακαλώ εισάγετε ένα έγκυρο email')
+      error('Σφάλμα', 'Βάλε ένα έγκυρο email')
       return false
     }
 
@@ -177,7 +177,7 @@ export default function RegisterProfessionalPage() {
     // Mobile validation (Greek format)
     const mobileRegex = /^(\+30|0)?[0-9]{10}$/
     if (!mobileRegex.test(formData.mobile.replace(/\s/g, ''))) {
-      error('Σφάλμα', 'Παρακαλώ εισάγετε ένα έγκυρο αριθμό κινητού')
+      error('Σφάλμα', 'Βάλε έναν έγκυρο αριθμό κινητού')
       return false
     }
 
@@ -193,7 +193,7 @@ export default function RegisterProfessionalPage() {
     }
 
     if (!acceptedTerms) {
-      error('Σφάλμα', 'Πρέπει να αποδεχτείτε τους Όρους Χρήσης και την Πολιτική Απορρήτου')
+      error('Σφάλμα', 'Πρέπει να αποδεχτείς τους Όρους Χρήσης και την Πολιτική Απορρήτου')
       return false
     }
 
@@ -229,7 +229,7 @@ export default function RegisterProfessionalPage() {
         sessionStorage.removeItem('garageRegEmail')
         sessionStorage.removeItem('garageRegPassword')
         setJustRegistered(true)
-        success('Επιτυχής Εγγραφή', 'Το συνεργείο σας εγγράφηκε επιτυχώς! Θα επικοινωνήσουμε μαζί σας σύντομα.')
+        success('Επιτυχής Εγγραφή', 'Το συνεργείο σου εγγράφηκε επιτυχώς! Θα επικοινωνήσουμε μαζί σου σύντομα.')
         // The API already signed us in — pull the session into the auth context
         // so the status screen survives a refresh instead of falling back to
         // the empty form.
@@ -241,7 +241,7 @@ export default function RegisterProfessionalPage() {
       }
     } catch (err) {
       console.error('Registration error:', err)
-      error('Σφάλμα Εγγραφής', 'Δεν ήταν δυνατή η εγγραφή. Παρακαλώ δοκιμάστε ξανά.')
+      error('Σφάλμα Εγγραφής', 'Δεν ήταν δυνατή η εγγραφή. Δοκίμασε ξανά.')
     } finally {
       setIsLoading(false)
     }
@@ -307,7 +307,7 @@ export default function RegisterProfessionalPage() {
                 Εγγραφή Εταιρείας
               </h1>
               <p className={styles.bodyText}>
-                Εγγραφείτε ως επαγγελματική εταιρεία για να προσφέρετε υπηρεσίες στους πελάτες μας
+                Εγγράψου ως επαγγελματική εταιρεία για να προσφέρεις υπηρεσίες στους πελάτες μας
               </p>
             </div>
             <div className="hidden md:block">
@@ -351,7 +351,7 @@ export default function RegisterProfessionalPage() {
                   <Icon name="storefront" size="sm" className="text-on-surface-variant" />
                   Τύπος Επιχείρησης *
                 </p>
-                <p className="text-xs text-on-surface-variant">Επιλέξτε όσα ισχύουν.</p>
+                <p className="text-xs text-on-surface-variant">Διάλεξε όσα ισχύουν.</p>
                 <BusinessTypePicker value={businessTypes} onChange={setBusinessTypes} disabled={isLoading} />
               </div>
 
@@ -409,7 +409,7 @@ export default function RegisterProfessionalPage() {
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Επαναλάβετε τον κωδικό"
+                      placeholder="Επανάλαβε τον κωδικό"
                       required
                       disabled={isLoading}
                       className={`${styles.input} ${isLoading ? 'opacity-50' : ''}`}
@@ -463,7 +463,7 @@ export default function RegisterProfessionalPage() {
         {/* Footer */}
         <div className="mt-8 text-center">
           <p className={`${styles.smallText} flex items-center justify-center gap-1.5`}>
-            Έχετε ήδη λογαριασμό;
+            Έχεις ήδη λογαριασμό;
             <button
               type="button"
               onClick={() => navigate('/login/')}

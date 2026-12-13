@@ -71,7 +71,7 @@ async function _POST(request: NextRequest) {
 
     if (!checkOfferRate(garageId)) {
       return NextResponse.json(
-        { error: 'Πολλές προσφορές. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσφορές. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -118,7 +118,7 @@ async function _POST(request: NextRequest) {
         success: false,
         code: 'OFFER_EXISTS',
         offerId,
-        error: 'Έχετε ήδη στείλει προσφορά για αυτό το αίτημα. Μπορείτε να την ενημερώσετε.',
+        error: 'Έχεις ήδη στείλει προσφορά για αυτό το αίτημα. Μπορείς να την ενημερώσεις.',
       },
       { status: 409 }
     )
@@ -221,7 +221,7 @@ async function _GET(request: NextRequest) {
       const ownBook = auth.userType === 'garage' && garageId === auth.userId
       const viaOwnRequest = auth.userType === 'client' && !!serviceRequestId
       if (!ownBook && !viaOwnRequest) {
-        return NextResponse.json({ success: false, error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+        return NextResponse.json({ success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
       }
     }
 
@@ -239,7 +239,7 @@ async function _GET(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Request not found' }, { status: 404 })
       }
       if (auth.userType === 'client' && serviceRequest.Item.clientId !== auth.userId) {
-        return NextResponse.json({ success: false, error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+        return NextResponse.json({ success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
       }
       if (auth.userType === 'garage') {
         scopedGarageId = auth.userId
@@ -326,7 +326,7 @@ async function _PUT(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Η προσφορά δεν βρέθηκε' }, { status: 404 })
     }
     if (existing.garageId !== garageId) {
-      return NextResponse.json({ success: false, error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+      return NextResponse.json({ success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
     }
     if (existing.status !== OfferStatus.PENDING) {
       return NextResponse.json(OFFER_LOCKED, { status: 409 })

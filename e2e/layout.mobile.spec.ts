@@ -123,7 +123,7 @@ test.describe.serial('Signed-in screens', () => {
   test('Typing a chat message does not make iOS zoom in', async ({ page }) => {
     await signInClient(page, client)
     await page.goto(`/requests/${client.id}/chats/${requestId}/?garageId=${garage.id}`)
-    const composer = page.getByPlaceholder('Γράψτε μήνυμα...')
+    const composer = page.getByPlaceholder('Γράψε μήνυμα...')
     await expect(composer).toBeVisible({ timeout: 30_000 })
     // Safari zooms the page into any focused field under 16px.
     const size = await composer.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
@@ -150,7 +150,7 @@ test('The bodywork request can be sent: its button is not under the bottom bar',
   // The terms checkbox sits in the bar above the button; the page's last lines
   // must still scroll clear of that taller bar.
   expect(await isTappable(page.getByRole('checkbox'))).toBe(true)
-  expect(await isTappable(page.getByText('Συμπεριλάβετε το περιβάλλον της ζημιάς'))).toBe(true)
+  expect(await isTappable(page.getByText('Συμπεριέλαβε το περιβάλλον της ζημιάς'))).toBe(true)
 })
 
 test('The mobile field and its country picker fit a phone screen', async ({ page }) => {

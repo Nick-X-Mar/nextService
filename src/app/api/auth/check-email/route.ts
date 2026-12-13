@@ -33,7 +33,7 @@ async function _POST(request: NextRequest) {
   try {
     if (!checkEmailRate(clientIp(request))) {
       return NextResponse.json(
-        { error: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε λίγο.' },
+        { error: 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά σε λίγο.' },
         { status: 429 }
       )
     }

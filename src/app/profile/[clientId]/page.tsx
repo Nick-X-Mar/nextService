@@ -13,7 +13,7 @@ export default async function Page({ params }: PageProps) {
 
 export const metadata = {
   title: 'Προφίλ',
-  description: 'Δείτε και επεξεργαστείτε τα στοιχεία του προφίλ σας',
+  description: 'Δες και επεξεργάσου τα στοιχεία του προφίλ σου',
 }
 
 

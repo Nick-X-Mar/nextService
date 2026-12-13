@@ -81,14 +81,14 @@ export default function NewRequestBell() {
       {open && (
         <div className="absolute right-0 top-12 z-50 w-[min(20rem,calc(100vw-2rem))] bg-surface-container-lowest border border-outline-variant/20 rounded-2xl shadow-[0_4px_24px_rgba(27,28,28,0.12)] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant/10">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
               Ειδοποιήσεις
             </p>
             <button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
               aria-label={soundEnabled ? 'Απενεργοποίηση ήχου' : 'Ενεργοποίηση ήχου'}
-              className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-secondary hover:text-on-surface transition-colors"
+              className="flex items-center gap-1 text-xs font-bold uppercase tracking-[0.1em] text-secondary hover:text-on-surface transition-colors"
             >
               <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size="sm" />
               {soundEnabled ? 'Ήχος' : 'Σίγαση'}

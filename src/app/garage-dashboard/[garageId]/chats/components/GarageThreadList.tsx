@@ -194,7 +194,7 @@ export function GarageThreadCard({ garageId, thread }: { garageId: string; threa
             <Icon name="event" size="sm" className="text-on-primary" filled />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-primary">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-primary">
               {appointmentWhen(thread.appointmentDate!)}
             </p>
             <p className="text-sm font-bold text-on-surface">
@@ -220,7 +220,7 @@ export function GarageThreadCard({ garageId, thread }: { garageId: string; threa
             </h3>
             <div className="flex items-center gap-2 flex-shrink-0">
               {lastMessage && (
-                <span className="text-[10px] text-secondary">{formatLastMessageTime(lastMessage.timestamp)}</span>
+                <span className="text-xs text-secondary">{formatLastMessageTime(lastMessage.timestamp)}</span>
               )}
               {thread.unread > 0 && (
                 <span className="bg-primary text-on-primary text-[10px] font-bold h-5 min-w-5 px-1 rounded-full flex items-center justify-center">
@@ -234,7 +234,7 @@ export function GarageThreadCard({ garageId, thread }: { garageId: string; threa
             <span className="text-xs text-secondary">{getCategoryText(thread.category ?? '')}</span>
             <span className="text-outline">·</span>
             <StatusChip status={thread.status} />
-            {waiting && <span className={styles.statusAwaitingReply}>Περιμένει απάντησή σας</span>}
+            {waiting && <span className={styles.statusAwaitingReply}>Περιμένει απάντησή σου</span>}
             {thread.needsReview && (
               <span className={styles.statusPending}>Αξιολόγησε τον πελάτη</span>
             )}
@@ -243,7 +243,7 @@ export function GarageThreadCard({ garageId, thread }: { garageId: string; threa
           {lastMessage ? (
             <p className="text-xs text-secondary line-clamp-1">
               <span className="font-bold text-on-surface-variant">
-                {lastMessage.senderType === 'garage' ? 'Εσείς: ' : ''}
+                {lastMessage.senderType === 'garage' ? 'Εσύ: ' : ''}
               </span>
               {lastMessage.message}
             </p>

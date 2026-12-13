@@ -6,7 +6,7 @@ import { SITE_URL } from '@/lib/site-url'
 // already disallows it, and a reset form has no search value.
 export const metadata = {
   title: 'Επαναφορά κωδικού',
-  description: 'Ζητήστε σύνδεσμο επαναφοράς κωδικού για τον λογαριασμό σας',
+  description: 'Ζήτησε σύνδεσμο επαναφοράς κωδικού για τον λογαριασμό σου',
   robots: { index: false, follow: true },
   // Its own share tags: without them it inherited the homepage's og:url and title.
   openGraph: {

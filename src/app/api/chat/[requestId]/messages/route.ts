@@ -49,7 +49,7 @@ async function _GET(
     }
     // Clients can only view their own requests' chats
     if (auth.userType === 'client' && requestResult.Item.clientId !== auth.userId) {
-      return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+      return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
     }
 
     // Every garage's conversation on a request lives under the same requestId,
@@ -60,7 +60,7 @@ async function _GET(
     let garageId = requestedGarageId
     if (auth.userType === 'garage') {
       if (requestedGarageId && requestedGarageId !== auth.userId) {
-        return NextResponse.json({ error: 'Δεν έχετε πρόσβαση' }, { status: 403 })
+        return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
       }
       garageId = auth.userId
       // The chat of a job another garage got is gone for this garage. It stays
@@ -232,7 +232,7 @@ async function _POST(
 
     if (!checkMessageRate(auth.userId)) {
       return NextResponse.json(
-        { error: 'Πολλά μηνύματα. Δοκιμάστε ξανά αργότερα.' },
+        { error: 'Πολλά μηνύματα. Δοκίμασε ξανά αργότερα.' },
         { status: 429 }
       )
     }

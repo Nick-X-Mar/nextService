@@ -40,7 +40,7 @@ async function _POST(request: NextRequest) {
   try {
     if (!resetRate(clientIp(request))) {
       return NextResponse.json(
-        { error: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε λίγο.' },
+        { error: 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά σε λίγο.' },
         { status: 429 }
       )
     }

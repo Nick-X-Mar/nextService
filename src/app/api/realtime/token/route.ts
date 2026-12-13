@@ -44,7 +44,7 @@ async function _GET(request: NextRequest) {
 
     if (!checkRate(auth.userId)) {
       return NextResponse.json(
-        { error: 'Πάρα πολλά αιτήματα. Δοκιμάστε ξανά σε λίγο.' },
+        { error: 'Πάρα πολλά αιτήματα. Δοκίμασε ξανά σε λίγο.' },
         { status: 429 }
       )
     }

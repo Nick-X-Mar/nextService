@@ -107,7 +107,7 @@ export default function ReviewPanel({
 
   const Written = ({ review, who }: { review: ReviewView; who: string }) => (
     <div className="rounded-lg bg-surface-container-low p-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">
+      <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1">
         {who}
       </p>
       <StarRating value={review.rating} size="sm" />

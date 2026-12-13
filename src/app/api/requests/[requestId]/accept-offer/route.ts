@@ -37,7 +37,7 @@ function offerAmountChanged(currentAmount: number) {
       success: false,
       code: 'OFFER_AMOUNT_CHANGED',
       offerAmount: currentAmount,
-      error: `Η προσφορά άλλαξε: το συνεργείο ενημέρωσε την τιμή σε ${currentAmount.toLocaleString('el-GR')} €. Ελέγξτε τη νέα τιμή και αποδεχτείτε ξανά.`,
+      error: `Η προσφορά άλλαξε: το συνεργείο ενημέρωσε την τιμή σε ${currentAmount.toLocaleString('el-GR')} €. Έλεγξε τη νέα τιμή και αποδέξου την ξανά.`,
     },
     { status: 409 }
   )
@@ -52,7 +52,7 @@ const OFFER_UNAVAILABLE = {
 const GARAGE_UNAVAILABLE = {
   success: false,
   code: 'GARAGE_UNAVAILABLE',
-  error: 'Το συνεργείο δεν δέχεται πλέον ραντεβού μέσω της πλατφόρμας. Επιλέξτε άλλη προσφορά.',
+  error: 'Το συνεργείο δεν δέχεται πλέον ραντεβού μέσω της πλατφόρμας. Διάλεξε άλλη προσφορά.',
 }
 
 // The transaction was cancelled by a concurrent write to the same rows, with
@@ -60,7 +60,7 @@ const GARAGE_UNAVAILABLE = {
 const ACCEPT_CONFLICT = {
   success: false,
   code: 'WRITE_CONFLICT',
-  error: 'Το αίτημα ενημερωνόταν την ίδια στιγμή. Δοκιμάστε ξανά.',
+  error: 'Το αίτημα ενημερωνόταν την ίδια στιγμή. Δοκίμασε ξανά.',
 }
 
 /** Why a request that is no longer open cannot take an acceptance. */
@@ -71,7 +71,7 @@ function closedRequestMessage(status: unknown): string {
     case ServiceRequestStatus.COMPLETED:
       return 'Το αίτημα έχει ήδη ολοκληρωθεί.'
     default:
-      return 'Έχετε ήδη αποδεχτεί προσφορά για αυτό το αίτημα.'
+      return 'Έχεις ήδη αποδεχτεί προσφορά για αυτό το αίτημα.'
   }
 }
 
@@ -159,7 +159,7 @@ async function _PATCH(
       const startsAt = athensDateTime(appointmentDate, appointmentTime)
       if (!startsAt || startsAt.getTime() <= Date.now()) {
         return NextResponse.json(
-          { success: false, error: 'Η ώρα του ραντεβού έχει περάσει. Επιλέξτε άλλη ώρα.' },
+          { success: false, error: 'Η ώρα του ραντεβού έχει περάσει. Διάλεξε άλλη ώρα.' },
           { status: 400 }
         )
       }
@@ -171,7 +171,7 @@ async function _PATCH(
 
     if (!checkAcceptRate(clientId)) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -190,7 +190,7 @@ async function _PATCH(
 
     if (clientId !== serviceRequest.clientId) {
       return NextResponse.json(
-        { success: false, error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' },
+        { success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' },
         { status: 403 }
       )
     }
@@ -260,7 +260,7 @@ async function _PATCH(
     if (hoursForDate !== null && hoursForDate.length > 0) {
       if (!appointmentTime) {
         return NextResponse.json(
-          { success: false, error: 'Επιλέξτε ώρα για το ραντεβού' },
+          { success: false, error: 'Διάλεξε ώρα για το ραντεβού' },
           { status: 400 }
         )
       }
@@ -312,7 +312,7 @@ async function _PATCH(
           {
             success: false,
             code: 'PAYMENT_AMOUNT_MISMATCH',
-            error: 'Η προκαταβολή που πληρώθηκε δεν αντιστοιχεί στην τρέχουσα τιμή της προσφοράς. Επικοινωνήστε μαζί μας.',
+            error: 'Η προκαταβολή που πληρώθηκε δεν αντιστοιχεί στην τρέχουσα τιμή της προσφοράς. Επικοινώνησε μαζί μας.',
           },
           { status: 409 }
         )

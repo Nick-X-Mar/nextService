@@ -40,8 +40,8 @@ export default function BookedJobsPanel({ jobs, onChanged }: BookedJobsPanelProp
         <h3 className={styles.cardTitle}>Κλεισμένα ραντεβού</h3>
       </div>
       <p className="text-sm text-secondary mb-4">
-        Τα ραντεβού που είχατε ήδη κλείσει ισχύουν. Μόλις περάσει η ώρα τους, πείτε μας αν έγινε η
-        επισκευή και τι χρεώσατε.
+        Τα ραντεβού που είχες ήδη κλείσει ισχύουν. Μόλις περάσει η ώρα τους, πες μας αν έγινε η
+        επισκευή και τι χρέωσες.
       </p>
 
       <div className="space-y-3">

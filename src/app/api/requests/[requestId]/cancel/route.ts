@@ -38,7 +38,7 @@ async function _PATCH(
 
     if (!checkCancelRate(clientId)) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες ακύρωσης. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες ακύρωσης. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -80,7 +80,7 @@ async function _PATCH(
       return NextResponse.json(
         {
           success: false,
-          error: 'Το ραντεβού έχει ήδη ξεκινήσει και δεν μπορεί πλέον να ακυρωθεί. Επικοινωνήστε με το συνεργείο.'
+          error: 'Το ραντεβού έχει ήδη ξεκινήσει και δεν μπορεί πλέον να ακυρωθεί. Επικοινώνησε με το συνεργείο.'
         },
         { status: 409 }
       )
@@ -164,13 +164,13 @@ async function _PATCH(
         if (offerReason?.Code === 'ConditionalCheckFailed') {
           console.error(`[cancel] accepted offer ${acceptedOfferId} of ${requestId} is missing or misfiled`)
           return NextResponse.json(
-            { success: false, error: 'Δεν ήταν δυνατή η ακύρωση του ραντεβού. Επικοινωνήστε μαζί μας.' },
+            { success: false, error: 'Δεν ήταν δυνατή η ακύρωση του ραντεβού. Επικοινώνησε μαζί μας.' },
             { status: 409 }
           )
         }
         // A concurrent write held the same rows; nothing was applied.
         return NextResponse.json(
-          { success: false, code: 'WRITE_CONFLICT', error: 'Το ραντεβού ενημερωνόταν την ίδια στιγμή. Δοκιμάστε ξανά.' },
+          { success: false, code: 'WRITE_CONFLICT', error: 'Το ραντεβού ενημερωνόταν την ίδια στιγμή. Δοκίμασε ξανά.' },
           { status: 409 }
         )
       }

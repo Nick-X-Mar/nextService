@@ -10,6 +10,9 @@ import { useAsyncTask } from '@/hooks/useAsyncTask'
 import { useNotifications } from '@/contexts/NotificationsContext'
 import { clearFormData } from '@/utils/formStorage'
 import { resolveActiveHref, type ActiveNavItem } from '@/utils/activeNav'
+import { useEffect } from 'react'
+import NavBadge from './NavBadge'
+import type { AttentionKey } from '@/hooks/useAttention'
 
 interface NavItem extends ActiveNavItem {
   label: string
@@ -18,12 +21,14 @@ interface NavItem extends ActiveNavItem {
   badge?: number
   /** What the badge counts, for screen readers. */
   badgeLabel?: string
+  /** Pulses while more of it came in than when this screen was last open. */
+  attention?: AttentionKey
 }
 
 export default function Sidebar() {
   const { userType, client, garage, logout } = useAuth()
   const { run, isPending } = useAsyncTask()
-  const { threads, openThreads, appointmentThreads, availableRequests, offersNeedingAttention } = useNotifications()
+  const { threads, openThreads, appointmentThreads, availableRequests, offersNeedingAttention, isNew, markSeen } = useNotifications()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const currentTab = searchParams.get('tab')
@@ -33,7 +38,7 @@ export default function Sidebar() {
     { label: 'Νέο Αίτημα', icon: 'add_circle', href: '#new-request' },
     { label: 'Αιτήματα', icon: 'build', href: `/requests/${client.id}` },
     { label: 'Ραντεβού', icon: 'calendar_today', href: `/requests/${client.id}?tab=appointment`, matchTab: 'appointment' },
-    { label: 'Μηνύματα', icon: 'chat', href: `/requests/${client.id}/chats`, badge: threads },
+    { label: 'Μηνύματα', icon: 'chat', href: `/requests/${client.id}/chats`, badge: threads, attention: 'threads' },
     { label: 'Πληρωμές', icon: 'receipt_long', href: `/requests/${client.id}/payments` },
     { label: 'Προφίλ', icon: 'person', href: `/profile/${client.id}` },
   ] : []
@@ -45,11 +50,11 @@ export default function Sidebar() {
   ] : []
 
   const garageNavItems: NavItem[] = garage ? [
-    { label: 'Νέα Αιτήματα', icon: 'list_alt', href: `/garage-dashboard/${garage.id}?tab=requests`, matchTab: 'requests', badge: availableRequests, badgeLabel: 'αιτήματα σε αναμονή προσφοράς' },
-    { label: 'Προσφορές', icon: 'local_offer', href: `/garage-dashboard/${garage.id}?tab=offers`, matchTab: 'offers', badge: offersNeedingAttention, badgeLabel: 'προσφορές που περιμένουν κίνηση' },
+    { label: 'Νέα Αιτήματα', icon: 'list_alt', href: `/garage-dashboard/${garage.id}?tab=requests`, matchTab: 'requests', badge: availableRequests, badgeLabel: 'αιτήματα σε αναμονή προσφοράς', attention: 'requests' },
+    { label: 'Προσφορές', icon: 'local_offer', href: `/garage-dashboard/${garage.id}?tab=offers`, matchTab: 'offers', badge: offersNeedingAttention, badgeLabel: 'προσφορές που περιμένουν κίνηση', attention: 'offers' },
     { label: 'Ραντεβού', icon: 'calendar_today', href: `/garage-dashboard/${garage.id}?tab=appointments`, matchTab: 'appointments' },
-    { label: 'Ανοιχτές Συνομιλίες', icon: 'chat', href: `/garage-dashboard/${garage.id}/chats`, badge: openThreads, badgeLabel: 'συνομιλίες με νέα μηνύματα' },
-    { label: 'Συνομιλίες Ραντεβού', icon: 'forum', href: `/garage-dashboard/${garage.id}/chats/appointments`, badge: appointmentThreads, badgeLabel: 'συνομιλίες με νέα μηνύματα' },
+    { label: 'Ανοιχτές Συνομιλίες', icon: 'chat', href: `/garage-dashboard/${garage.id}/chats`, badge: openThreads, badgeLabel: 'συνομιλίες με νέα μηνύματα', attention: 'openThreads' },
+    { label: 'Συνομιλίες Ραντεβού', icon: 'forum', href: `/garage-dashboard/${garage.id}/chats/appointments`, badge: appointmentThreads, badgeLabel: 'συνομιλίες με νέα μηνύματα', attention: 'appointmentThreads' },
     { label: 'Πληρωμές', icon: 'receipt_long', href: `/garage-dashboard/${garage.id}?tab=payments`, matchTab: 'payments' },
     { label: 'Ρυθμίσεις', icon: 'settings', href: `/garage-dashboard/${garage.id}?tab=settings`, matchTab: 'settings' },
   ] : []
@@ -64,6 +69,12 @@ export default function Sidebar() {
   const activeHref = resolveActiveHref(navItems, pathname, currentTab)
   const isActive = (item: NavItem) => item.href === activeHref
 
+  // The screen that is open has been seen, up to what it shows now.
+  const activeAttention = navItems.find(isActive)?.attention
+  useEffect(() => {
+    if (activeAttention) markSeen(activeAttention)
+  }, [activeAttention, markSeen])
+
   if (!userType || userType === 'guest') return null
 
   const displayName = userType === 'garage' ? garage?.companyName : `${client?.firstName || ''} ${client?.lastName || ''}`.trim()
@@ -72,8 +83,8 @@ export default function Sidebar() {
     <aside className="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-surface-container-lowest border-r border-outline-variant/20 z-40 flex-col">
       {/* User info */}
       <div className="px-6 py-6">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">
-          {userType === 'garage' ? 'Συνεργείο' : 'Επισκέπτης'}
+        <div className="text-xs font-bold uppercase tracking-widest text-secondary mb-1">
+          {userType === 'garage' ? 'Συνεργείο' : 'Πελάτης'}
         </div>
         <div className="text-on-surface font-bold text-base truncate">
           {displayName || 'Χρήστης'}
@@ -108,14 +119,12 @@ export default function Sidebar() {
             >
               <Icon name={item.icon} filled={isActive(item)} className={isActive(item) ? 'text-primary' : ''} />
               <span className="text-xs flex-1">{item.label}</span>
-              {!!item.badge && item.badge > 0 && (
-                <span
-                  aria-label={`${item.badge} ${item.badgeLabel ?? 'νέα'}`}
-                  className="bg-primary text-on-primary text-[10px] font-bold leading-none h-5 min-w-5 px-1.5 rounded-full flex items-center justify-center"
-                >
-                  {item.badge > 9 ? '9+' : item.badge}
-                </span>
-              )}
+              <NavBadge
+                count={item.badge ?? 0}
+                label={item.badgeLabel}
+                pulse={!isActive(item) && !!item.attention && isNew(item.attention)}
+                size="md"
+              />
             </Link>
           )
         })}

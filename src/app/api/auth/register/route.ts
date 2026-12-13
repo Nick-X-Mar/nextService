@@ -37,7 +37,7 @@ async function _POST(request: NextRequest) {
 
     const clientIP = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown'
     if (!checkRegisterRate(clientIP)) {
-      return NextResponse.json({ error: 'Πολλές εγγραφές. Δοκιμάστε ξανά σε 1 ώρα.' }, { status: 429 })
+      return NextResponse.json({ error: 'Πολλές εγγραφές. Δοκίμασε ξανά σε 1 ώρα.' }, { status: 429 })
     }
 
     const normalizedEmail = email.trim().toLowerCase()

@@ -6,6 +6,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import Icon from '@/components/ui/Icon'
 import { useNotifications } from '@/contexts/NotificationsContext'
 import { resolveActiveHref, type ActiveNavItem } from '@/utils/activeNav'
+import { useEffect } from 'react'
+import NavBadge from './NavBadge'
+import type { AttentionKey } from '@/hooks/useAttention'
 
 interface NavItem extends ActiveNavItem {
   label: string
@@ -14,13 +17,15 @@ interface NavItem extends ActiveNavItem {
   badge?: number
   /** What the badge counts, for screen readers. */
   badgeLabel?: string
+  /** Pulses while more of it came in than when this screen was last open. */
+  attention?: AttentionKey
   /** Gone inside the installed app (`.browser-only`, globals.css). */
   browserOnly?: boolean
 }
 
 export default function BottomNav() {
   const { userType, client, garage } = useAuth()
-  const { threads, availableRequests, offersNeedingAttention } = useNotifications()
+  const { threads, availableRequests, offersNeedingAttention, isNew, markSeen } = useNotifications()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const currentTab = searchParams.get('tab')
@@ -28,7 +33,7 @@ export default function BottomNav() {
   const clientNavItems: NavItem[] = client ? [
     { label: 'Αρχική', icon: 'home', href: '/', matchPaths: ['/'] },
     { label: 'Αιτήματα', icon: 'build', href: `/requests/${client.id}`, matchPaths: [`/requests/${client.id}`] },
-    { label: 'Μηνύματα', icon: 'chat_bubble', href: `/requests/${client.id}/chats`, matchPaths: [`/requests/${client.id}/chats`], badge: threads },
+    { label: 'Μηνύματα', icon: 'chat_bubble', href: `/requests/${client.id}/chats`, matchPaths: [`/requests/${client.id}/chats`], badge: threads, attention: 'threads' },
     { label: 'Πληρωμές', icon: 'receipt_long', href: `/requests/${client.id}/payments`, matchPaths: [`/requests/${client.id}/payments`] },
     { label: 'Προφίλ', icon: 'person', href: `/profile/${client.id}`, matchPaths: [`/profile/`] },
   ] : [
@@ -45,10 +50,10 @@ export default function BottomNav() {
   ] : []
 
   const garageNavItems: NavItem[] = garage ? [
-    { label: 'Αιτήματα', icon: 'list_alt', href: `/garage-dashboard/${garage.id}?tab=requests`, matchTab: 'requests', matchPaths: [`/garage-dashboard/${garage.id}`], badge: availableRequests, badgeLabel: 'αιτήματα σε αναμονή προσφοράς' },
-    { label: 'Προσφορές', icon: 'local_offer', href: `/garage-dashboard/${garage.id}?tab=offers`, matchTab: 'offers', badge: offersNeedingAttention, badgeLabel: 'προσφορές που περιμένουν κίνηση' },
+    { label: 'Αιτήματα', icon: 'list_alt', href: `/garage-dashboard/${garage.id}?tab=requests`, matchTab: 'requests', matchPaths: [`/garage-dashboard/${garage.id}`], badge: availableRequests, badgeLabel: 'αιτήματα σε αναμονή προσφοράς', attention: 'requests' },
+    { label: 'Προσφορές', icon: 'local_offer', href: `/garage-dashboard/${garage.id}?tab=offers`, matchTab: 'offers', badge: offersNeedingAttention, badgeLabel: 'προσφορές που περιμένουν κίνηση', attention: 'offers' },
     { label: 'Ραντεβού', icon: 'calendar_today', href: `/garage-dashboard/${garage.id}?tab=appointments`, matchTab: 'appointments' },
-    { label: 'Μηνύματα', icon: 'chat', href: `/garage-dashboard/${garage.id}/chats`, matchPaths: [`/garage-dashboard/${garage.id}/chats`], badge: threads, badgeLabel: 'συνομιλίες με νέα μηνύματα' },
+    { label: 'Μηνύματα', icon: 'chat', href: `/garage-dashboard/${garage.id}/chats`, matchPaths: [`/garage-dashboard/${garage.id}/chats`], badge: threads, badgeLabel: 'συνομιλίες με νέα μηνύματα', attention: 'threads' },
     { label: 'Ρυθμίσεις', icon: 'settings', href: `/garage-dashboard/${garage.id}?tab=settings`, matchTab: 'settings' },
   ] : []
 
@@ -57,6 +62,12 @@ export default function BottomNav() {
     : clientNavItems
 
   const activeHref = resolveActiveHref(navItems, pathname, currentTab)
+
+  // The screen that is open has been seen, up to what it shows now.
+  const activeAttention = navItems.find((item) => item.href === activeHref)?.attention
+  useEffect(() => {
+    if (activeAttention) markSeen(activeAttention)
+  }, [activeAttention, markSeen])
 
   // Don't show bottom nav on desktop
   if (!navItems.length) return null
@@ -87,20 +98,17 @@ export default function BottomNav() {
             >
               <span className="relative">
                 <Icon name={item.icon} filled={active} />
-                {!!item.badge && item.badge > 0 && (
-                  <span
-                    aria-label={`${item.badge} ${item.badgeLabel ?? 'νέα'}`}
-                    className="absolute -top-1 -right-2 bg-primary text-on-primary text-[10px] font-bold leading-none h-4 min-w-4 px-1 rounded-full flex items-center justify-center"
-                  >
-                    {item.badge > 9 ? '9+' : item.badge}
-                  </span>
-                )}
+                <NavBadge
+                  count={item.badge ?? 0}
+                  label={item.badgeLabel}
+                  pulse={!active && !!item.attention && isNew(item.attention)}
+                  className="absolute -top-1 -right-2"
+                />
               </span>
-              {/* 10px, the app's smallest label (9px was below what reads on a
-                  phone). Below 390px the five Greek labels fit only without
-                  letter spacing — at 360px, the most common Android width,
-                  ΠΡΟΣΦΟΡΕΣ and ΜΗΝΥΜΑΤΑ ended in an ellipsis with it. */}
-              <span className="font-body text-[10px] tracking-normal min-[390px]:tracking-[0.05em] uppercase font-bold mt-1 max-w-full truncate">
+              {/* In sentence case, as Material has it: in capitals the five
+                  Greek labels fit a 360px phone only at 9–10px, too small to
+                  read. Lower case fits at 11px there and 12px from 390px. */}
+              <span className="font-body text-[11px] min-[390px]:text-xs font-bold mt-1 max-w-full truncate">
                 {item.label}
               </span>
             </Link>

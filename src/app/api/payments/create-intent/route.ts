@@ -20,7 +20,7 @@ async function _POST(request: NextRequest) {
 
     if (!checkPaymentRate(clientId)) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες πληρωμής. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες πληρωμής. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }

@@ -47,7 +47,7 @@ async function _POST(request: NextRequest) {
   try {
     if (!checkIpRate(clientIp(request))) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες από αυτή τη διεύθυνση. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες από αυτή τη διεύθυνση. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
@@ -59,14 +59,14 @@ async function _POST(request: NextRequest) {
 
     if (!checkGuestRate(guestId)) {
       return NextResponse.json(
-        { error: 'Πολλές προσπάθειες. Δοκιμάστε ξανά σε 1 ώρα.' },
+        { error: 'Πολλές προσπάθειες. Δοκίμασε ξανά σε 1 ώρα.' },
         { status: 429 }
       )
     }
 
     const email = normalizeEmail(body?.email)
     if (!email) {
-      return NextResponse.json({ error: 'Συμπληρώστε ένα έγκυρο email' }, { status: 400 })
+      return NextResponse.json({ error: 'Συμπλήρωσε ένα έγκυρο email' }, { status: 400 })
     }
 
     if (await findClientByEmail(email)) {
@@ -159,7 +159,7 @@ async function _POST(request: NextRequest) {
     } catch (err) {
       if (isConditionalCheckFailed(err)) {
         return NextResponse.json(
-          { code: 'NOT_GUEST', error: 'Ο λογαριασμός άλλαξε στο μεταξύ. Ανανεώστε τη σελίδα.' },
+          { code: 'NOT_GUEST', error: 'Ο λογαριασμός άλλαξε στο μεταξύ. Ανανέωσε τη σελίδα.' },
           { status: 409 }
         )
       }

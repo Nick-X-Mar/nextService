@@ -7,7 +7,7 @@ export default function Page() {
 
 export const metadata = {
   title: 'Στοιχεία Αυτοκινήτου',
-  description: 'Εισάγετε τα στοιχεία του αυτοκινήτου σας για να βρείτε τον κατάλληλο επαγγελματία',
+  description: 'Βάλε τα στοιχεία του αυτοκινήτου σου για να βρεις τον κατάλληλο επαγγελματία',
   robots: { index: false, follow: false },
   // The link people paste to say "send your request here". With no share tags
   // of its own it showed without a picture: see the note on /app/.

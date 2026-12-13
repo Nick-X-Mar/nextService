@@ -78,7 +78,7 @@ export default function LoginPage() {
     e.preventDefault()
 
     if (!email.trim() || !password) {
-      error('Σφάλμα', 'Συμπληρώστε email και κωδικό')
+      error('Σφάλμα', 'Συμπλήρωσε email και κωδικό')
       return
     }
 
@@ -114,14 +114,14 @@ export default function LoginPage() {
         if (openedType === 'garage') {
           localStorage.removeItem('clientId')
           localStorage.setItem('garageId', user.id)
-          success('Επιτυχής Σύνδεση', `Καλώς ήρθατε, ${user.companyName}!`)
+          success('Επιτυχής Σύνδεση', `Καλώς ήρθες, ${user.companyName}!`)
           await refreshGarage(user.id)
           enterAccount(destinationFor('garage', user.id))
           return
         } else {
           localStorage.removeItem('garageId')
           localStorage.setItem('clientId', user.id)
-          success('Επιτυχής Σύνδεση', `Καλώς ήρθατε, ${user.firstName}!`)
+          success('Επιτυχής Σύνδεση', `Καλώς ήρθες, ${user.firstName}!`)
           await refreshClient(user.id)
           enterAccount(destinationFor('client', user.id))
           return
@@ -130,7 +130,7 @@ export default function LoginPage() {
         error('Σφάλμα Σύνδεσης', data.error || 'Λάθος email ή κωδικός')
       }
     } catch {
-      error('Σφάλμα Σύνδεσης', 'Δεν ήταν δυνατή η σύνδεση. Δοκιμάστε ξανά.')
+      error('Σφάλμα Σύνδεσης', 'Δεν ήταν δυνατή η σύνδεση. Δοκίμασε ξανά.')
     }
     // Only a failure gets here: on success the button keeps spinning until the
     // account's page replaces this one.
@@ -141,7 +141,7 @@ export default function LoginPage() {
     e.preventDefault()
 
     if (!email.trim() || !password) {
-      error('Σφάλμα', 'Συμπληρώστε όλα τα πεδία')
+      error('Σφάλμα', 'Συμπλήρωσε όλα τα πεδία')
       return
     }
 
@@ -163,7 +163,7 @@ export default function LoginPage() {
     const normalizedEmail = email.trim().toLowerCase()
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      error('Σφάλμα', 'Παρακαλώ εισάγετε ένα έγκυρο email')
+      error('Σφάλμα', 'Βάλε ένα έγκυρο email')
       return
     }
 
@@ -220,14 +220,14 @@ export default function LoginPage() {
         localStorage.setItem('clientId', data.client.id)
         await refreshClient(data.client.id)
         await refreshUser(data.client.id)
-        success('Επιτυχής Εγγραφή', 'Ο λογαριασμός σας δημιουργήθηκε!')
+        success('Επιτυχής Εγγραφή', 'Ο λογαριασμός σου δημιουργήθηκε!')
         enterAccount(`/requests/${data.client.id}/`)
         return
       } else {
         error('Σφάλμα Εγγραφής', data.error || 'Δεν ήταν δυνατή η εγγραφή')
       }
     } catch {
-      error('Σφάλμα Εγγραφής', 'Δεν ήταν δυνατή η εγγραφή. Δοκιμάστε ξανά.')
+      error('Σφάλμα Εγγραφής', 'Δεν ήταν δυνατή η εγγραφή. Δοκίμασε ξανά.')
     }
     setIsLoading(false)
   }
@@ -241,7 +241,7 @@ export default function LoginPage() {
             {mode === 'login' ? 'Σύνδεση' : 'Εγγραφή'}
           </h1>
           <p className={styles.bodyText}>
-            {mode === 'login' ? 'Εισάγετε τα στοιχεία σας' : 'Δημιουργήστε τον λογαριασμό σας'}
+            {mode === 'login' ? 'Βάλε τα στοιχεία σου' : 'Δημιούργησε τον λογαριασμό σου'}
           </p>
         </div>
 
@@ -292,7 +292,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'register' ? `Τουλάχιστον ${MIN_PASSWORD_LENGTH} χαρακτήρες` : 'Εισάγετε τον κωδικό σας'}
+                  placeholder={mode === 'register' ? `Τουλάχιστον ${MIN_PASSWORD_LENGTH} χαρακτήρες` : 'Βάλε τον κωδικό σου'}
                   required
                   disabled={isLoading}
                   className={`${styles.input} pr-12`}
@@ -308,7 +308,7 @@ export default function LoginPage() {
               </div>
               {mode === 'login' && userType === 'client' && (
                 <p className="text-xs text-on-surface-variant">
-                  Αν κάνατε εγγραφή στέλνοντας αίτημα, ο κωδικός είναι το κινητό σας.
+                  Αν έκανες εγγραφή στέλνοντας αίτημα, ο κωδικός είναι το κινητό σου.
                 </p>
               )}
               {mode === 'login' && (
@@ -329,7 +329,7 @@ export default function LoginPage() {
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Επαναλάβετε τον κωδικό"
+                    placeholder="Επανάλαβε τον κωδικό"
                     required
                     disabled={isLoading}
                     className={`${styles.input} pr-12`}
@@ -380,7 +380,7 @@ export default function LoginPage() {
               {isLoading
                 ? <Spinner size="sm" />
                 : <Icon name={mode === 'login' ? 'login' : 'person_add'} size="sm" />}
-              {isLoading ? 'Παρακαλώ περιμένετε...' : (mode === 'login' ? 'Σύνδεση' : 'Εγγραφή')}
+              {isLoading ? 'Περίμενε...' : (mode === 'login' ? 'Σύνδεση' : 'Εγγραφή')}
             </button>
           </form>
 
@@ -393,7 +393,7 @@ export default function LoginPage() {
               }}
               className={`${styles.linkStandalone} px-2`}
             >
-              {mode === 'login' ? 'Δεν έχετε λογαριασμό; Εγγραφείτε' : 'Έχετε λογαριασμό; Συνδεθείτε'}
+              {mode === 'login' ? 'Δεν έχεις λογαριασμό; Κάνε εγγραφή' : 'Έχεις λογαριασμό; Συνδέσου'}
             </button>
           </div>
         </div>

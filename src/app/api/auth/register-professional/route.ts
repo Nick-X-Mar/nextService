@@ -28,7 +28,7 @@ async function _POST(request: NextRequest) {
 
     if (acceptedTerms !== true) {
       return NextResponse.json(
-        { error: 'Πρέπει να αποδεχτείτε τους Όρους Χρήσης και την Πολιτική Απορρήτου' },
+        { error: 'Πρέπει να αποδεχτείς τους Όρους Χρήσης και την Πολιτική Απορρήτου' },
         { status: 400 }
       )
     }
@@ -73,7 +73,7 @@ async function _POST(request: NextRequest) {
     }
 
     if (types.length === 0) {
-      return NextResponse.json({ error: 'Επιλέξτε αν είστε συνεργείο, φανοποιείο ή βουλκανιζατέρ' }, { status: 400 })
+      return NextResponse.json({ error: 'Διάλεξε αν είσαι συνεργείο, φανοποιείο ή βουλκανιζατέρ' }, { status: 400 })
     }
 
     if (!mobile || typeof mobile !== 'string' || !mobile.trim()) {
@@ -94,7 +94,7 @@ async function _POST(request: NextRequest) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(normalizedEmail)) {
       return NextResponse.json({ 
-        error: 'Παρακαλώ εισάγετε ένα έγκυρο email' 
+        error: 'Συμπλήρωσε ένα έγκυρο email' 
       }, { status: 400 })
     }
 
@@ -112,7 +112,7 @@ async function _POST(request: NextRequest) {
     const cleanMobile = mobile.replace(/\s/g, '')
     if (!mobileRegex.test(cleanMobile)) {
       return NextResponse.json({ 
-        error: 'Παρακαλώ εισάγετε ένα έγκυρο αριθμό κινητού' 
+        error: 'Συμπλήρωσε έναν έγκυρο αριθμό κινητού' 
       }, { status: 400 })
     }
 
@@ -124,7 +124,7 @@ async function _POST(request: NextRequest) {
     // Check rate limit (3 registrations per IP per hour)
     if (!checkRateLimit(clientIP)) {
       return NextResponse.json({ 
-        error: 'Πολλές εγγραφές από αυτή τη διεύθυνση. Παρακαλώ δοκιμάστε ξανά σε 1 ώρα.' 
+        error: 'Πολλές εγγραφές από αυτή τη διεύθυνση. Δοκίμασε ξανά σε 1 ώρα.' 
       }, { status: 429 })
     }
 
@@ -244,7 +244,7 @@ async function _POST(request: NextRequest) {
     const token = await signToken({ userId: garageData.id, userType: 'garage' })
     const response = NextResponse.json({
       success: true,
-      message: 'Η εταιρεία εγγράφηκε επιτυχώς. Θα επικοινωνήσουμε μαζί σας σύντομα για την ενεργοποίηση.',
+      message: 'Η εταιρεία εγγράφηκε επιτυχώς. Θα επικοινωνήσουμε μαζί σου σύντομα για την ενεργοποίηση.',
       garage: {
         id: garageData.id,
         companyName: garageData.companyName,

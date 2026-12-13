@@ -32,7 +32,7 @@ export const REQUEST_NOT_OPEN = {
 export const WRITE_CONFLICT = {
   success: false,
   code: 'WRITE_CONFLICT',
-  error: 'Η προσφορά άλλαξε την ίδια στιγμή από αλλού. Δοκιμάστε ξανά.',
+  error: 'Η προσφορά άλλαξε την ίδια στιγμή από αλλού. Δοκίμασε ξανά.',
 }
 
 /** Euros, rounded to the cent, or null when it is not a sane quote. */

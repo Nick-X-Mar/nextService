@@ -218,7 +218,7 @@ export default async function LocationPage({ params }: PageProps) {
               <p className="text-sm text-on-surface-variant mb-4">
                 Πραγματικές τιμές από εργασίες που έγιναν μέσω NextService, με εργασία και
                 επώνυμα ανταλλακτικά. Αφορούν το αυτοκίνητο κάθε καταχώρισης — για το δικό
-                σας η τιμή μπορεί να διαφέρει.
+                σου η τιμή μπορεί να διαφέρει.
               </p>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {offers.map((o) => (

@@ -73,12 +73,12 @@ export default function ExtraServicesStep({ garageId }: { garageId: string }) {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        error('Σφάλμα', data.error || 'Δεν αποθηκεύτηκαν οι υπηρεσίες. Δοκιμάστε ξανά.')
+        error('Σφάλμα', data.error || 'Δεν αποθηκεύτηκαν οι υπηρεσίες. Δοκίμασε ξανά.')
         return
       }
       if (Array.isArray(data.benefits)) setBenefits(data.benefits)
       setSaved(true)
-      success('Αποθηκεύτηκε', 'Οι πελάτες θα βλέπουν αυτές τις υπηρεσίες δίπλα στις προσφορές σας.')
+      success('Αποθηκεύτηκε', 'Οι πελάτες θα βλέπουν αυτές τις υπηρεσίες δίπλα στις προσφορές σου.')
     })
 
   const custom = benefits.filter((b) => !presetLabels.has(b))
@@ -91,7 +91,7 @@ export default function ExtraServicesStep({ garageId }: { garageId: string }) {
         </div>
         <div>
           <h2 className={styles.cardTitle}>Επιπλέον Υπηρεσίες</h2>
-          <p className="text-xs text-on-surface-variant">Τι extra προσφέρετε στους πελάτες σας; (προαιρετικό)</p>
+          <p className="text-xs text-on-surface-variant">Τι extra προσφέρεις στους πελάτες σου; (προαιρετικό)</p>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export default function ExtraServicesStep({ garageId }: { garageId: string }) {
                   addCustom()
                 }
               }}
-              placeholder="Προσθέστε δική σας υπηρεσία..."
+              placeholder="Πρόσθεσε δική σου υπηρεσία..."
               maxLength={200}
               className={`${styles.input} flex-1`}
             />

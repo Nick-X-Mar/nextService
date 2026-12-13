@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, graphJsonLd, jsonLdScript } from '@/lib/seo'
 export const metadata: Metadata = {
   title: 'Εγγραφή Συνεργείου',
   description:
-    'Εγγράψτε το συνεργείο σας στο NextService και λάβετε αιτήματα πελατών από την περιοχή σας. Χωρίς μηνιαία συνδρομή — πληρώνετε μόνο όταν κλείνετε δουλειά.',
+    'Κάνε εγγραφή του συνεργείου σου στο NextService και λάβε αιτήματα πελατών από την περιοχή σου. Χωρίς μηνιαία συνδρομή — πληρώνεις μόνο όταν κλείνεις δουλειά.',
   alternates: { canonical: `${SITE_URL}/register-professional/` },
   openGraph: {
     type: 'website',

@@ -77,11 +77,11 @@ test.describe.serial('A deactivated garage with a booking it has not closed', ()
     await signInGarage(page, garage)
     await page.goto(`/garage-dashboard/${garage.id}/`)
 
-    await expect(page.getByRole('heading', { name: 'Ο λογαριασμός σας έχει απενεργοποιηθεί' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Ο λογαριασμός σου έχει απενεργοποιηθεί' })).toBeVisible({
       timeout: 45_000,
     })
     // Not the "application under review" copy a never-approved garage gets.
-    await expect(page.getByText('Η αίτησή σας εξετάζεται')).toHaveCount(0)
+    await expect(page.getByText('Η αίτησή σου εξετάζεται')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Νέα Αιτήματα' })).toHaveCount(0)
 
     const job = page.getByTestId('booked-job')
@@ -134,7 +134,7 @@ test('A garage still awaiting its first approval is "pending", with no bookings'
 
   await signInGarage(page, pending)
   await page.goto(`/garage-dashboard/${pending.id}/`)
-  await expect(page.getByRole('heading', { name: 'Η αίτησή σας εξετάζεται' })).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByRole('heading', { name: 'Η αίτησή σου εξετάζεται' })).toBeVisible({ timeout: 45_000 })
   await expect(page.getByText('Κλεισμένα ραντεβού')).toHaveCount(0)
 })
 

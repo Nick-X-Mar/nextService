@@ -74,7 +74,7 @@ export default function RequestDetailsPanel({ request, onUpdate, allowEdit = tru
       case ServiceRequestStatus.APPOINTMENT:
         return styles.statusAppointment
       default:
-        return 'text-[0.65rem] font-black uppercase tracking-[0.1em] text-secondary bg-surface-container px-2 py-1 rounded-sm'
+        return 'text-[11px] font-black uppercase tracking-[0.1em] text-secondary bg-surface-container px-2 py-1 rounded-sm'
     }
   }
 
@@ -212,7 +212,7 @@ export default function RequestDetailsPanel({ request, onUpdate, allowEdit = tru
                 >
                   <Image src={licensePhotoUrl} alt="Άδεια κυκλοφορίας" fill sizes="144px" className="object-contain" />
                   {photos.length > 0 && (
-                    <span className="absolute inset-x-0 bottom-0 bg-on-surface/60 text-surface text-[10px] font-bold uppercase tracking-[0.1em] text-center py-0.5">
+                    <span className="absolute inset-x-0 bottom-0 bg-on-surface/60 text-surface text-xs font-bold uppercase tracking-[0.1em] text-center py-0.5">
                       Άδεια
                     </span>
                   )}

@@ -101,7 +101,7 @@ export function requireOwner(request: NextRequest, resourceOwnerId: string): Aut
   const auth = requireAuth(request)
   if (auth instanceof NextResponse) return auth
   if (auth.userId !== resourceOwnerId) {
-    return NextResponse.json({ error: 'Δεν έχετε πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
+    return NextResponse.json({ error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
   }
   return auth
 }
