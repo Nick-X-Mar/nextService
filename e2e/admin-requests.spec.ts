@@ -121,6 +121,15 @@ test.describe.serial('Admin requests', () => {
     expect((await list(`clientId=${client.clientId}&offers=none`)).items[0].id).toBe(declined)
     expect((await list(`clientId=${client.clientId}&offers=some`)).items[0].id).toBe(quoted)
 
+    // The cards at the top set status and offers themselves: picking one leaves
+    // every card's number as it was, Total Requests included.
+    expect(all.funnel).toMatchObject({ created: 2, offered: 1, accepted: 0, completed: 0 })
+    const noOffers = await list(`clientId=${client.clientId}&status=pending&offers=none`)
+    expect(noOffers.total).toBe(1)
+    expect(noOffers.funnel).toEqual(all.funnel)
+    expect(noOffers.pendingNoOffers).toBe(1)
+    expect((await list(`clientId=${client.clientId}&offers=some`)).funnel).toEqual(all.funnel)
+
     // The status filter leaves the status counts alone, so the tiles keep their numbers.
     const cancelled = await list(`clientId=${client.clientId}&status=cancelled`)
     expect(cancelled.total).toBe(0)

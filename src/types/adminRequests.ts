@@ -41,10 +41,11 @@ export interface AdminRequestList {
   pageSize: number
   /** Per status, under every filter except the status itself. */
   byStatus: Record<string, number>
+  /** The cards at the top, under every filter except status and offers, which they set themselves. */
   funnel: { created: number; offered: number; accepted: number; completed: number }
   /** How many requests wait on each side, under the same filters as `byStatus`. */
   byWaiting: Record<WaitingOn, number>
-  /** Still pending with no offer at all: the requests that need someone to act. */
+  /** Still pending with no offer at all: the requests that need someone to act. Counted like `funnel`. */
   pendingNoOffers: number
   /** The categories in the date range, for the filter's options. */
   categories: { value: string; count: number }[]

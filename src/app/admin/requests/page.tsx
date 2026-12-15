@@ -21,6 +21,7 @@ const athensDateTime = new Intl.DateTimeFormat('el-GR', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
 })
 
 function timeAgo(iso: string): string {
@@ -122,7 +123,7 @@ function RequestsPageContent() {
       key: 'client',
       header: 'Client',
       render: (item) => item.client ? (
-        <div className="min-w-[10rem]">
+        <div className="min-w-[9rem]">
           <button
             type="button"
             className="font-medium text-primary hover:underline text-left"
@@ -146,43 +147,50 @@ function RequestsPageContent() {
     },
     {
       key: 'vehicle',
-      header: 'Vehicle',
-      render: (item) => item.vehicle ? (
-        <div className="min-w-[8rem]">
-          <p>{item.vehicle.label || '-'}</p>
-          {item.vehicle.plate && <p className="text-xs text-on-surface/60 font-mono">{item.vehicle.plate}</p>}
+      header: 'Car & job',
+      render: (item) => (
+        <div className="min-w-[9rem]">
+          <p>{item.vehicle?.label || '-'}</p>
+          {item.vehicle?.plate && <p className="text-xs text-on-surface/60 font-mono">{item.vehicle.plate}</p>}
+          <p className="text-xs text-on-surface/70 mt-0.5">{getCategoryText(item.category)}</p>
         </div>
-      ) : '-',
+      ),
     },
-    { key: 'waiting', header: 'Waiting on', render: (item) => <WaitingList waiting={item.waiting} /> },
-    { key: 'category', header: 'Category', render: (item) => <span className="whitespace-nowrap">{getCategoryText(item.category)}</span> },
     {
       key: 'status',
-      header: 'Status',
+      header: 'Status · waiting on',
       render: (item) => (
-        <div>
-          <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${statusClass(item.status)}`}>
-            {item.status}
-          </span>
-          {item.garageName && (
-            <p className="text-xs text-on-surface/70 mt-1 whitespace-nowrap">
-              {item.garageName}{item.appointmentDate ? ` · ${item.appointmentDate}` : ''}{item.appointmentTime ? ` ${item.appointmentTime}` : ''}
-            </p>
-          )}
+        <div className="min-w-[13rem] space-y-1.5">
+          <div>
+            <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${statusClass(item.status)}`}>
+              {item.status}
+            </span>
+            {item.garageName && (
+              <p className="text-xs text-on-surface/70 mt-1">
+                {item.garageName}{item.appointmentDate ? ` · ${item.appointmentDate}` : ''}{item.appointmentTime ? ` ${item.appointmentTime}` : ''}
+              </p>
+            )}
+          </div>
+          {item.waiting.length > 0 && <WaitingList waiting={item.waiting} />}
         </div>
       ),
     },
     {
-      key: 'offerCount',
-      header: 'Offers',
+      key: 'activity',
+      header: 'Activity',
       render: (item) => (
-        <span className={item.offerCount === 0 && item.status === 'pending' ? 'font-bold text-error' : ''}>
-          {item.offerCount}
-        </span>
+        <dl className="grid grid-cols-[auto_auto] gap-x-2 gap-y-0.5 text-xs whitespace-nowrap">
+          <dt className="text-on-surface/60">Offers</dt>
+          <dd className={item.offerCount === 0 && item.status === 'pending' ? 'font-bold text-error' : 'font-medium'}>
+            {item.offerCount}
+          </dd>
+          <dt className="text-on-surface/60">Messages</dt>
+          <dd className="font-medium">{item.messageCount}</dd>
+          <dt className="text-on-surface/60">Declined</dt>
+          <dd className="font-medium">{item.declineCount}</dd>
+        </dl>
       ),
     },
-    { key: 'messageCount', header: 'Messages' },
-    { key: 'declineCount', header: 'Declined' },
   ]
 
   const funnel = data?.funnel

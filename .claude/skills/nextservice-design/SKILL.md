@@ -80,7 +80,7 @@ These are what make the app look like itself. Reuse them rather than inventing n
 - `.animate-gear-roll` — a gear rolling across the submit button (`GearSubmitButton.tsx`).
 - `.active-tab-indicator` — a 3px `#ff9900` rounded underline for the active tab.
 - **Bento spec grid** — `styles.specGrid` / `specCell` / `specLabel` / `specValue`, the 3-column vehicle-spec block.
-- **Scrollbars are hidden globally** in `globals.css` (`*` rule). Don't reintroduce them; use `.no-scrollbar` for local scroll regions.
+- **Scrollbars are hidden globally** in `globals.css` (`*` rule). Don't reintroduce them; use `.no-scrollbar` for local scroll regions. So whatever scrolls sideways needs a cue of its own, or a mouse user never finds the rest: the admin's `DataTable` fades the hidden side and shows an arrow that scrolls it.
 
 ## Shared components — exact API
 

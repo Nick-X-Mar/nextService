@@ -162,11 +162,10 @@ async function _GET(request: NextRequest) {
     const categoryCounts = new Map<string, number>()
     for (const row of rows) categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1)
 
-    const scoped = rows.filter((row) => {
+    // Category, client and search narrow every number on the page.
+    const narrowed = rows.filter((row) => {
       if (category && row.category !== category) return false
       if (clientId && row.client?.id !== clientId) return false
-      if (offers === 'none' && row.offerCount > 0) return false
-      if (offers === 'some' && row.offerCount === 0) return false
       if (query) {
         const matched = row.search.includes(query)
           || (digits.length >= 3 && row.search.replace(/\D/g, '').includes(digits))
@@ -174,14 +173,18 @@ async function _GET(request: NextRequest) {
       }
       return true
     })
+    const onOffers = (row: (typeof rows)[number]) =>
+      offers === 'none' ? row.offerCount === 0 : offers === 'some' ? row.offerCount > 0 : true
+    const onWaiting = (row: (typeof rows)[number]) => !waitingOn || row.waiting.some((w) => w.on === waitingOn)
 
-    // Each set of tiles keeps its numbers under its own filter, and follows the other.
+    // Each set of tiles keeps its numbers under its own filter, and follows the others.
+    const scoped = narrowed.filter(onOffers)
     const byWaiting: Record<WaitingOn, number> = { client: 0, garage: 0, admin: 0 }
     for (const row of scoped.filter((r) => !status || r.status === status)) {
       for (const on of new Set(row.waiting.map((w) => w.on))) byWaiting[on]++
     }
 
-    const counted = waitingOn ? scoped.filter((row) => row.waiting.some((w) => w.on === waitingOn)) : scoped
+    const counted = scoped.filter(onWaiting)
 
     const byStatus: Record<string, number> = {}
     for (const value of Object.values(ServiceRequestStatus)) byStatus[value] = 0
@@ -197,6 +200,11 @@ async function _GET(request: NextRequest) {
       .slice((page - 1) * pageSize, page * pageSize)
       .map(({ accepted: _accepted, search: _search, ...row }) => row)
 
+    // The cards at the top (and the funnel under them) set status and offers
+    // themselves, so they count under every other filter only: clicking one card
+    // must not change the others.
+    const overview = narrowed.filter(onWaiting)
+
     const filteredClient = clientId ? rows.find((row) => row.client?.id === clientId)?.client : null
 
     const body: AdminRequestList = {
@@ -207,12 +215,12 @@ async function _GET(request: NextRequest) {
       byStatus,
       byWaiting,
       funnel: {
-        created: counted.length,
-        offered: counted.filter((row) => row.offerCount > 0).length,
-        accepted: counted.filter((row) => row.accepted).length,
-        completed: byStatus[ServiceRequestStatus.COMPLETED] ?? 0,
+        created: overview.length,
+        offered: overview.filter((row) => row.offerCount > 0).length,
+        accepted: overview.filter((row) => row.accepted).length,
+        completed: overview.filter((row) => row.status === ServiceRequestStatus.COMPLETED).length,
       },
-      pendingNoOffers: counted.filter((row) => row.status === ServiceRequestStatus.PENDING && row.offerCount === 0).length,
+      pendingNoOffers: overview.filter((row) => row.status === ServiceRequestStatus.PENDING && row.offerCount === 0).length,
       categories: [...categoryCounts].map(([value, count]) => ({ value, count })),
       client: filteredClient ? { id: filteredClient.id, name: filteredClient.name } : null,
     }
