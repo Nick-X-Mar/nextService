@@ -10,7 +10,7 @@ Stack: Next.js 15 App Router, TypeScript, Tailwind CSS, AWS DynamoDB, S3, AppSyn
 
 ## Commands
 
-- `npm run dev` — Next.js dev server on :3000
+- `npm run dev` — Next.js dev server on :3300 (always; other projects on the machine hold :3000)
 - `npm run services` — DynamoDB Local (:8000) + DynamoDB Admin UI (:8001) + AppSync mock (:3002)
 - `npm run dev:all` — `services` + dev server in one command
 - `npm run dev:full` — DynamoDB + AppSync mock + dev server
@@ -39,13 +39,13 @@ Node 24 (`.nvmrc`; the Amplify build runs `nvm install` from it, and the SSR run
 
 | Service | URL |
 |---|---|
-| Next.js app | http://localhost:3000 |
+| Next.js app | http://localhost:3300 |
 | DynamoDB Local | http://localhost:8000 |
 | DynamoDB Admin UI | http://localhost:8001 |
 | AppSync mock (WS) | ws://localhost:3002/graphql (health: `/health`) |
 
 Testing: Playwright E2E only (`e2e/*.spec.ts`). There is no unit-test framework — do not add unit test files; extend the existing E2E specs instead.
-- Serial (`workers: 1`) against `http://localhost:3000`, or the origin in `E2E_BASE_URL` (`e2e/base-url.ts`, the only place the suite writes it): when another project holds :3000, run `npx next dev -p 3100` and `E2E_BASE_URL=http://localhost:3100 npx playwright test`. Chromium (desktop) runs every spec except `*.mobile.spec.ts`; Firefox and WebKit run only `*cross-browser.spec.ts`; `mobile-iphone` (WebKit) and `mobile-android` (360px Chromium) run only `*.mobile.spec.ts` — `npx playwright test --project=mobile-iphone --project=mobile-android`.
+- Serial (`workers: 1`) against `http://localhost:3300`, or the origin in `E2E_BASE_URL` (`e2e/base-url.ts`, the only place the suite writes it). Chromium (desktop) runs every spec except `*.mobile.spec.ts`; Firefox and WebKit run only `*cross-browser.spec.ts`; `mobile-iphone` (WebKit) and `mobile-android` (360px Chromium) run only `*.mobile.spec.ts` — `npx playwright test --project=mobile-iphone --project=mobile-android`.
 - ~95% of clients are on a phone. A layout change is not done until it passes the mobile projects: no sideways scroll at 360px, nothing interactive under the `BottomNav` (`h-16`, solid `bg-surface`, `z-50` — a fixed bar on a page with the nav sits at `bottom-16 md:bottom-0`, and `--app-bottom-nav-h` in `globals.css` follows it; a sheet goes above it, `Modal` is `z-[60]`), page sub-headers stick at `top-16` under the `TopHeader`. Fields are kept ≥16px on touch screens by a rule in `globals.css` (iOS zooms into anything smaller).
 - The suite registers a fresh client per run but signs in as a fixed, pre-existing garage (`TEST_GARAGE` in `e2e/helpers.ts`), which must exist in your local DynamoDB.
 - For states the API rightly refuses to create (e.g. an appointment in the past), `e2e/dynamo-helpers.ts` writes to DynamoDB Local directly. Extend that; never add a test backdoor to production routes.
@@ -269,7 +269,7 @@ Loading states: every button that fires a request or a navigation shows a spinne
 ## Rules
 
 - **NEVER commit automatically.** Only commit when the user explicitly asks for it.
-- Check `lsof -i :3000` before starting the dev server — it is often already running.
+- Check `lsof -i :3300` before starting the dev server — it is often already running.
 - Never read `.env*` or `.aws/` files.
 - All AWS infra is CDK-managed in `infra/` — never suggest manual Console/CLI changes.
 - Clean up any temporary/test/debug files before completing work.

@@ -31,7 +31,7 @@ DYNAMODB_ENDPOINT=http://localhost:8000
 # ===========================================
 # Next.js Configuration
 # ===========================================
-NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3300
 NEXTAUTH_SECRET=your_nextauth_secret_here
 
 # ===========================================

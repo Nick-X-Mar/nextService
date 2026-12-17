@@ -25,7 +25,7 @@ Then in a **separate terminal**, run:
 npm run dev
 ```
 
-This starts the Next.js development server on port `3000`.
+This starts the Next.js development server on port `3300`.
 
 ### Option 2: Run Everything Including Next.js
 
@@ -60,7 +60,7 @@ Once running, you can access:
 
 | Service | URL | Description |
 |---------|-----|-------------|
-| Next.js App | http://localhost:3000 | Your application |
+| Next.js App | http://localhost:3300 | Your application |
 | DynamoDB Local | http://localhost:8000 | DynamoDB API endpoint |
 | DynamoDB Admin UI | http://localhost:8001 | Database web interface |
 | AppSync Mock | ws://localhost:3002/graphql | WebSocket endpoint |
