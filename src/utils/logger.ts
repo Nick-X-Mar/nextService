@@ -233,6 +233,27 @@ const NOT_SHIPPED = [/^⚠ metadataBase property in metadata export is not set/]
 // are warnings: shipped as errors, each set off the error alarm.
 const NODE_WARNING = /^\(node:\d+\) (\[\w+\] )?\w*Warning: /
 
+// A page whose params are all prebuilt (`dynamicParams = false`: the price
+// pages) answers an unknown one with a 404 by throwing NoFallbackError, which
+// Next also prints. Every mistyped /kostos/ URL set off the error alarm.
+const NOT_FOUND = /^Internal: NoFallbackError$/
+
+// Next's complaints about a Server Action. The app has none, so each is someone
+// probing the action decoder (React2Shell went through it). The middleware
+// refuses those requests before Next reads them; one that still gets here is
+// shipped as a tagged warning, not as an error that sets off the alarm.
+const SERVER_ACTION_PROBE = /^(Failed to find Server Action|Body exceeded .* limit|The Server Reference ID did not match)/
+
+/** What a captured console line really is, and whether it goes to CloudWatch. */
+function classify(entry: LogEntry): { entry: LogEntry; ship: boolean } {
+  const text = entry.error?.message ?? entry.message
+  if (NOT_SHIPPED.some((pattern) => pattern.test(entry.message))) return { entry, ship: false }
+  if (NOT_FOUND.test(text)) return { entry: { ...entry, level: 'info' }, ship: false }
+  if (SERVER_ACTION_PROBE.test(text)) return { entry: { ...entry, level: 'warn', probe: 'server-action' }, ship: true }
+  if (NODE_WARNING.test(entry.message)) return { entry: { ...entry, level: 'warn' }, ship: true }
+  return { entry, ship: true }
+}
+
 /**
  * Turns `console.warn` / `console.error` into structured entries on a deployed
  * server. Local dev keeps the plain console, where a readable stack matters
@@ -242,11 +263,11 @@ export function installConsoleCapture() {
   if (state.installed || !SHIPPING) return
   state.installed = true
   console.warn = (...args: unknown[]) => {
-    const entry = entryFromArgs('warn', args)
-    write(entry, !NOT_SHIPPED.some((pattern) => pattern.test(entry.message)))
+    const { entry, ship } = classify(entryFromArgs('warn', args))
+    write(entry, ship)
   }
   console.error = (...args: unknown[]) => {
-    const entry = entryFromArgs('error', args)
-    write(NODE_WARNING.test(entry.message) ? { ...entry, level: 'warn' } : entry, true)
+    const { entry, ship } = classify(entryFromArgs('error', args))
+    write(entry, ship)
   }
 }

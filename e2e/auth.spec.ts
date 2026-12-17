@@ -346,3 +346,32 @@ test.describe('Credentials typed under the other kind of account', () => {
     expect(token).toBe('')
   })
 })
+
+test.describe('A page refuses anything but GET', () => {
+  // The app has no Server Actions: a POST that Next would take for one is a
+  // probe of its action decoder (React2Shell, production, November 2026). The
+  // middleware answers it with an empty 404 before Next reads the body; Next's
+  // own answer would carry text ("Server action not found.") or render the page.
+  const probes = [
+    { kind: 'a fetch action', options: { headers: { 'Next-Action': '7f'.padEnd(40, '0'), 'Content-Type': 'text/plain;charset=UTF-8' }, data: '[]' } },
+    { kind: 'a multipart form action', options: { multipart: { '$ACTION_ID_7f': '', '0': '["$@1"]' } } },
+    { kind: 'a url-encoded form action', options: { form: { '$ACTION_ID_7f': '' } } },
+  ]
+
+  for (const { kind, options } of probes) {
+    for (const path of ['/', '/kostos/', '/login/']) {
+      test(`${kind} to ${path}`, async ({ request }) => {
+        const resp = await request.post(path, { ...options, maxRedirects: 0 })
+        expect(resp.status()).toBe(404)
+        expect(await resp.text()).toBe('')
+        expect(resp.headers()['content-type'] ?? '').not.toContain('text/x-component')
+      })
+    }
+  }
+
+  test('pages still open, and the API still takes POSTs', async ({ request }) => {
+    expect((await request.get('/')).status()).toBe(200)
+    const login = await request.post('/api/auth/login/', { form: { email: 'nobody@example.com', password: 'x' } })
+    expect(login.status()).not.toBe(404)
+  })
+})

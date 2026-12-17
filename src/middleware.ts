@@ -121,8 +121,25 @@ function withoutClientIdentity(request: NextRequest): Headers {
   return headers
 }
 
+/**
+ * Pages take GET and HEAD only. The app has no Server Actions, so anything
+ * else sent to a page is someone feeding Next's action decoder — the code
+ * React2Shell (CVE-2025-55182) ran attacker code through in production in
+ * November 2026, and scanners still POST to `/` every few days. Refused here,
+ * before Next reads a byte of the body. The `matcher` entries with `has` send
+ * such requests through the middleware whatever page they aim at.
+ */
+function isPagePost(request: NextRequest): boolean {
+  return request.method !== 'GET' && request.method !== 'HEAD'
+    && !request.nextUrl.pathname.startsWith('/api/')
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  if (isPagePost(request)) {
+    return new NextResponse(null, { status: 404 })
+  }
 
   // ── Admin section ────────────────────────────────────────
   // Admin pages and admin API have their own auth system (separate JWT cookie).
@@ -322,5 +339,12 @@ export const config = {
     '/garage-dashboard/:path*',
     '/requests/:path*',
     '/profile/:path*',
+    // A request Next would take for a Server Action, to any page: the header
+    // of a fetch action, or the body type of a form action (see isPagePost).
+    { source: '/((?!api/|_next/).*)', has: [{ type: 'header', key: 'next-action' }] },
+    {
+      source: '/((?!api/|_next/).*)',
+      has: [{ type: 'header', key: 'content-type', value: '(multipart/form-data|application/x-www-form-urlencoded).*' }],
+    },
   ],
 }
