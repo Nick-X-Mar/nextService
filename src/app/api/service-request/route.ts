@@ -500,31 +500,38 @@ async function _POST(request: NextRequest) {
       )
     }
 
-    // The same daily visitor key /api/track gives the form's earlier steps, so the
-    // funnel follows a signed-out visitor through to this one.
-    await logEvent({
-      eventName: EventName.ServiceRequestSubmitted,
-      actorType: 'client',
-      actorId: clientId,
-      clientId,
-      requestId: serviceRequestId,
-      visitId: visitorKey(request),
-      source: 'api/service-request',
-      metadata: {
-        category,
-        brand: vehicle.brand,
-        model: vehicle.model,
-        vehicleId,
-        isGuest: !existingClientId
-      }
-    })
-
-    // Confirmation email to the client: a new registration's address is in the
-    // body, a signed-in client's is one read away.
+    // A signed-in client's address is one read away; a new registration's is in the body.
     const client = newClient || await clientRow(clientId)
     const confirmationTo = typeof client?.email === 'string' ? client.email : undefined
-    if (confirmationTo) {
-      await sendEmail({
+    const adminEmail = process.env.ADMIN_EMAIL
+
+    // The request is stored; what follows only tells people about it. Sent
+    // together: one after another they were most of the 2 s the form's button
+    // spun for. Still awaited, because on Amplify the SSR function is frozen the
+    // moment it responds and an un-awaited send never leaves — the dashboards
+    // once saw new requests only on their 30s poll. Each helper swallows its own
+    // errors (the AppSync publish also has a 4s timeout), and allSettled keeps
+    // one that didn't from failing a request already filed.
+    await Promise.allSettled([
+      // The same daily visitor key /api/track gives the form's earlier steps, so
+      // the funnel follows a signed-out visitor through to this one.
+      logEvent({
+        eventName: EventName.ServiceRequestSubmitted,
+        actorType: 'client',
+        actorId: clientId,
+        clientId,
+        requestId: serviceRequestId,
+        visitId: visitorKey(request),
+        source: 'api/service-request',
+        metadata: {
+          category,
+          brand: vehicle.brand,
+          model: vehicle.model,
+          vehicleId,
+          isGuest: !existingClientId
+        }
+      }),
+      confirmationTo && sendEmail({
         to: confirmationTo,
         templateName: EmailTemplate.RequestConfirmation,
         variables: {
@@ -536,14 +543,10 @@ async function _POST(request: NextRequest) {
         triggerEvent: EventName.ServiceRequestSubmitted,
         clientId,
         requestId: serviceRequestId
-      })
-    }
-
-    // The admin hears of every request as it lands, with a link to its admin page.
-    // Contact details stay behind that link rather than in a mailbox.
-    const adminEmail = process.env.ADMIN_EMAIL
-    if (adminEmail) {
-      await sendEmail({
+      }),
+      // The admin hears of every request as it lands, with a link to its admin
+      // page. Contact details stay behind that link rather than in a mailbox.
+      adminEmail && sendEmail({
         to: adminEmail,
         templateName: EmailTemplate.AdminNewRequest,
         variables: {
@@ -560,19 +563,12 @@ async function _POST(request: NextRequest) {
         triggerEvent: EventName.ServiceRequestSubmitted,
         clientId,
         requestId: serviceRequestId
-      })
-    }
-
-    // Fan-out the new request to any garage dashboards listening on the
-    // shared AppSync channel. Awaited: on Amplify the SSR function is frozen
-    // the moment it responds, so an un-awaited publish never left — the
-    // dashboards only ever saw new requests on their 30s poll. The helper
-    // swallows its own errors and the publish has a 4s timeout, so this can
-    // neither fail the request nor hang it.
-    await broadcastNewRequest(serviceRequestId)
-    // And to the devices of the garages that take it with notifications on;
-    // never throws.
-    await pushNewRequestToGarages(serviceRequestId)
+      }),
+      // Garage dashboards listening on the shared AppSync channel…
+      broadcastNewRequest(serviceRequestId),
+      // …and the devices of the garages that take it with notifications on.
+      pushNewRequestToGarages(serviceRequestId),
+    ])
 
     const response = NextResponse.json({
       success: true,

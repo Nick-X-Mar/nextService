@@ -8,7 +8,7 @@ import 'react-day-picker/dist/style.css'
 import { addDays, addMonths, format, isWeekend } from 'date-fns'
 import { el } from 'date-fns/locale'
 import { ServiceVehicleCard, LicensePhotoCard, Modal, Input, Button, PillToggle, ExpandableCard, Spinner, RequestPhotosCard, ReviewPanel, SegmentedControl } from '@/components'
-import PaymentModal from './PaymentModal'
+import dynamic from 'next/dynamic'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNavigation } from '@/hooks/useNavigation'
 import { styles } from '../../../styles/styles'
@@ -19,6 +19,10 @@ import { slotsForDate, type AvailabilitySlots } from '@/utils/availabilitySlots'
 import { offersSummary, sortOffers, type OfferSort } from '@/utils/offerSummary'
 import PlusVat from '@/components/PlusVat'
 import { PLUS_VAT } from '@/utils/vat'
+
+// Stripe's code (~17 kB) is fetched only when a deposit is actually taken — with
+// payments off, never — instead of with every client's requests page.
+const PaymentModal = dynamic(() => import('./PaymentModal'), { ssr: false })
 
 interface Offer {
   id: string
