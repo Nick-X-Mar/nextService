@@ -101,9 +101,10 @@ class DnsStack(Stack):
         self.zone.apply_removal_policy(RemovalPolicy.RETAIN)
         zone = self.zone
 
-        def a(construct_id: str, name: str | None, ip: str) -> None:
-            route53.ARecord(self, construct_id, zone=zone, record_name=name,
-                            target=route53.RecordTarget.from_ip_addresses(ip), ttl=TTL)
+        def a(construct_id: str, name: str | None, ip: str,
+              ttl: Duration = TTL) -> route53.ARecord:
+            return route53.ARecord(self, construct_id, zone=zone, record_name=name,
+                                   target=route53.RecordTarget.from_ip_addresses(ip), ttl=ttl)
 
         def cname(construct_id: str, name: str, target: str) -> None:
             route53.CnameRecord(self, construct_id, zone=zone, record_name=name,
@@ -113,13 +114,21 @@ class DnsStack(Stack):
             route53.TxtRecord(self, construct_id, zone=zone, record_name=name,
                               values=[value], ttl=TTL)
 
+        # The mail services' SRV records name the mail server itself. Pointer's
+        # zone named the bare domain, which only worked while it was Pointer's.
         def srv(construct_id: str, name: str, port: int) -> None:
             route53.SrvRecord(self, construct_id, zone=zone, record_name=name, ttl=TTL,
                               values=[route53.SrvRecordValue(
-                                  priority=0, weight=0, port=port, host_name=DOMAIN)])
+                                  priority=0, weight=0, port=port,
+                                  host_name=f"mail.{DOMAIN}")])
 
         # ── Website (old WordPress at Pointer until the cutover) ──
-        a("ApexA", None, POINTER_HOST_IP)
+        # The bare domain moves to Amplify like www did: RETAIN keeps the record
+        # in the zone until Amplify replaces it, and it has to be deployed
+        # before the record leaves this stack (CloudFormation deletes with the
+        # policy of the template it is leaving).
+        apex = a("ApexA", None, POINTER_HOST_IP, ttl=CUTOVER_TTL)
+        apex.apply_removal_policy(RemovalPolicy.RETAIN)
         # www moves to Amplify at the cutover (`domain_prefixes` in app.py).
         # Amplify then writes the record itself, so it leaves this stack —
         # RETAIN keeps it in the zone until Amplify replaces it, instead of
@@ -153,8 +162,11 @@ class DnsStack(Stack):
         # make CloudFormation create a second set for the name, which fails.
         # The Google value verifies the Search Console domain property (www and
         # apex, http and https); it outlives any rebuild of the site itself.
+        # No `+a`: the bare domain is no mail server, and once it is Amplify's
+        # it would let CloudFront's addresses send as nextservice.gr. Pointer's
+        # mail server is `+mx` (mail.nextservice.gr).
         route53.TxtRecord(self, "Spf", zone=zone, ttl=TTL, values=[
-            "v=spf1 +a +mx include:spf.linux45.name-servers.gr include:amazonses.com -all",
+            "v=spf1 +mx include:spf.linux45.name-servers.gr include:amazonses.com -all",
             GOOGLE_SITE_VERIFICATION,
         ])
         # Strict alignment: SES mail passes on its DKIM signature (d=nextservice.gr),
