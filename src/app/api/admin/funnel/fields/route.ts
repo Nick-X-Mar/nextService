@@ -42,6 +42,7 @@ const STEPS = [
       { field: 'vin', label: 'Αριθμός πλαισίου' },
       { field: 'engine_number', label: 'Αριθμός κινητήρα' },
       { field: 'damage_photos', label: 'Φωτογραφίες ζημιάς (βαφή)' },
+      { field: 'submit_blocked', label: 'Πάτησε «Αποστολή» με κάτι να λείπει' },
     ],
   },
 ] as const

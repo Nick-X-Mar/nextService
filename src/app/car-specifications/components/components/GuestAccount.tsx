@@ -6,6 +6,7 @@ import LoginModal from '@/components/LoginModal'
 import { useAuth } from '@/contexts/AuthContext'
 import { adoptFormData } from '@/utils/formStorage'
 import { countryList, DEFAULT_COUNTRY, dialCodeOf, toE164 } from '@/utils/phone'
+import type { MissingField } from './MissingFields'
 
 export const isEmailValid = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 
@@ -123,6 +124,24 @@ export function useGuestAccount() {
 
 export type GuestAccount = ReturnType<typeof useGuestAccount>
 
+/**
+ * Everything still missing before the request can go, in the order the page
+ * asks for it: email and mobile at the top, the step's own `fields` below
+ * them, the terms right above the button.
+ */
+export function missingForSubmit(account: GuestAccount, fields: MissingField[]): MissingField[] {
+  const guest = account.authSettled && !account.isLoggedIn
+  if (guest && account.emailExists) {
+    return [{ label: 'Σύνδεση στον λογαριασμό σου', target: 'guest-email' }, ...fields]
+  }
+  return [
+    ...(guest && !isEmailValid(account.email) ? [{ label: 'Email', target: 'guest-email' }] : []),
+    ...(guest && !account.isPhoneValid ? [{ label: 'Κινητό', target: 'guest-phone' }] : []),
+    ...fields,
+    ...(guest && !account.acceptedTerms ? [{ label: 'Αποδοχή των όρων', target: 'guest-terms' }] : []),
+  ]
+}
+
 export default function GuestAccountFields({ account }: { account: GuestAccount }) {
   const {
     authSettled, isLoggedIn, onSignedIn,
@@ -237,6 +256,7 @@ export function GuestTermsCheckbox({ account, className = '' }: { account: Guest
   return (
     <label className={`flex items-start gap-2 cursor-pointer select-none ${className}`}>
       <input
+        id="guest-terms"
         type="checkbox"
         checked={acceptedTerms}
         onChange={(e) => setAcceptedTerms(e.target.checked)}

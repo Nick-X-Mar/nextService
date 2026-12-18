@@ -10,6 +10,11 @@ interface GearSubmitButtonProps {
   disabled?: boolean
   isLoading?: boolean
   onClick: () => void | Promise<void>
+  /**
+   * Given, a disabled button still answers a tap — with this instead of
+   * `onClick` — so the form can say what is missing. Without it, it ignores taps.
+   */
+  onDisabledClick?: () => void
   className?: string
 }
 
@@ -22,6 +27,7 @@ export default function GearSubmitButton({
   disabled = false,
   isLoading = false,
   onClick,
+  onDisabledClick,
   className = '',
 }: GearSubmitButtonProps) {
   const gearRef = useRef<HTMLDivElement>(null)
@@ -33,10 +39,16 @@ export default function GearSubmitButton({
   const [rolling, setRolling] = useState(false)
 
   const isBusy = isLoading || rolling
-  const isDisabled = disabled || isBusy
+  // A disabled button that explains itself stays focusable and tappable, and
+  // says it is disabled through aria-disabled instead.
+  const isDisabled = isBusy || (disabled && !onDisabledClick)
 
   const handleClick = () => {
-    if (disabled || isLoading || inFlight.current) return
+    if (disabled) {
+      if (!isBusy) onDisabledClick?.()
+      return
+    }
+    if (isLoading || inFlight.current) return
     inFlight.current = true
     setRolling(true)
 
@@ -61,6 +73,7 @@ export default function GearSubmitButton({
     <button
       onClick={handleClick}
       disabled={isDisabled}
+      aria-disabled={disabled || undefined}
       aria-busy={isBusy}
       className={`relative w-full h-14 rounded-full flex items-center font-bold text-base overflow-hidden transition-all duration-500 ${
         !disabled

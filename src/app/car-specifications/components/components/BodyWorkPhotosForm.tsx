@@ -12,7 +12,8 @@ import { compressImages } from '@/utils/imageCompression'
 import { getCategoryText } from '@/utils/categoryLabels'
 import { useFileDrop } from '@/hooks/useFileDrop'
 import EstimatedCostCard from './EstimatedCostCard'
-import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, useGuestAccount } from './GuestAccount'
+import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, missingForSubmit, useGuestAccount } from './GuestAccount'
+import MissingFields from './MissingFields'
 import { useFieldTracking } from '@/hooks/useFieldTracking'
 import Image from 'next/image'
 import { track } from '@/lib/track'
@@ -47,6 +48,8 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
   // while the requests page is still loading.
   const [isSubmitting, setIsSubmitting] = useState(false)
   const submittingRef = useRef(false)
+  // The grey button was tapped: from then on the form says what is missing.
+  const [submitTried, setSubmitTried] = useState(false)
   const { estimate, isLoading: isEstimatingPrice } = usePriceEstimate(savedData)
 
   // One object URL per photo, released when the set changes. Minting them inline in
@@ -91,6 +94,11 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
   })
 
   const isFormValid = photos.length >= 1 && account.isReady
+  // Shown once the grey button is tapped, or by itself once the contact part is
+  // done and only the photo is left.
+  const missing = submitTried || account.isReady
+    ? missingForSubmit(account, photos.length ? [] : [{ label: 'Φωτογραφία της ζημιάς', target: 'damage-photos-section' }])
+    : []
 
   // Where in this step people stop: each field, the first time it holds a value.
   useFieldTracking('car_specs', savedData.category, {
@@ -100,6 +108,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
     phone: !account.isLoggedIn && account.isPhoneValid,
     terms: !account.isLoggedIn && account.acceptedTerms,
     damage_photos: photos.length > 0,
+    submit_blocked: submitTried,
   })
 
   const release = () => {
@@ -215,7 +224,8 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
   }
 
   return (
-    <section className="pb-52 pt-8">
+    // The bar fixed at the bottom grows by the line of what is missing.
+    <section className={`${missing.length ? 'pb-80' : 'pb-52'} pt-8`}>
       <div className="max-w-lg mx-auto px-5">
         {/* Step progress indicator - 4 bars */}
         <div className="flex gap-2 mb-6">
@@ -267,7 +277,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
           <GuestAccountFields account={account} />
 
           {/* Photo Upload Area */}
-          <div className="space-y-4">
+          <div id="damage-photos-section" className="space-y-4">
             <label className="text-[0.7rem] font-black uppercase tracking-widest text-on-surface-variant/80">
               Φωτογραφίες Ζημιάς ({photos.length}/{MAX_PHOTOS})
             </label>
@@ -391,11 +401,13 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
         <div className="fixed bottom-16 md:bottom-0 left-0 right-0 bg-surface/80 backdrop-blur-xl border-t border-outline-variant/10 px-5 pt-4 pb-4 md:pb-8 z-40">
           <div className="max-w-lg mx-auto">
             <GuestTermsCheckbox account={account} className="mb-3" />
+            <MissingFields items={missing} />
 
             {/* CTA Button */}
             <GearSubmitButton
               onClick={handleSubmit}
               disabled={!isFormValid}
+              onDisabledClick={() => setSubmitTried(true)}
               isLoading={isSubmitting}
               label="ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ"
               loadingLabel="Αποστολή φωτογραφιών..."

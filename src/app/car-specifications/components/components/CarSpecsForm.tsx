@@ -13,7 +13,8 @@ import { getCategoryText } from '@/utils/categoryLabels'
 import { compressImage } from '@/utils/imageCompression'
 import EstimatedCostCard from './EstimatedCostCard'
 import LicenseSample from './LicenseSample'
-import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, useGuestAccount } from './GuestAccount'
+import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, missingForSubmit, useGuestAccount } from './GuestAccount'
+import MissingFields, { type MissingField } from './MissingFields'
 import { useFieldTracking } from '@/hooks/useFieldTracking'
 import { useFileDrop } from '@/hooks/useFileDrop'
 import { track } from '@/lib/track'
@@ -80,6 +81,8 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
   // back to life while the requests page loads, or a second tap files a second request.
   const [isSubmitting, setIsSubmitting] = useState(false)
   const submittingRef = useRef(false)
+  // The grey button was tapped: from then on the form says what is missing.
+  const [submitTried, setSubmitTried] = useState(false)
   const [createdRequest, setCreatedRequest] = useState<CreatedRequest | null>(null)
 
   // Track form funnel
@@ -159,6 +162,20 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
   const hasPhoto = licensePhoto !== null || !!existingLicensePhotoUrl
   const numbersGiven = vinNumber.trim() !== '' && engineNumber.trim() !== ''
 
+  // The άδεια, or both numbers on the other tab. Nothing while a picked photo
+  // is still being prepared.
+  const vehicleMissing: MissingField[] = hasPhoto || numbersGiven || isPreparingPhoto ? []
+    : hasLicensePhoto ? [{ label: 'Φωτογραφία της άδειας', target: 'license-section' }]
+    : [
+        ...(vinNumber.trim() ? [] : [{ label: 'Αριθμός πλαισίου', target: 'vin-number' }]),
+        ...(engineNumber.trim() ? [] : [{ label: 'Αριθμός κινητήρα', target: 'engine-number' }]),
+      ]
+  // Shown once the grey button is tapped, or by itself once the contact part is
+  // done and only the vehicle's part is left, where most of those who left stopped.
+  const missing = !createdRequest && (submitTried || account.isReady)
+    ? missingForSubmit(account, vehicleMissing)
+    : []
+
   // Where in this step people stop: each field, the first time it holds a value.
   useFieldTracking('car_specs', savedData.category, {
     signed_in: account.isLoggedIn,
@@ -169,6 +186,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
     license_photo: hasPhoto,
     vin: vinNumber.trim() !== '',
     engine_number: engineNumber.trim() !== '',
+    submit_blocked: submitTried,
   })
 
   const isFormValid = !isPreparingPhoto && (
@@ -388,7 +406,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
           {mounted && <GuestAccountFields account={account} />}
 
           {/* Engine Number or License Photo */}
-          <div className="space-y-3">
+          <div id="license-section" className="space-y-3">
             <div className="flex items-center gap-2">
               <label className="text-[0.7rem] font-black uppercase tracking-widest text-on-surface-variant/80">
                 Κινητήρας ή Άδεια
@@ -463,6 +481,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
                   Συμπλήρωσε τον αριθμό κινητήρα <span className="font-bold text-on-surface">και</span> τον αριθμό πλαισίου.
                 </p>
                 <input
+                  id="engine-number"
                   type="text"
                   aria-label="Αριθμός κινητήρα"
                   value={engineNumber}
@@ -631,6 +650,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
             </div>
             <div className="relative">
               <input
+                id="vin-number"
                 type="text"
                 aria-label="Αριθμός πλαισίου"
                 value={vinNumber}
@@ -656,9 +676,11 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
         {/* Submit section */}
         <div className="mt-8">
           {mounted && !createdRequest && <GuestTermsCheckbox account={account} className="mb-4" />}
+          <MissingFields items={missing} />
           <GearSubmitButton
             onClick={handleSubmit}
             disabled={!isFormValid}
+            onDisabledClick={() => setSubmitTried(true)}
             isLoading={isSubmitting}
             label={createdRequest ? 'ΟΛΟΚΛΗΡΩΣΗ' : 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ'}
           />

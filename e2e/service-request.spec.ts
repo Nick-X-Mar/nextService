@@ -591,6 +591,53 @@ test.describe('Request funnel in the browser', () => {
     await expect(submit).toBeEnabled()
   })
 
+  test('The grey button says what is missing when tapped, and each item leads to its field', async ({ page }) => {
+    // 9 of the 14 who had given email, mobile and the terms in the month to
+    // 2026-12-17 never sent the request: the button stayed grey, with no reason.
+    await seedDraft(page, { ...mechanicalRequest(), owner: 'guest' }, '/car-specifications/')
+    const submit = page.getByRole('button', { name: 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ' })
+    await expect(submit).toBeDisabled({ timeout: 30_000 })
+    const missing = page.getByRole('alert').filter({ hasText: 'Για να σταλεί, λείπει' })
+    await expect(missing).toHaveCount(0)
+
+    // aria-disabled: Playwright would wait for it to be enabled, a person just taps.
+    await submit.click({ force: true })
+    await expect(missing).toContainText('Email · Κινητό · Φωτογραφία της άδειας · Αποδοχή των όρων')
+    await missing.getByRole('button', { name: 'Κινητό' }).click()
+    await expect(page.locator('#guest-phone')).toBeFocused()
+
+    await page.locator('#guest-email').fill(`e2e-missing-${Date.now()}@test.com`)
+    await page.locator('#guest-phone').fill('6912345678')
+    await page.getByRole('checkbox').check()
+    await expect(missing).toHaveText(/λείπει:\s*Φωτογραφία της άδειας$/)
+
+    // On the numbers tab it names whichever number is still empty.
+    await page.getByRole('button', { name: 'Αριθμός Κινητήρα', exact: true }).click()
+    await expect(missing).toContainText('Αριθμός πλαισίου · Αριθμός κινητήρα')
+    await page.locator('#engine-number').fill('KFV12345')
+    await expect(missing).toHaveText(/λείπει:\s*Αριθμός πλαισίου$/)
+    await missing.getByRole('button', { name: 'Αριθμός πλαισίου' }).click()
+    await expect(page.locator('#vin-number')).toBeFocused()
+    await page.locator('#vin-number').fill('VF3VINHINT0000002')
+    await expect(missing).toHaveCount(0)
+    await expect(submit).toBeEnabled()
+  })
+
+  test('On the bodywork form, the photo of the damage is named once the rest is in', async ({ page }) => {
+    await seedDraft(page, { category: 'meriki-vafi', description: uniqueMarker('missing-photo'), brand: 'Fiat', model: 'Punto', modelYear: '2015', owner: 'guest' }, '/car-specifications/')
+    await page.locator('#guest-email').fill(`e2e-missing-photo-${Date.now()}@test.com`, { timeout: 30_000 })
+    await page.locator('#guest-phone').fill('6912345678')
+    await page.getByRole('checkbox').check()
+    const missing = page.getByRole('alert').filter({ hasText: 'Για να σταλεί, λείπει' })
+    await expect(missing).toHaveText(/λείπει:\s*Φωτογραφία της ζημιάς$/)
+    await missing.getByRole('button', { name: 'Φωτογραφία της ζημιάς' }).click()
+    await expect(page.locator('#damage-photos-section')).toBeInViewport()
+
+    await page.locator('#damage-photos').setInputFiles({ name: 'damage.png', mimeType: 'image/png', buffer: TINY_PNG })
+    await expect(missing).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ' })).toBeEnabled()
+  })
+
   test('A taken email that slipped past the live check offers the login', async ({ page, playwright }) => {
     const owner = await freshClient(playwright, 'slipped')
     const marker = uniqueMarker('slipped')

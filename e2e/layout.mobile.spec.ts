@@ -153,6 +153,22 @@ test('The bodywork request can be sent: its button is not under the bottom bar',
   expect(await isTappable(page.getByText('Συμπεριέλαβε το περιβάλλον της ζημιάς'))).toBe(true)
 })
 
+test('With what is missing named, the bodywork bar still leaves the page and its button reachable', async ({ page }) => {
+  await seedDraft(page, { category: 'meriki-vafi', description: 'Γρατζουνιά στην πόρτα', brand: 'Fiat', model: 'Punto', modelYear: '2015', owner: 'guest' }, '/car-specifications/')
+  const submit = page.getByRole('button', { name: 'ΑΠΟΣΤΟΛΗ ΑΙΤΗΜΑΤΟΣ' })
+  await expect(submit).toBeVisible({ timeout: 30_000 })
+  // Grey but tappable (aria-disabled); the tap names all four missing things.
+  await submit.click({ force: true })
+  const missing = page.getByRole('alert').filter({ hasText: 'Για να σταλεί, λείπει' })
+  await expect(missing).toContainText('Αποδοχή των όρων')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await scrollSettled(page)
+  expect(await isTappable(submit)).toBe(true)
+  expect(await isTappable(missing.getByRole('button', { name: 'Email' }))).toBe(true)
+  expect(await isTappable(page.getByText('Συμπεριέλαβε το περιβάλλον της ζημιάς'))).toBe(true)
+})
+
 test('The mobile field and its country picker fit a phone screen', async ({ page }) => {
   await seedDraft(page, { category: 'meriki-vafi', description: 'Γρατζουνιά στην πόρτα', brand: 'Fiat', model: 'Punto', modelYear: '2015', owner: 'guest' }, '/car-specifications/')
   await page.locator('#guest-email').fill(`e2e-mobile-phone-${Date.now()}@test.com`)
