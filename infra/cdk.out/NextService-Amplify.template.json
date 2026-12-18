@@ -878,6 +878,16 @@
        "Effect": "Allow",
        "Resource": "arn:aws:sns:eu-central-1:766671488262:*",
        "Sid": "SNSPublish"
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "BulkGateSecret88ACA671"
+       }
       }
      ],
      "Version": "2012-10-17"
@@ -891,6 +901,19 @@
    },
    "Metadata": {
     "aws:cdk:path": "NextService-Amplify/AmplifyRole/DefaultPolicy/Resource"
+   }
+  },
+  "BulkGateSecret88ACA671": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "Description": "BulkGate SMS API credentials, typed in by hand; read by the Amplify SSR role",
+    "GenerateSecretString": {},
+    "Name": "nextservice/bulkgate"
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "NextService-Amplify/BulkGateSecret/Resource"
    }
   },
   "NextServiceApp": {
@@ -1076,7 +1099,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/z2NzU7DMBCEn6V3Z4EGCa5NJE5IROkDRFvHSd34J/KuqSLL747iAqdvdkczc4Tj6zs8H/BOlRyXyugLpDOjXATeaUgG7WVESB/RSdbeiXZyfzoLjRZS743a34WdN1pu+/lQWRg/E3z6uVesXKmgekAixQSnHYJqaKJcFDdISqBdjZ42SO3kTuu6VzUBnbzmXFYU+RikEiV7Zpy1m4WMxN4O4dck6IL/1qMKoi3Of6qd3FfkNXIW3cZX755qeKnh7XAjrasQHWuroH/wBxldXCkdAQAA"
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/z2OzW6DMBCEnyV3s21DpfYakHqqVAQPgDZmIQ7+QV67EUJ+9wrT9jTf7GhHc4bz6zs8n/DBhRzmQqsrbF1AOQt8cL9pNNcBYfuIVgblrKhH+8dJKDSwtU7Tfs7aOK3kutuDktBuYvh0U0uBbK7gskdmCgyXXQSXUEU5U6iQSTBJT4ENWpzIw9ZlvzcelASaRatxha0e7WVZ9qjyaOUtpbyD2EUvSeT2LuCk7CRk5OBM739Dhsa7bzWQF3VO/r/q0X7FsMSQRLOGm7NPJbyU8Ha6s1KFjzYoQ9Ae+gNS5Ix6PwEAAA=="
    },
    "Metadata": {
     "aws:cdk:path": "NextService-Amplify/CDKMetadata/Default"
