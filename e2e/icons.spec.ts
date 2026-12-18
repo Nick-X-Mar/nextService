@@ -30,7 +30,7 @@ function iconsInCode(): Map<string, string> {
     // <Icon name="x" />, and every quoted name inside name={cond ? 'a' : 'b'}
     for (const m of code.matchAll(/<Icon\b[\s\S]*?\bname=(\{[^}]*\}|"[^"]*")/g)) {
       for (const q of m[1].matchAll(/['"`]([a-z0-9_]+)['"`]/g)) {
-        if (!['credit', 'expired', 'open', 'primary', 'appointment'].includes(q[1])) add(q[1], file)
+        if (!['credit', 'expired', 'open', 'primary', 'appointment', 'left'].includes(q[1])) add(q[1], file)
       }
     }
     // <span className="material-symbols-outlined">x</span>
