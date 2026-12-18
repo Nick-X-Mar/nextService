@@ -204,3 +204,34 @@ test.describe('Old URLs Google knows keep working', () => {
     })
   }
 })
+
+/**
+ * nextservice.gr itself only sends people on to www, as Pointer's old WordPress
+ * did before the bare domain moved to Amplify (`apexRedirect` in middleware.ts).
+ * The name asked for is the Host header, so these send it by hand.
+ */
+test.describe('The bare domain', () => {
+  const apex = { host: 'nextservice.gr' }
+
+  test('sends every address to the same one on www, query kept', async ({ request }) => {
+    for (const path of ['/', '/kostos/?utm_source=x&a=1', '/login/', '/api/hot-deals/']) {
+      const res = await request.get(path, { headers: apex, maxRedirects: 0 })
+      expect(res.status(), path).toBe(308)
+      expect(res.headers()['location'], path).toBe(`https://www.nextservice.gr${path}`)
+    }
+  })
+
+  test("hands Let's Encrypt's token requests to the mail server, whose certificate names it", async ({ request }) => {
+    const path = '/.well-known/acme-challenge/Ab-12_cd'
+    const res = await request.get(path, { headers: apex, maxRedirects: 0 })
+    expect(res.status()).toBe(302)
+    expect(res.headers()['location']).toBe(`http://mail.nextservice.gr${path}`)
+  })
+
+  test('leaves www alone, its tokens included', async ({ request }) => {
+    const www = { host: 'www.nextservice.gr' }
+    expect((await request.get('/', { headers: www, maxRedirects: 0 })).status()).toBe(200)
+    const token = await request.get('/.well-known/acme-challenge/Ab-12_cd', { headers: www, maxRedirects: 0 })
+    expect(token.status()).toBe(404)
+  })
+})

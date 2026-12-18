@@ -134,8 +134,40 @@ function isPagePost(request: NextRequest): boolean {
     && !request.nextUrl.pathname.startsWith('/api/')
 }
 
+/**
+ * The bare domain only sends people on to www, path and query kept, as Pointer's
+ * old WordPress did before the apex moved to Amplify. Next's own redirects run
+ * first, so an old URL may take one more hop there before this one.
+ *
+ * Mail is still hosted at Pointer, and Plesk's Let's Encrypt certificate for
+ * mail/webmail also names the bare domain. Plesk serves every ACME token from
+ * one shared folder on any name that reaches the server, and Let's Encrypt
+ * follows redirects, so a token asked of the bare domain is sent to the mail
+ * server: the certificate keeps renewing by itself. Only the bare domain's
+ * tokens go there; www's stay ours.
+ */
+const APEX_HOST = 'nextservice.gr'
+const CANONICAL_ORIGIN = 'https://www.nextservice.gr'
+const MAIL_SERVER_ORIGIN = 'http://mail.nextservice.gr'
+const ACME_CHALLENGE = '/.well-known/acme-challenge/'
+
+function apexRedirect(request: NextRequest): NextResponse | null {
+  // The Host header, as the matcher reads it: `next dev` builds the request's
+  // URL from its own hostname (localhost) whatever name was asked for.
+  const host = (request.headers.get('host') ?? request.nextUrl.host).split(':')[0].toLowerCase()
+  if (host !== APEX_HOST) return null
+  const { pathname, search } = request.nextUrl
+  if (pathname.startsWith(ACME_CHALLENGE)) {
+    return NextResponse.redirect(`${MAIL_SERVER_ORIGIN}${pathname}`, 302)
+  }
+  return NextResponse.redirect(`${CANONICAL_ORIGIN}${pathname}${search}`, 308)
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  const toCanonicalHost = apexRedirect(request)
+  if (toCanonicalHost) return toCanonicalHost
 
   if (isPagePost(request)) {
     return new NextResponse(null, { status: 404 })
@@ -346,5 +378,7 @@ export const config = {
       source: '/((?!api/|_next/).*)',
       has: [{ type: 'header', key: 'content-type', value: '(multipart/form-data|application/x-www-form-urlencoded).*' }],
     },
+    // Everything asked of the bare domain (see apexRedirect).
+    { source: '/:path*', has: [{ type: 'host', value: 'nextservice\\.gr' }] },
   ],
 }
