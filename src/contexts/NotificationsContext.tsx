@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/useToast'
 import { useAttention, type AttentionKey } from '@/hooks/useAttention'
 import { getCategoryText } from '@/utils/categoryLabels'
 import { ServiceRequestStatus } from '@/types/statuses'
+import { pollWhileVisible } from '@/lib/pollWhileVisible'
 import {
   EMPTY_SUMMARY,
   MARKET_SNAPSHOT_MARGIN_MS,
@@ -174,15 +175,13 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     }
 
     load()
-    const id = setInterval(load, POLL_INTERVAL_MS)
-    // Someone returning to the tab expects a current count straight away.
-    const onFocus = () => load()
-    window.addEventListener('focus', onFocus)
+    // Only while the site is in front; someone returning to it gets a current
+    // count straight away.
+    const stopPolling = pollWhileVisible(load, POLL_INTERVAL_MS)
 
     return () => {
       cancelled = true
-      clearInterval(id)
-      window.removeEventListener('focus', onFocus)
+      stopPolling()
     }
   }, [enabled, tick, mergeMarket])
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { pollWhileVisible } from '@/lib/pollWhileVisible'
 
 interface ApiKeyHealth {
   apiId: string | null
@@ -32,10 +33,10 @@ export default function SystemHealthBanner() {
     }
 
     fetchHealth()
-    const id = setInterval(fetchHealth, POLL_INTERVAL_MS)
+    const stopPolling = pollWhileVisible(fetchHealth, POLL_INTERVAL_MS)
     return () => {
       cancelled = true
-      clearInterval(id)
+      stopPolling()
     }
   }, [])
 

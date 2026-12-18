@@ -141,7 +141,8 @@ test('The Νέα Αιτήματα badge only drops for requests it actually coun
   await page.goto(`/garage-dashboard/${garage.id}/chats/`)
   const badge = page.locator('aside [aria-label$="αιτήματα σε αναμονή προσφοράς"]')
   await expect(badge).toBeVisible({ timeout: 30_000 })
-  const count = async () => Number(((await badge.getAttribute('aria-label')) ?? '').split(' ')[0])
+  // "N αιτήματα σε αναμονή…", or "Ήρθαν νέα: N αιτήματα…" once one arrives.
+  const count = async () => Number(((await badge.getAttribute('aria-label')) ?? '').match(/\d+/)?.[0])
   const start = await count()
 
   // Every status change in the market reaches every garage. These two were
@@ -157,4 +158,29 @@ test('The Νέα Αιτήματα badge only drops for requests it actually coun
   await expect.poll(count, { timeout: 10_000 }).toBe(start + 1)
   await publishRequestUpdate(fresh, 'appointment')
   await expect.poll(count, { timeout: 10_000 }).toBe(start)
+})
+
+test('A page in the background stops polling, and asks at once when it comes back', async ({ page, request }) => {
+  // Tabs left open all day polled every 30s for nobody: in December 2026 the
+  // summary alone was 78% of all API calls.
+  const garage = await newGarage(request, { prefix: 'hidden' })
+  await signInGarage(page, garage)
+  let polls = 0
+  page.on('request', (r) => { if (r.url().includes('/api/notifications/summary/')) polls++ })
+  await page.goto(`/garage-dashboard/${garage.id}/chats/`)
+  await expect.poll(() => polls, { timeout: 30_000 }).toBeGreaterThan(0)
+
+  const setVisibility = (state: 'visible' | 'hidden') => page.evaluate((s) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, state)
+
+  await setVisibility('hidden')
+  const whileHidden = polls
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.waitForTimeout(1_500)
+  expect(polls).toBe(whileHidden)
+
+  await setVisibility('visible')
+  await expect.poll(() => polls, { timeout: 5_000 }).toBe(whileHidden + 1)
 })

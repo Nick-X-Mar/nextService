@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { styles } from '@/styles/styles'
+import { pollWhileVisible } from '@/lib/pollWhileVisible'
 
 interface AdminAlerts {
   pendingGarages: number
@@ -48,10 +49,10 @@ export default function AdminAlertsBanner() {
     }
 
     load()
-    const id = setInterval(load, POLL_INTERVAL_MS)
+    const stopPolling = pollWhileVisible(load, POLL_INTERVAL_MS)
     return () => {
       cancelled = true
-      clearInterval(id)
+      stopPolling()
     }
   }, [])
 

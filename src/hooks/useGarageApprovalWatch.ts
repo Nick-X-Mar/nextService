@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { pollWhileVisible } from '@/lib/pollWhileVisible'
 
 const POLL_INTERVAL_MS = 30000
 
@@ -43,22 +44,7 @@ export function useGarageApprovalWatch(enabled: boolean, onApproved?: () => void
 
   useEffect(() => {
     if (!enabled || !garageId) return
-
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') check(false)
-    }, POLL_INTERVAL_MS)
-
-    const recheck = () => {
-      if (document.visibilityState === 'visible') check(false)
-    }
-    document.addEventListener('visibilitychange', recheck)
-    window.addEventListener('focus', recheck)
-
-    return () => {
-      clearInterval(interval)
-      document.removeEventListener('visibilitychange', recheck)
-      window.removeEventListener('focus', recheck)
-    }
+    return pollWhileVisible(() => check(false), POLL_INTERVAL_MS)
   }, [enabled, garageId, check])
 
   return { checkNow, isChecking }

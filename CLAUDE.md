@@ -114,7 +114,7 @@ SEO: the old WordPress site's 76 sitemap URLs are each served as is or 308'd in 
 - **Every photo opens in `PhotoViewer`** (`src/components/PhotoViewer.tsx`): over the page, swipe/drag or arrows and ←/→ between photos, pinch or double tap to zoom (garages read the πλαίσιο off the άδεια). Never link a photo with `target="_blank"`. It renders into `<body>` and stops clicks at its root, so it can open from inside a clickable card.
 - `src/contexts/AuthContext.tsx` — auth state (client vs garage), persisted to localStorage
 - `src/contexts/UserContext.tsx` — user-level state
-- `src/contexts/NotificationsContext.tsx` — the one poller (30s) for unread counts + alerts, plus the garage's live new-request bell
+- `src/contexts/NotificationsContext.tsx` — the one poller (30s) for unread counts + alerts, plus the garage's live new-request bell. Every poller runs only while the page is in front and asks at once when it comes back (`pollWhileVisible()`, `src/lib/pollWhileVisible.ts`); a background tab asks nothing
 - `src/lib/tables.ts` — `TABLES`, every DynamoDB table name declared once. Never write a table name as a string literal (app, scripts and E2E helpers all import it). `TABLE_PREFIX` prefixes every name, for a second isolated set of tables on one endpoint; CDK does not provision it, so it stays unset in AWS (the region separates the stages).
 - `src/utils/dynamoService.ts` — DynamoDB client factory (local endpoint vs explicit creds vs `.aws/` profile vs IAM role)
 - `src/utils/ensure*Table.ts` — create the newer tables in DynamoDB Local (in AWS they are CDK-owned and these only describe them)

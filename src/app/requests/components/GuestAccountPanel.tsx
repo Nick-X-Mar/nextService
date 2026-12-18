@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/useToast'
 import { styles } from '@/styles/styles'
 import { MIN_PASSWORD_LENGTH } from '@/utils/passwordPolicy'
 import { MERGED_EMAIL_KEY } from '@/app/confirm-account/mergedEmailKey'
+import { pollWhileVisible } from '@/lib/pollWhileVisible'
 
 /**
  * The requests page as seen by a guest — a session whose Clients row has no
@@ -188,17 +189,7 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
   // Poll while waiting, visible tabs only, and immediately on return to the tab.
   useEffect(() => {
     if (phase !== 'waiting') return
-    const tick = () => {
-      if (document.visibilityState === 'visible') checkRef.current()
-    }
-    const interval = setInterval(tick, POLL_INTERVAL_MS)
-    document.addEventListener('visibilitychange', tick)
-    window.addEventListener('focus', tick)
-    return () => {
-      clearInterval(interval)
-      document.removeEventListener('visibilitychange', tick)
-      window.removeEventListener('focus', tick)
-    }
+    return pollWhileVisible(() => checkRef.current(), POLL_INTERVAL_MS)
   }, [phase])
 
   const openMerge = (email: string, taken: boolean) => {
