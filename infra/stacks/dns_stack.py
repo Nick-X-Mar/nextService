@@ -14,10 +14,11 @@ What lives in the zone:
   - Both stages send through SES as nextservice.gr, so each region's Easy DKIM
     CNAMEs are here — staging's and production's. They never change for the
     life of an identity (SES rotates the keys behind them).
-  - www is served by Amplify (production) since 2026-11-02: Amplify owns its
-    record and its certificate's validation CNAME, so neither is declared
-    here. The apex still points at Pointer, whose WordPress 301s every path
-    to www — mail clients may be set up with the bare domain as their server.
+  - www (since 2026-11-02) and the bare domain are served by Amplify
+    (production): Amplify owns their records and its certificate's
+    validation CNAMEs, so none is declared here. The bare domain only
+    redirects to www (`apexRedirect` in src/middleware.ts); Pointer's old
+    WordPress, which did that before, is no longer reached.
 
 Deployed with the production stage only, so a bare `cdk deploy --all` (which
 targets staging) can never touch live DNS. One zone serves both stages.
@@ -122,13 +123,17 @@ class DnsStack(Stack):
                                   priority=0, weight=0, port=port,
                                   host_name=f"mail.{DOMAIN}")])
 
-        # ── Website (old WordPress at Pointer until the cutover) ──
-        # The bare domain moves to Amplify like www did: RETAIN keeps the record
-        # in the zone until Amplify replaces it, and it has to be deployed
-        # before the record leaves this stack (CloudFormation deletes with the
-        # policy of the template it is leaving).
-        apex = a("ApexA", None, POINTER_HOST_IP, ttl=CUTOVER_TTL)
-        apex.apply_removal_policy(RemovalPolicy.RETAIN)
+        # ── Website (Amplify; Pointer's old WordPress before) ──
+        # The bare domain moved to Amplify like www did: RETAIN keeps the record
+        # in the zone until Amplify replaces it, and it had to be deployed
+        # before the record left this stack (CloudFormation deletes with the
+        # policy of the template it is leaving). A rollback that brings it back
+        # drops "" from `domain_prefixes` in the same change.
+        if "" not in amplify_prefixes:
+            apex = a("ApexA", None, POINTER_HOST_IP, ttl=CUTOVER_TTL)
+            apex.apply_removal_policy(RemovalPolicy.RETAIN)
+            # FTP to the old site's hosting, named after the bare domain.
+            cname("FtpCname", "ftp", DOMAIN)
         # www moves to Amplify at the cutover (`domain_prefixes` in app.py).
         # Amplify then writes the record itself, so it leaves this stack —
         # RETAIN keeps it in the zone until Amplify replaces it, instead of
@@ -137,7 +142,6 @@ class DnsStack(Stack):
             www = route53.CnameRecord(self, "WwwCname", zone=zone, record_name="www",
                                       domain_name=DOMAIN, ttl=CUTOVER_TTL)
             www.apply_removal_policy(RemovalPolicy.RETAIN)
-        cname("FtpCname", "ftp", DOMAIN)
         a("Ipv4A", "ipv4", POINTER_HOST_IP)
         # Plesk's vanity name-server hostnames. Nothing delegates to them, but
         # they resolved before, so they still do.

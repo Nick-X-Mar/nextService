@@ -94,9 +94,11 @@ AUTH_SECRETS_NAME = "nextservice/auth-secrets"
 #                 Amplify, which issues the certificate and writes the name's
 #                 record in the Route 53 zone; the DNS stack then drops its own
 #                 record for it. THE CUTOVER: add "www" here and set site_url to
-#                 https://www.nextservice.gr in the same change. The apex stays
-#                 on Pointer for now: its WordPress 301s every path to www, and
-#                 mail clients may be set up with the bare domain as server.
+#                 https://www.nextservice.gr in the same change. The apex ("")
+#                 followed so Pointer's old WordPress could go: the app's
+#                 middleware sends it on to www (`apexRedirect`). The DNS
+#                 stack's apex record had to be deployed with RETAIN before ""
+#                 was added, or its removal would have deleted the live record.
 #   secrets_generation — raise it to replace the stage's JWT_SECRET,
 #                 ADMIN_JWT_SECRET and REALTIME_JWT_SECRET with new random values
 #                 on the next deploy (stacks/secret_rotation.py). The next
@@ -119,7 +121,7 @@ STAGES = {
         "site_url": "https://www.nextservice.gr",
         "amplify_role_name": "nextservice-amplify-role-production",
         "manage_ses_identity": True,
-        "domain_prefixes": ["www"],
+        "domain_prefixes": ["www", ""],
         "secrets_generation": 1,
     },
 }
