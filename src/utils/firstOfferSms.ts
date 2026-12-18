@@ -1,7 +1,8 @@
 import { QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { dynamoDB } from '@/utils/dynamoService'
 import { log } from '@/utils/logger'
-import { firstOfferSmsText, sendSms } from '@/utils/smsService'
+import { sendSms } from '@/utils/smsService'
+import { firstOfferSmsText } from '@/utils/smsText'
 import { TABLES } from '@/lib/tables'
 
 /**

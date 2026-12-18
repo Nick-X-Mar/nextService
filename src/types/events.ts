@@ -81,8 +81,12 @@ export const EventName = {
   ClientViewedGarageProfile: 'client_viewed_garage_profile',
 
   // Phase H+ — SMS (src/utils/smsService.ts): one row per attempt, with
-  // metadata { kind, outcome, reason?, errorType? } and never the number.
+  // metadata { kind, outcome, reason?, errorType?, smsId?, parts? } and never
+  // the number. BulkGate's word on whether it arrived is a row of its own,
+  // joined on smsId (api/webhooks/bulkgate).
   SmsSent: 'sms_sent',
+  SmsDeliveryReported: 'sms_delivery_reported',
+  SmsCreditDropped: 'sms_credit_dropped',
 
   // Phase I — Admin tools
   // Fired when an admin sends a test email to verify the SES events
@@ -131,6 +135,7 @@ export const EmailTemplate = {
   NewChatMessage: 'new_chat_message',
   AdminNewGarageValidation: 'admin_new_garage_validation',
   AdminNewRequest: 'admin_new_request',
+  AdminSmsCredit: 'admin_sms_credit',
   PasswordReset: 'password_reset',
   PaymentConfirmationClient: 'payment_confirmation_client',
   CancellationConfirmationClient: 'cancellation_confirmation_client',

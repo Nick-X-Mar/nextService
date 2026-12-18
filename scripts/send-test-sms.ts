@@ -5,7 +5,7 @@
  * outcome, never the secret; the number only by its last three digits.
  *
  * Dry run by default (reads the secret, sends nothing); pass --send to send.
- * Costs about 0.07€ of BulkGate credit per run.
+ * Costs one credit, about 0.03€.
  *
  * Usage (credentials from the project-local .aws/ folder; staging by default,
  * REGION=eu-south-1 for production):
@@ -19,8 +19,10 @@ import path from 'path'
 import {
   BULKGATE_SECRET_NAME,
   SMS_SENDER,
+  getBulkGateCredit,
   parseBulkGateSecret,
   sendBulkGateSms,
+  smsParts,
   toBulkGateNumber,
 } from '../src/lib/bulkgate'
 
@@ -56,12 +58,13 @@ async function main() {
   }
   const masked = `…${number.slice(-3)}`
   console.log(`${REGION}: application ${secret.applicationId}, test recipient ${masked}, sender ${SMS_SENDER}`)
+  console.log(`Credit left: ${await getBulkGateCredit(secret) ?? 'unknown'}`)
   if (!SEND) {
     console.log('Dry run: nothing sent. Pass --send to send one SMS.')
     return
   }
 
-  const text = `NextService: Δοκιμαστικό SMS (${REGION}). Αν το διαβάζεις, τα SMS δουλεύουν! https://www.nextservice.gr/`
+  const text = `Δοκιμαστικό SMS από το NextService (${REGION}). Όλα καλά!`
   const result = await sendBulkGateSms(secret, {
     number,
     text,
@@ -69,9 +72,7 @@ async function main() {
     tag: 'test',
   })
   if (result.ok) {
-    const cost = result.price !== undefined ? `, price ${result.price}` : ''
-    const left = result.credit !== undefined ? `, credit left ${result.credit}` : ''
-    console.log(`Sent to ${masked}: sms_id ${result.smsId}${cost}${left}`)
+    console.log(`Taken for ${masked}: sms_id ${result.smsId}, ${smsParts(text)} part(s)`)
   } else {
     console.log(`Not sent: ${result.type}${result.code ? ` (${result.code})` : ''}: ${result.message}`)
     process.exitCode = 1

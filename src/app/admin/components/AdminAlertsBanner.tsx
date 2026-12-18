@@ -5,12 +5,15 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { styles } from '@/styles/styles'
 import { pollWhileVisible } from '@/lib/pollWhileVisible'
+import type { SmsCredit } from '@/lib/sms-credit'
 
 interface AdminAlerts {
   pendingGarages: number
   failedPayments: number
   openErrorGroups: number
   declaredSettlements: number
+  /** Null while there is enough of it. */
+  smsCredit: SmsCredit | null
 }
 
 // Slower than the app-side poll: none of these change minute to minute, and the
@@ -31,7 +34,8 @@ export default function AdminAlertsBanner() {
   // The dashboard already leads with these as cards and repeats the approvals
   // count as a sidebar badge. A third copy in a banner directly above them is
   // noise, and noise is what teaches people to scroll past the banner on the
-  // pages where it is the only signal.
+  // pages where it is the only signal. The SMS credit has no card there, so it
+  // is the one thing the banner still says.
   const isDashboard = pathname === '/admin/dashboard' || pathname === '/admin/dashboard/'
 
   useEffect(() => {
@@ -56,9 +60,9 @@ export default function AdminAlertsBanner() {
     }
   }, [])
 
-  if (!alerts || isDashboard) return null
+  if (!alerts) return null
 
-  const items: Array<{ href: string; label: string; count: number; tone: string }> = [
+  const counts: Array<{ href: string; label: string; count: number; tone: string }> = [
     {
       href: '/admin/garages/?tab=pending',
       label: alerts.pendingGarages === 1 ? 'συνεργείο περιμένει έγκριση' : 'συνεργεία περιμένουν έγκριση',
@@ -83,7 +87,19 @@ export default function AdminAlertsBanner() {
       count: alerts.openErrorGroups,
       tone: 'bg-error-container/40 text-error',
     },
-  ].filter((item) => item.count > 0)
+  ]
+  const items: Array<{ href: string; label: string; count: number | string; tone: string }> = isDashboard
+    ? []
+    : counts.filter((item) => item.count > 0)
+  if (alerts.smsCredit) {
+    const { level, eur } = alerts.smsCredit
+    items.push({
+      href: '/admin/sms/',
+      label: level === 'empty' ? 'τελείωσε το υπόλοιπο για SMS' : 'υπόλοιπο για SMS, τελειώνει',
+      count: `${eur.toFixed(2).replace('.', ',')}€`,
+      tone: level === 'low' ? 'bg-primary/10 text-primary' : 'bg-error-container/40 text-error',
+    })
+  }
 
   if (items.length === 0) return null
 

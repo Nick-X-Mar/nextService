@@ -10,6 +10,7 @@ const navItems = [
   { icon: 'local_offer', label: 'Hot Deals', href: '/admin/hot-deals' },
   { icon: 'article', label: 'Content', href: '/admin/content' },
   { icon: 'mail', label: 'Emails', href: '/admin/emails' },
+  { icon: 'chat', label: 'SMS', href: '/admin/sms' },
   { icon: 'error', label: 'Errors', href: '/admin/errors' },
   { icon: 'people', label: 'Clients', href: '/admin/users' },
   { icon: 'garage', label: 'Garages', href: '/admin/garages', badgeKey: 'pendingGarages' as const },

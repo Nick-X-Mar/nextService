@@ -584,6 +584,31 @@ export const EMAIL_DEFINITIONS: EmailDefinition[] = [
     },
     ctaUrl: (v) => link(`/admin/requests/${encodeURIComponent(v.requestId || '')}/`),
   },
+  {
+    name: EmailTemplate.AdminSmsCredit,
+    label: 'Τελειώνει το υπόλοιπο για SMS',
+    audience: 'admin',
+    trigger:
+      'Όταν το υπόλοιπο στο BulkGate πέσει κάτω από 5€, κάτω από 1€ και όταν δεν φτάνει ούτε για ένα SMS. Μία φορά για κάθε όριο, στο email του admin (ADMIN_EMAIL). Μετά από φόρτιση μετράει από την αρχή.',
+    sentBy: 'app',
+    variables: [
+      field('state', 'κατάσταση', 'Τι έγινε με το υπόλοιπο', 'έπεσε κάτω από 5€'),
+      field('balance', 'υπόλοιπο', 'Υπόλοιπο σε ευρώ', '4,95€'),
+      field('smsLeft', 'SMS', 'Για πόσα SMS φτάνει', '150'),
+    ],
+    example: { state: 'έπεσε κάτω από 5€', balance: '4,95€', smsLeft: '150' },
+    copy: {
+      subject: '[Admin] Το υπόλοιπο για SMS {κατάσταση}',
+      heading: 'Το υπόλοιπο για SMS {κατάσταση}',
+      body:
+        '**Υπόλοιπο:** {υπόλοιπο}\n\n' +
+        '**Φτάνει για περίπου:** {SMS} SMS\n\n' +
+        'Χωρίς υπόλοιπο οι πελάτες δεν παίρνουν SMS για την πρώτη προσφορά, μόνο email και ειδοποίηση. Η φόρτιση γίνεται στο portal.bulkgate.com, στο Top up credit.',
+      ctaLabel: 'Τα SMS στο admin',
+      note: '',
+    },
+    ctaUrl: () => link('/admin/sms/'),
+  },
 ]
 
 const BY_NAME = new Map(EMAIL_DEFINITIONS.map((d) => [d.name, d]))

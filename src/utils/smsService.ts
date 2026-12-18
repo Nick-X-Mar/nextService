@@ -1,18 +1,11 @@
-import { GetSecretValueCommand, SecretsManagerClient } from '@aws-sdk/client-secrets-manager'
-import { retryAfterFreeze } from '@/utils/awsFreezeRetry'
+import { loadBulkGateSecret } from '@/utils/bulkgateSecret'
 import { isNotificationsEnabled } from '@/utils/emailService'
 import { logEvent } from '@/utils/eventLogger'
 import { log } from '@/utils/logger'
-import { SITE_URL, STAGE } from '@/lib/site-url'
+import { refreshSmsCredit } from '@/utils/smsCredit'
+import { STAGE } from '@/lib/site-url'
 import { EventName } from '@/types/events'
-import {
-  BULKGATE_SECRET_NAME,
-  RECIPIENT_ERRORS,
-  parseBulkGateSecret,
-  sendBulkGateSms,
-  toBulkGateNumber,
-  type BulkGateSecret,
-} from '@/lib/bulkgate'
+import { RECIPIENT_ERRORS, sendBulkGateSms, smsParts, toBulkGateNumber } from '@/lib/bulkgate'
 
 /**
  * SMS, through BulkGate (src/lib/bulkgate.ts). Like sendEmail it never throws,
@@ -25,7 +18,8 @@ import {
  *  - a local server, or NOTIFICATIONS_ENABLED off: nobody.
  *
  * Every attempt is an `sms_sent` row in EventLogs with its outcome (`sent`,
- * `skipped` and why, `failed` and BulkGate's error), never the number.
+ * `skipped` and why, `failed` and BulkGate's error), never the number. Whether
+ * it arrived comes later, from BulkGate (api/webhooks/bulkgate).
  */
 
 export type SmsKind = 'first_offer'
@@ -43,44 +37,11 @@ export interface SmsInput {
   requestId?: string
 }
 
-/** The text of the SMS a client gets when the first offer on a request arrives. */
-export function firstOfferSmsText(requestId: string): string {
-  return `NextService: Ήρθε η πρώτη προσφορά για το αίτημά σου! Δες την: ${SITE_URL}/r/${requestId}/`
-}
-
-// The credentials are read at run time, so a new token works without a
-// rebuild; an instance keeps them for a while rather than ask on every SMS.
-const SECRET_TTL_MS = 10 * 60_000
-const SECRET_RETRY_MS = 60_000
-
-let secretsClient: SecretsManagerClient | null = null
-let cachedSecret: { secret: BulkGateSecret | null; until: number } | null = null
-
-async function loadSecret(): Promise<BulkGateSecret | null> {
-  if (cachedSecret && Date.now() < cachedSecret.until) return cachedSecret.secret
-  let secret: BulkGateSecret | null = null
-  let ttl = SECRET_TTL_MS
-  try {
-    secretsClient ??= retryAfterFreeze(new SecretsManagerClient({
-      region: process.env.REGION || process.env.AWS_REGION || 'eu-central-1',
-    }))
-    const res = await secretsClient.send(new GetSecretValueCommand({ SecretId: BULKGATE_SECRET_NAME }))
-    secret = parseBulkGateSecret(res.SecretString)
-    if (!secret) log.warn('The BulkGate secret is not filled in yet: no SMS is sent', { secret: BULKGATE_SECRET_NAME })
-  } catch (error) {
-    ttl = SECRET_RETRY_MS
-    const missing = error instanceof Error && error.name === 'ResourceNotFoundException'
-    if (missing) log.warn('There is no BulkGate secret in this region: no SMS is sent', { secret: BULKGATE_SECRET_NAME })
-    else log.error('Could not read the BulkGate secret', { secret: BULKGATE_SECRET_NAME, error })
-  }
-  cachedSecret = { secret, until: Date.now() + ttl }
-  return secret
-}
-
 export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
   let outcome: SmsOutcome = 'skipped'
   let reason: string | undefined
   let errorType: string | undefined
+  let smsId: string | undefined
 
   try {
     const number = input.to ? toBulkGateNumber(input.to) : null
@@ -88,7 +49,7 @@ export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
     else if (STAGE === 'local') reason = 'local'
     else if (!isNotificationsEnabled()) reason = 'notifications_off'
     else {
-      const secret = await loadSecret()
+      const secret = await loadBulkGateSecret()
       if (!secret) reason = 'not_configured'
       else if (STAGE === 'staging' && number !== toBulkGateNumber(secret.testRecipient ?? '')) reason = 'staging'
       else {
@@ -100,7 +61,8 @@ export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
         })
         if (result.ok) {
           outcome = 'sent'
-          log.info('SMS sent', { kind: input.kind, requestId: input.requestId, smsId: result.smsId, price: result.price })
+          smsId = result.smsId
+          log.info('SMS sent', { kind: input.kind, requestId: input.requestId, smsId: result.smsId })
         } else {
           outcome = 'failed'
           errorType = result.type
@@ -130,7 +92,11 @@ export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
       outcome,
       ...(reason ? { reason } : {}),
       ...(errorType ? { errorType } : {}),
+      // What BulkGate's delivery report names it by, and what it is charged as.
+      ...(smsId ? { smsId, parts: smsParts(input.text) } : {}),
     },
   })
+  // Sending is what spends the credit: see whether it just ran low.
+  if (outcome === 'sent') await refreshSmsCredit()
   return outcome
 }

@@ -6,6 +6,8 @@ import { withMetrics } from '@/utils/withMetrics'
 import { createTtlCache } from '@/utils/ttlCache'
 import { ensurePaymentsTable } from '@/utils/ensurePaymentTables'
 import { ensureGarageSettlementsTable } from '@/utils/ensureLedgerTables'
+import { smsCredit } from '@/utils/smsCredit'
+import type { SmsCredit } from '@/lib/sms-credit'
 import { TABLES } from '@/lib/tables'
 
 /**
@@ -26,6 +28,8 @@ interface AdminAlerts {
   openErrorGroups: number
   /** Payments garages declared that nobody has checked against the bank. */
   declaredSettlements: number
+  /** What is left for SMS, while it is running low; null otherwise. */
+  smsCredit: SmsCredit | null
 }
 
 const cache = createTtlCache<AdminAlerts>(60_000)
@@ -34,7 +38,7 @@ async function compute(): Promise<AdminAlerts> {
   const paymentsTable = TABLES.Payments
   const errorsTable = TABLES.ErrorResolutions
 
-  const [garages, payments, errors, settlements] = await Promise.all([
+  const [garages, payments, errors, settlements, credit] = await Promise.all([
     dynamoDB.send(new ScanCommand({
       TableName: TABLES.Garages,
       FilterExpression: 'attribute_not_exists(isActive) OR isActive = :false',
@@ -70,6 +74,8 @@ async function compute(): Promise<AdminAlerts> {
         Select: 'COUNT',
       })))
       .catch(() => ({ Count: 0 })),
+
+    smsCredit(),
   ])
 
   return {
@@ -77,6 +83,7 @@ async function compute(): Promise<AdminAlerts> {
     failedPayments: payments.Count ?? 0,
     openErrorGroups: errors.Count ?? 0,
     declaredSettlements: settlements.Count ?? 0,
+    smsCredit: credit && credit.level !== 'ok' ? credit : null,
   }
 }
 

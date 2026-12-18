@@ -20,7 +20,7 @@ export interface BulkGateMessage {
 }
 
 export type BulkGateResult =
-  | { ok: true; smsId: string; price?: number; credit?: number }
+  | { ok: true; smsId: string }
   | { ok: false; type: string; code?: number; message: string }
 
 /**
@@ -61,6 +61,7 @@ export function parseBulkGateSecret(raw: string | undefined): BulkGateSecret | n
 export const SMS_SENDER = 'NextService'
 
 const PATH = '/api/1.0/simple/transactional'
+const INFO_PATH = '/api/1.0/simple/info'
 const HOSTS = ['https://portal.bulkgate.com', 'https://backup1.bulkgate.com']
 const TIMEOUT_MS = 8_000
 
@@ -125,6 +126,30 @@ export async function sendBulkGateSms(
   return lastFailure
 }
 
+/**
+ * How many SMS a Unicode text is sent, and charged, as: one up to 70
+ * characters, then 67 to a part.
+ */
+export function smsParts(text: string): number {
+  return text.length <= 70 ? 1 : Math.ceil(text.length / 67)
+}
+
+/** The wallet's balance in credits, or null when BulkGate does not say. Never throws. */
+export async function getBulkGateCredit(credentials: BulkGateCredentials): Promise<number | null> {
+  try {
+    const response = await fetch(`${HOSTS[0]}${INFO_PATH}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ application_id: credentials.applicationId, application_token: credentials.applicationToken }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    const json = await response.json() as { data?: { credit?: unknown } }
+    return typeof json.data?.credit === 'number' ? json.data.credit : null
+  } catch {
+    return null
+  }
+}
+
 async function readResult(response: Response): Promise<BulkGateResult> {
   let json: Record<string, unknown>
   try {
@@ -134,12 +159,9 @@ async function readResult(response: Response): Promise<BulkGateResult> {
   }
   const data = json.data as Record<string, unknown> | undefined
   if (data && (data.status === 'accepted' || data.status === 'scheduled' || data.status === 'sent')) {
-    return {
-      ok: true,
-      smsId: String(data.sms_id ?? ''),
-      ...(typeof data.price === 'number' ? { price: data.price } : {}),
-      ...(typeof data.credit === 'number' ? { credit: data.credit } : {}),
-    }
+    // Its `price` and `credit` are 0 at this point, whatever is left: the
+    // price comes with the delivery report, the balance from getBulkGateCredit.
+    return { ok: true, smsId: String(data.sms_id ?? '') }
   }
   return {
     ok: false,

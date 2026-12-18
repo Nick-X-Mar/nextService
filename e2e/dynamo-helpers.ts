@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { athensDatePlus } from './d-helpers'
@@ -180,6 +181,14 @@ export async function deleteOffer(id: string): Promise<void> {
 /** Puts back a row `deleteOffer` removed. */
 export async function putOffer(item: Record<string, unknown>): Promise<void> {
   await client.send(new PutCommand({ TableName: TABLES.Offers, Item: item }))
+}
+
+/** An EventLogs row for something a local server never does, like an SMS that went out. */
+export async function putEvent(event: Record<string, unknown>): Promise<void> {
+  await client.send(new PutCommand({
+    TableName: TABLES.EventLogs,
+    Item: { actorType: 'system', timestamp: new Date().toISOString(), ...event, eventId: randomUUID() },
+  }))
 }
 
 /** The push endpoints a user's notifications go to (PushSubscriptions). */
