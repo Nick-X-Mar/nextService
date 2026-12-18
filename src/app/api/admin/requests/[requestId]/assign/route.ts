@@ -4,6 +4,7 @@ import { GetCommand } from '@aws-sdk/lib-dynamodb'
 import { OfferStatus, ServiceRequestStatus } from '@/types/statuses'
 import { logEvent } from '@/utils/eventLogger'
 import { sendEmail } from '@/utils/emailService'
+import { textClientAboutFirstOffer } from '@/utils/firstOfferSms'
 import { EventName, EmailTemplate } from '@/types/events'
 import { withMetrics } from '@/utils/withMetrics'
 import { invalidateUnread } from '@/utils/unreadCache'
@@ -140,14 +141,23 @@ async function _POST(
       metadata: { offerAmount: price, adminAssigned: true }
     })
 
-    // Send email to client (fire-and-forget)
-    void (async () => {
+    // Tell the client: by SMS if it is the request's first offer, and by email.
+    // Awaited: Amplify freezes the function once it responds, and a send left
+    // running may never go out.
+    await (async () => {
       try {
         if (!sr.clientId) return
         const clientRes = await dynamoDB.send(new GetCommand({
           TableName: TABLES.Clients,
           Key: { id: sr.clientId }
         }))
+        await textClientAboutFirstOffer({
+          requestId,
+          offerId,
+          clientId: sr.clientId,
+          garageId,
+          phone: clientRes.Item?.phoneNumber as string | undefined,
+        })
         const clientEmail = clientRes.Item?.email as string | undefined
         if (!clientEmail) return
 

@@ -80,6 +80,10 @@ export const EventName = {
   GarageViewedClientContact: 'garage_viewed_client_contact',
   ClientViewedGarageProfile: 'client_viewed_garage_profile',
 
+  // Phase H+ — SMS (src/utils/smsService.ts): one row per attempt, with
+  // metadata { kind, outcome, reason?, errorType? } and never the number.
+  SmsSent: 'sms_sent',
+
   // Phase I — Admin tools
   // Fired when an admin sends a test email to verify the SES events
   // pipeline end-to-end. Used by the admin dashboard's diagnostic poll

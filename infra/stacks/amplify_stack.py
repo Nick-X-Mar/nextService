@@ -10,6 +10,7 @@ from aws_cdk import (
     aws_amplify as amplify,
     aws_iam as iam,
     aws_lambda as lambda_,
+    aws_secretsmanager as secretsmanager,
     custom_resources as cr,
 )
 from constructs import Construct
@@ -346,6 +347,22 @@ class AmplifyStack(Stack):
                 f"arn:aws:sns:{self.region}:{self.account}:*",
             ],
         ))
+
+        # ── SMS (BulkGate) ─────────────────────────────────────
+        # The app reads the credentials at run time (src/utils/smsService.ts),
+        # so a new token works without a deploy or a build. CDK owns only the
+        # secret and the read grant; the value, {"applicationId",
+        # "applicationToken", "testRecipient"}, is typed in by hand with
+        # put-secret-value and never passes through CDK. Until then it holds a
+        # random placeholder, which the app takes as "not set up": no SMS.
+        # Retained, so that deleting the stack never takes the credentials.
+        bulkgate_secret = secretsmanager.Secret(
+            self, "BulkGateSecret",
+            secret_name="nextservice/bulkgate",
+            description="BulkGate SMS API credentials, typed in by hand; read by the Amplify SSR role",
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        bulkgate_secret.grant_read(self.amplify_role)
 
         # ── Amplify App (L1 CfnApp) ────────────────────────────
         github_token = SecretValue.secrets_manager(github_token_secret_name)

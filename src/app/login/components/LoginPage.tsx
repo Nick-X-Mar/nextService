@@ -51,9 +51,10 @@ export default function LoginPage() {
   const destinationFor = useCallback((type: 'client' | 'garage', userId: string): string => {
     const fallback = type === 'garage' ? `/garage-dashboard/${userId}/` : `/requests/${userId}/`
     if (!nextParam || !nextParam.startsWith('/') || nextParam.startsWith('//')) return fallback
+    // `/r/` is an SMS's short link to a request (src/app/r/[requestId]/route.ts).
     const allowed = type === 'garage'
       ? ['/garage-dashboard']
-      : ['/requests', '/profile']
+      : ['/requests', '/profile', '/r/']
     return allowed.some(prefix => nextParam.startsWith(prefix)) ? nextParam : fallback
   }, [nextParam])
 

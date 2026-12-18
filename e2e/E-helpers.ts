@@ -228,6 +228,18 @@ export async function emailsAbout(requestId: string, templateName: string): Prom
   return res.Items ?? []
 }
 
+/** EventLogs rows of one event about one request (an SMS is logged as `sms_sent`, locally `skipped`). */
+export async function eventsAbout(requestId: string, eventName: string): Promise<Record<string, unknown>[]> {
+  const res = await ddb.send(new QueryCommand({
+    TableName: TABLES.EventLogs,
+    IndexName: 'RequestTimelineIndex',
+    KeyConditionExpression: 'requestId = :r',
+    FilterExpression: 'eventName = :e',
+    ExpressionAttributeValues: { ':r': requestId, ':e': eventName },
+  }))
+  return res.Items ?? []
+}
+
 /** Moves an appointment's slot into the past (request and accepted offer) so it can be closed. */
 export async function ageAppointment(requestId: string, offerId: string, daysAgo = 2): Promise<string> {
   const date = athensDatePlus(-daysAgo)

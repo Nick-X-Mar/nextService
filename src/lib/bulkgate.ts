@@ -1,0 +1,150 @@
+/**
+ * BulkGate's HTTP API (https://www.bulkgate.com/en/docs/simple-api/simple-transactional/),
+ * one transactional SMS per call. No app imports, so a script can use it as is:
+ * src/utils/smsService.ts decides whether and to whom; this only sends.
+ */
+
+export interface BulkGateCredentials {
+  applicationId: string
+  applicationToken: string
+}
+
+export interface BulkGateMessage {
+  /** International format, digits only: 306912345678. */
+  number: string
+  text: string
+  /** The same key on a retry makes BulkGate drop the repeat. */
+  idempotencyKey: string
+  /** Shows in BulkGate's reports, e.g. "first_offer". */
+  tag?: string
+}
+
+export type BulkGateResult =
+  | { ok: true; smsId: string; price?: number; credit?: number }
+  | { ok: false; type: string; code?: number; message: string }
+
+/**
+ * The Secrets Manager secret holding the credentials, one per stage's region
+ * (CDK makes it in the Amplify stack; its value is typed in by hand):
+ * `{"applicationId": "…", "applicationToken": "…", "testRecipient": "+30…"}`.
+ * `testRecipient` is the admin's mobile: the only number staging texts, and
+ * the one scripts/send-test-sms.ts uses.
+ */
+export const BULKGATE_SECRET_NAME = 'nextservice/bulkgate'
+
+export interface BulkGateSecret extends BulkGateCredentials {
+  testRecipient?: string
+}
+
+/** The secret's JSON, or null while it still holds CDK's placeholder. */
+export function parseBulkGateSecret(raw: string | undefined): BulkGateSecret | null {
+  if (!raw) return null
+  let value: unknown
+  try {
+    value = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (!value || typeof value !== 'object') return null
+  const v = value as Record<string, unknown>
+  const applicationId = typeof v.applicationId === 'number' ? String(v.applicationId) : v.applicationId
+  if (typeof applicationId !== 'string' || !applicationId.trim()) return null
+  if (typeof v.applicationToken !== 'string' || !v.applicationToken.trim()) return null
+  return {
+    applicationId: applicationId.trim(),
+    applicationToken: v.applicationToken.trim(),
+    ...(typeof v.testRecipient === 'string' && v.testRecipient.trim() ? { testRecipient: v.testRecipient.trim() } : {}),
+  }
+}
+
+/** What every SMS is sent as: the name the phone shows instead of a number. */
+export const SMS_SENDER = 'NextService'
+
+const PATH = '/api/1.0/simple/transactional'
+const HOSTS = ['https://portal.bulkgate.com', 'https://backup1.bulkgate.com']
+const TIMEOUT_MS = 8_000
+
+/**
+ * Errors about the recipient, not about us: a number that cannot receive SMS,
+ * one that opted out at BulkGate, a repeat within 5 minutes.
+ */
+export const RECIPIENT_ERRORS = new Set([
+  'invalid_phone_number',
+  'blacklisted_number',
+  'duplicity_message',
+])
+
+/** E.164 as Clients/Garages store it ("+30 691…") to BulkGate's digits. */
+export function toBulkGateNumber(e164: string): string | null {
+  const digits = e164.replace(/[^\d]/g, '')
+  return digits.length >= 10 && digits.length <= 15 ? digits : null
+}
+
+/**
+ * Sends one SMS. Greek needs Unicode: 70 characters a part instead of 160
+ * (67 once split). Falls back to BulkGate's backup server when the main one
+ * cannot be reached, as its docs ask; the idempotency key keeps that from
+ * sending twice. Never throws.
+ */
+export async function sendBulkGateSms(
+  credentials: BulkGateCredentials,
+  message: BulkGateMessage,
+): Promise<BulkGateResult> {
+  const body = JSON.stringify({
+    application_id: credentials.applicationId,
+    application_token: credentials.applicationToken,
+    number: message.number,
+    text: message.text,
+    unicode: true,
+    sender_id: 'gText',
+    sender_id_value: SMS_SENDER,
+    duplicates_check: 'on',
+    ...(message.tag ? { tag: message.tag } : {}),
+  })
+
+  let lastFailure: BulkGateResult = { ok: false, type: 'unreachable', message: 'BulkGate was not reached' }
+  for (const host of HOSTS) {
+    let response: Response
+    try {
+      response = await fetch(`${host}${PATH}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': message.idempotencyKey },
+        body,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      })
+    } catch (err) {
+      lastFailure = { ok: false, type: 'unreachable', message: err instanceof Error ? err.message : String(err) }
+      continue
+    }
+    if (response.status >= 500) {
+      lastFailure = { ok: false, type: 'server_error', code: response.status, message: `HTTP ${response.status}` }
+      continue
+    }
+    return readResult(response)
+  }
+  return lastFailure
+}
+
+async function readResult(response: Response): Promise<BulkGateResult> {
+  let json: Record<string, unknown>
+  try {
+    json = await response.json() as Record<string, unknown>
+  } catch {
+    return { ok: false, type: 'bad_response', code: response.status, message: `HTTP ${response.status}, not JSON` }
+  }
+  const data = json.data as Record<string, unknown> | undefined
+  if (data && (data.status === 'accepted' || data.status === 'scheduled' || data.status === 'sent')) {
+    return {
+      ok: true,
+      smsId: String(data.sms_id ?? ''),
+      ...(typeof data.price === 'number' ? { price: data.price } : {}),
+      ...(typeof data.credit === 'number' ? { credit: data.credit } : {}),
+    }
+  }
+  return {
+    ok: false,
+    type: typeof json.type === 'string' ? json.type : typeof data?.status === 'string' ? data.status : 'unknown_error',
+    ...(typeof json.code === 'number' ? { code: json.code } : {}),
+    message: typeof json.error === 'string' ? json.error : `HTTP ${response.status}`,
+  }
+}

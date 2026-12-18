@@ -17,6 +17,7 @@ const disallowPrivate = [
   '/garage-dashboard/',
   '/requests',
   '/requests/',
+  '/r/',
   '/car-details',
   '/car-specifications',
   '/reset-password/',

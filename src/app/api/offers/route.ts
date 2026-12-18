@@ -6,6 +6,7 @@ import { OfferStatus, ServiceRequestStatus } from '@/types/statuses'
 import { logEvent } from '@/utils/eventLogger'
 import { sendEmail } from '@/utils/emailService'
 import { pushToUser } from '@/utils/pushService'
+import { textClientAboutFirstOffer } from '@/utils/firstOfferSms'
 import { withPlusVat } from '@/utils/vat'
 import { EventName, EmailTemplate } from '@/types/events'
 import { requireAuth, requireActiveGarage } from '@/utils/requireAuth'
@@ -173,6 +174,7 @@ async function _POST(request: NextRequest) {
     await notifyClientAboutNewOffer({
       clientId: serviceRequest.clientId as string | undefined,
       serviceRequestId,
+      offerId,
       garageId,
       offerAmount,
     })
@@ -453,12 +455,13 @@ async function invalidateRequestOwner(serviceRequestId: string): Promise<void> {
 
 /**
  * Look up the client + garage behind a new offer, then tell the client: on
- * their devices with notifications on, and by email. Pure side effect —
- * errors are logged and swallowed.
+ * their devices with notifications on, by SMS if it is the request's first
+ * offer, and by email. Pure side effect — errors are logged and swallowed.
  */
 async function notifyClientAboutNewOffer(args: {
   clientId?: string
   serviceRequestId: string
+  offerId: string
   garageId: string
   offerAmount: number
 }): Promise<void> {
@@ -477,6 +480,13 @@ async function notifyClientAboutNewOffer(args: {
       body: `${garageName}: ${withPlusVat(`${args.offerAmount}€`)}`,
       url: `/requests/${args.clientId}/details/${args.serviceRequestId}/`,
       tag: `offers-${args.serviceRequestId}`,
+    })
+    await textClientAboutFirstOffer({
+      requestId: args.serviceRequestId,
+      offerId: args.offerId,
+      clientId: args.clientId,
+      garageId: args.garageId,
+      phone: clientRes.Item?.phoneNumber as string | undefined,
     })
 
     const clientEmail = clientRes.Item?.email as string | undefined
