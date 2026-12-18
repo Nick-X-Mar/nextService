@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import {
   OFFER_DATES,
@@ -155,11 +156,15 @@ test.describe("The SMS's short link", () => {
 })
 
 test.describe('What an SMS costs', () => {
-  test('the first-offer text is one SMS in production, not two', () => {
+  test('the first-offer text is one SMS in production whatever the request, with room to spare', () => {
     const text = firstOfferSmsText('sr-1a2b3c4d-0000-4000-8000-000000000000', 'https://www.nextservice.gr')
-    expect(text).toContain('https://www.nextservice.gr/r/1a2b3c4d/')
-    expect(text.length).toBeLessThanOrEqual(70)
-    expect(smsParts(text)).toBe(1)
+    expect(text).toBe('Νέα προσφορά για το αίτημά σου! https://nextservice.gr/r/1a2b3c4d/')
+    for (let i = 0; i < 500; i++) {
+      const any = firstOfferSmsText(`sr-${randomUUID()}`, 'https://www.nextservice.gr')
+      expect(any).toHaveLength(66)
+      expect(smsParts(any)).toBe(1)
+    }
+    expect(smsParts('α'.repeat(70))).toBe(1)
     expect(smsParts('α'.repeat(71))).toBe(2)
     expect(smsParts('α'.repeat(135))).toBe(3)
   })

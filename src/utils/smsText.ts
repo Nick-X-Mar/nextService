@@ -3,10 +3,15 @@ import { requestLinkCode } from '../lib/request-link'
 
 /**
  * The text of the SMS a client gets when the first offer on a request arrives.
- * One SMS, not two: with www.nextservice.gr it is exactly the 70 characters
- * Greek allows, so a longer word here doubles what each one costs. The sender
- * already says NextService, and the link carries the start of the request's id.
+ *
+ * One SMS, not two. A single Greek letter makes the whole message Unicode, the
+ * link's Latin letters included: 70 characters in all. This is 66 in
+ * production, always, since the code at the end is always 8 characters; keep
+ * the few to spare. Hence the bare domain, which sends on to www with the path
+ * kept (`apexRedirect` in src/middleware.ts), and no «NextService», which the
+ * phone already shows as the sender.
  */
-export function firstOfferSmsText(requestId: string, origin: string = SITE_URL): string {
+export function firstOfferSmsText(requestId: string, siteUrl: string = SITE_URL): string {
+  const origin = siteUrl.replace('://www.', '://')
   return `Νέα προσφορά για το αίτημά σου! ${origin}/r/${requestLinkCode(requestId)}/`
 }
