@@ -3,9 +3,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import Icon from '@/components/ui/Icon'
 import LoginModal from '@/components/LoginModal'
+import { CountryPhoneFields, PhoneError } from '@/components/PhoneInput'
 import { useAuth } from '@/contexts/AuthContext'
 import { adoptFormData } from '@/utils/formStorage'
-import { countryList, DEFAULT_COUNTRY, dialCodeOf, toE164 } from '@/utils/phone'
+import { DEFAULT_COUNTRY, toE164 } from '@/utils/phone'
 import type { MissingField } from './MissingFields'
 
 export const isEmailValid = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
@@ -278,11 +279,7 @@ export function GuestTermsCheckbox({ account, className = '' }: { account: Guest
   )
 }
 
-/**
- * The mobile, which is also the account's password, with its own country picker. The native <select> sits invisibly
- * over a compact "🇬🇷 +30" label, so the phone's own picker opens with every
- * country's full name while the field stays narrow.
- */
+/** The mobile, which is also the account's password. */
 function PhoneField({
   country, onCountryChange, value, onChange, invalid,
 }: {
@@ -292,8 +289,6 @@ function PhoneField({
   onChange: (value: string) => void
   invalid: boolean
 }) {
-  const selected = countryList().find((c) => c.iso === country)
-
   return (
     <div className="space-y-3">
       <div className="bg-primary-fixed/40 border border-primary/10 rounded-xl p-4 flex items-start gap-3">
@@ -306,45 +301,16 @@ function PhoneField({
       <label htmlFor="guest-phone" className="text-[0.7rem] font-black uppercase tracking-widest text-on-surface-variant/80">
         Κινητό <span className="text-error">*</span>
       </label>
-      <div className="flex gap-2">
-        <div className="relative shrink-0">
-          <div
-            aria-hidden="true"
-            className="h-full bg-surface-container-highest rounded-xl px-3 flex items-center gap-1.5 font-medium text-on-surface"
-          >
-            <span>{selected?.flag}</span>
-            <span>+{dialCodeOf(country)}</span>
-            <Icon name="expand_more" size="sm" className="text-on-surface-variant/60" />
-          </div>
-          <select
-            aria-label="Χώρα κινητού"
-            value={country}
-            onChange={(e) => onCountryChange(e.target.value)}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          >
-            {countryList().map((c) => (
-              <option key={c.iso} value={c.iso}>
-                {c.flag} {c.name} (+{c.dial})
-              </option>
-            ))}
-          </select>
-        </div>
-        <input
-          id="guest-phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/[^\d\s+()-]/g, ''))}
-          placeholder={country === 'GR' ? 'π.χ. 6912345678' : 'Αριθμός κινητού'}
-          className="min-w-0 flex-1 bg-surface-container-highest border-none rounded-xl px-4 py-4 font-medium text-on-surface focus:ring-2 focus:ring-primary/20 transition-all"
-        />
-      </div>
+      <CountryPhoneFields
+        id="guest-phone"
+        country={country}
+        onCountryChange={onCountryChange}
+        number={value}
+        onNumberChange={onChange}
+        invalid={invalid}
+      />
       {invalid ? (
-        <p className="text-xs text-error flex items-center gap-1">
-          <Icon name="error" size="sm" className="text-error" />
-          {country === 'GR' ? 'Το κινητό ξεκινά από 69 και έχει 10 ψηφία' : 'Μη έγκυρος αριθμός κινητού'}
-        </p>
+        <PhoneError country={country} />
       ) : (
         <p className="text-xs text-on-surface-variant">
           Τον αριθμό τον βλέπει μόνο το συνεργείο με το οποίο θα κλείσεις ραντεβού.

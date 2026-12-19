@@ -4,13 +4,14 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/Spinner'
-import { BusinessTypePicker, GarageStatusPanel } from '@/components'
+import { BusinessTypePicker, GarageStatusPanel, PhoneInput } from '@/components'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGarageApprovalWatch } from '@/hooks/useGarageApprovalWatch'
 import { useNavigation } from '@/hooks/useNavigation'
 import { styles } from '@/styles/styles'
 import { MIN_PASSWORD_LENGTH } from '@/utils/passwordPolicy'
+import { isValidPhoneNumber } from '@/utils/phone'
 import ExtraServicesStep from './ExtraServicesStep'
 import type { BusinessType } from '@/types/businessTypes'
 
@@ -174,9 +175,7 @@ export default function RegisterProfessionalPage() {
       return false
     }
 
-    // Mobile validation (Greek format)
-    const mobileRegex = /^(\+30|0)?[0-9]{10}$/
-    if (!mobileRegex.test(formData.mobile.replace(/\s/g, ''))) {
+    if (!isValidPhoneNumber(formData.mobile)) {
       error('Σφάλμα', 'Βάλε έναν έγκυρο αριθμό κινητού')
       return false
     }
@@ -293,7 +292,7 @@ export default function RegisterProfessionalPage() {
     { key: 'area', label: 'Περιοχή', icon: 'map', type: 'text', placeholder: 'π.χ. Κυψέλη' },
     // The only part of the location a client sees before booking.
     { key: 'municipality', label: 'Δήμος', icon: 'location_city', type: 'text', placeholder: 'π.χ. Δήμος Αθηναίων' },
-    { key: 'mobile', label: 'Κινητό Τηλέφωνο', icon: 'phone_iphone', type: 'tel', placeholder: 'π.χ. 6971234567 ή +30 6971234567' },
+    { key: 'mobile', label: 'Κινητό Τηλέφωνο', icon: 'phone_iphone', type: 'tel', placeholder: '' },
   ]
 
   return (
@@ -327,7 +326,7 @@ export default function RegisterProfessionalPage() {
           <div>
             <p className="text-sm font-bold text-on-surface mb-1">Απαιτούμενα στοιχεία</p>
             <p className="text-xs text-secondary leading-relaxed">
-              Όλα τα πεδία είναι υποχρεωτικά. Ο ΑΦΜ πρέπει να είναι 9 ψηφία και ο αριθμός κινητού σε ελληνικό format.
+              Όλα τα πεδία είναι υποχρεωτικά. Ο ΑΦΜ πρέπει να είναι 9 ψηφία. Δώσε κινητό και όχι σταθερό: εκεί στέλνουμε SMS για κάθε νέο αίτημα.
             </p>
           </div>
         </div>
@@ -365,18 +364,28 @@ export default function RegisterProfessionalPage() {
                       {field.label} *
                       {isLocked && <Icon name="lock" size="sm" className="text-on-surface-variant/50" />}
                     </label>
-                    <input
-                      id={`garage-${field.key}`}
-                      type={field.type}
-                      value={formData[field.key]}
-                      onChange={(e) => handleInputChange(field.key, e.target.value)}
-                      placeholder={field.placeholder}
-                      required
-                      disabled={isLoading || isLocked}
-                      readOnly={isLocked}
-                      maxLength={field.maxLength}
-                      className={`${styles.input} ${isLoading ? 'opacity-50' : ''} ${isLocked ? 'opacity-60 cursor-not-allowed bg-surface-container' : ''}`}
-                    />
+                    {field.key === 'mobile' ? (
+                      <PhoneInput
+                        id="garage-mobile"
+                        value={formData.mobile}
+                        onChange={(mobile) => handleInputChange('mobile', mobile)}
+                        disabled={isLoading}
+                        required
+                      />
+                    ) : (
+                      <input
+                        id={`garage-${field.key}`}
+                        type={field.type}
+                        value={formData[field.key]}
+                        onChange={(e) => handleInputChange(field.key, e.target.value)}
+                        placeholder={field.placeholder}
+                        required
+                        disabled={isLoading || isLocked}
+                        readOnly={isLocked}
+                        maxLength={field.maxLength}
+                        className={`${styles.input} ${isLoading ? 'opacity-50' : ''} ${isLocked ? 'opacity-60 cursor-not-allowed bg-surface-container' : ''}`}
+                      />
+                    )}
                   </div>
                 )
               })}

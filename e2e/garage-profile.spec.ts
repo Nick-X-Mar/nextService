@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { loginViaAPI, setAuthCookie, TEST_GARAGE } from './helpers'
 import { registerPendingGarage } from './c-helpers'
+import { loginAdmin, newGarage, signInGarage } from './E-helpers'
+import { setGarageFields } from './dynamo-helpers'
 import { getRow } from './a-helpers'
 import { TABLES } from '../src/lib/tables'
+import { normalizeMobile, splitPhoneNumber } from '../src/utils/phone'
 
 test.describe('Garage profile', () => {
 
@@ -60,6 +63,7 @@ test('Registration asks for the area and the municipality, and the profile keeps
   const row = await getRow(TABLES.Garages, id)
   expect(row?.area).toBe('Κυψέλη')
   expect(row?.municipality).toBe('Δήμος Αθηναίων')
+  expect(row?.mobile).toBe(`+30${base.mobile}`)
 
   // The public profile carries the municipality the client's offer card shows.
   const pub = await (await request.get(`/api/garage/${id}/`)).json()
@@ -150,7 +154,7 @@ test('The registration form asks what kind of shop it is', async ({ page }) => {
   await fill('π.χ. Λεωφόρος Πατησιών 123, Αθήνα', 'Πατησίων 1, Αθήνα')
   await fill('π.χ. Κυψέλη', 'Κυψέλη')
   await fill('π.χ. Δήμος Αθηναίων', 'Δήμος Αθηναίων')
-  await fill('π.χ. 6971234567 ή +30 6971234567', `69${stamp.slice(-8)}`)
+  await page.locator('#garage-mobile').fill(`69${stamp.slice(-8)}`)
   await page.locator('input[type="password"]').nth(0).fill('TestPass123')
   await page.locator('input[type="password"]').nth(1).fill('TestPass123')
   await page.getByRole('checkbox').check()
@@ -288,5 +292,66 @@ test.describe.serial('Pending garage', () => {
     // Only an admin approves a garage. A profile save that flips this lets any
     // newly registered garage into the marketplace by pressing "Αποθήκευση".
     expect(after.isActive).toBe(false)
+  })
+})
+
+/** Every mobile is stored with its country's code, +30 unless another is picked: it is where the SMS go. */
+test.describe("A garage's mobile", () => {
+  test('is understood however it is typed, and a landline is not one', () => {
+    for (const typed of ['6971234567', '697 123 4567', '+30 697 123 4567', '00306971234567', '306971234567', '06971234567']) {
+      expect(normalizeMobile(typed), typed).toBe('+306971234567')
+    }
+    expect(normalizeMobile('+357 99 123456')).toBe('+35799123456')
+    for (const typed of ['2101234567', '+302101234567', '697123', 'κινητό', '', undefined]) expect(normalizeMobile(typed)).toBeNull()
+
+    expect(splitPhoneNumber('+306971234567')).toEqual({ iso: 'GR', number: '6971234567' })
+    expect(splitPhoneNumber('6971234567')).toEqual({ iso: 'GR', number: '6971234567' })
+    expect(splitPhoneNumber('+35799123456')).toEqual({ iso: 'CY', number: '99123456' })
+    expect(splitPhoneNumber('+12025550123')).toEqual({ iso: 'US', number: '2025550123' })
+    expect(splitPhoneNumber('')).toEqual({ iso: 'GR', number: '' })
+  })
+
+  test('is saved with the code from the settings, for Greece or a country picked', async ({ page, request }) => {
+    const garage = await newGarage(request, { prefix: 'mobile' })
+    await setGarageFields(garage.id, { mobile: '6971234567', tin: `9${Date.now()}`.slice(0, 9), address: 'Πατησίων 1', taxAuthority: 'Α΄ Αθηνών', businessTypes: ['mechanic'] })
+    const stored = async () => (await getRow(TABLES.Garages, garage.id))?.mobile
+    const save = async () => {
+      await page.getByRole('button', { name: /Αποθήκευση/ }).click()
+    }
+    await signInGarage(page, garage)
+    await page.goto(`/garage-dashboard/${garage.id}/?tab=settings`)
+
+    const field = page.locator('#garage-mobile')
+    await expect(field).toHaveValue('6971234567', { timeout: 30_000 })
+    await expect(page.getByLabel('Χώρα κινητού')).toHaveValue('GR')
+    await field.fill('210 1234567')
+    await expect(page.getByText('Το κινητό ξεκινά από 69 και έχει 10 ψηφία')).toBeVisible()
+    await field.fill('698 111 2233')
+    await save()
+    await expect.poll(stored).toBe('+306981112233')
+
+    await page.getByLabel('Χώρα κινητού').selectOption('CY')
+    await field.fill('99123456')
+    await save()
+    await expect.poll(stored).toBe('+35799123456')
+  })
+
+  test('a landline on file does not keep the rest of the details from being saved', async ({ request }) => {
+    const garage = await newGarage(request, { prefix: 'landline' })
+    const admin = await loginAdmin(request)
+    const details = { companyName: 'E2E Σταθερό', email: garage.email, tin: `8${Date.now()}`.slice(0, 9), address: 'Πατησίων 1', taxAuthority: 'Α΄ Αθηνών' }
+    await setGarageFields(garage.id, { mobile: '2101234567' })
+    const asGarage = (mobile: string) => request.put(`/api/garage/${garage.id}/`, {
+      headers: { Cookie: `auth-token=${garage.token}` }, data: { ...details, mobile },
+    })
+    expect((await asGarage('2101234567')).status()).toBe(200)
+    expect((await asGarage('2109999999')).status()).toBe(400)
+    const asAdmin = (mobile: string) => request.put(`/api/admin/users/garages/${garage.id}/`, {
+      headers: { Cookie: admin }, data: { ...details, mobile },
+    })
+    expect((await asAdmin('2101234567')).status()).toBe(200)
+    expect((await asAdmin('2109999999')).status()).toBe(400)
+    expect((await asAdmin('6971234567')).status()).toBe(200)
+    expect((await getRow(TABLES.Garages, garage.id))?.mobile).toBe('+306971234567')
   })
 })

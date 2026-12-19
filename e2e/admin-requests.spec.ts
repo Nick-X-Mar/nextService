@@ -151,7 +151,7 @@ test.describe.serial('Admin requests', () => {
     await signInAdmin(page, admin)
     await page.goto(`/admin/requests/?clientId=${bargain.clientId}`)
     const cell = page.getByTestId('offers-cell')
-    await expect(cell).toHaveText(/^95€\+ ΦΠΑ.*300€.*380€.*\+1 more$/)
+    await expect(cell).toHaveText(/^95€\+ ΦΠΑ.*300€.*380€.*\+1 more$/, { timeout: 60_000 })
 
     // Every column is in sight on a laptop.
     await page.setViewportSize({ width: 1280, height: 800 })

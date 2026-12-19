@@ -10,6 +10,8 @@ import { withMetrics } from '@/utils/withMetrics'
 import { TABLES } from '@/lib/tables'
 import { businessTypes } from '@/types/businessTypes'
 import { invalidateGarageBusinessTypes } from '@/utils/garageBusinessTypes'
+import { unchangedMobile } from '@/utils/garageMobile'
+import { normalizeMobile } from '@/utils/phone'
 import { invalidateUnread } from '@/utils/unreadCache'
 
 function str(value: unknown): string {
@@ -108,7 +110,6 @@ async function _PUT(
       EDITABLE.map((field) => [field, str((body as Record<string, unknown>)[field]).trim().slice(0, 500)])
     ) as Record<(typeof EDITABLE)[number], string>
     values.email = values.email.toLowerCase()
-    values.mobile = values.mobile.replace(/\s/g, '')
     const types = businessTypes((body as Record<string, unknown>).businessTypes)
 
     if (!values.companyName) return NextResponse.json({ error: 'Η επωνυμία είναι υποχρεωτική' }, { status: 400 })
@@ -116,9 +117,9 @@ async function _PUT(
       return NextResponse.json({ error: 'Μη έγκυρη διεύθυνση email' }, { status: 400 })
     }
     if (!/^\d{9}$/.test(values.tin)) return NextResponse.json({ error: 'Ο ΑΦΜ πρέπει να είναι 9 ψηφία' }, { status: 400 })
-    if (!/^(\+30|0)?[0-9]{10}$/.test(values.mobile)) {
-      return NextResponse.json({ error: 'Μη έγκυρος αριθμός κινητού' }, { status: 400 })
-    }
+    const mobile = normalizeMobile(values.mobile) ?? await unchangedMobile(garageId, values.mobile)
+    if (!mobile) return NextResponse.json({ error: 'Μη έγκυρος αριθμός κινητού' }, { status: 400 })
+    values.mobile = mobile
 
     const [emailOwners, tinOwners] = await Promise.all([
       queryIndexOrScan<{ id: string }>({

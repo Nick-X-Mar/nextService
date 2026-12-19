@@ -8,6 +8,8 @@ import { withMetrics } from '@/utils/withMetrics'
 import { stringList } from '@/utils/stringList'
 import { businessTypes } from '@/types/businessTypes'
 import { invalidateGarageBusinessTypes } from '@/utils/garageBusinessTypes'
+import { unchangedMobile } from '@/utils/garageMobile'
+import { normalizeMobile } from '@/utils/phone'
 import { invalidateUnread } from '@/utils/unreadCache'
 import { TABLES } from '@/lib/tables'
 
@@ -126,6 +128,11 @@ async function _PUT(
       return NextResponse.json({ error: 'Μη έγκυρη διεύθυνση email' }, { status: 400 })
     }
 
+    // A mobile from now on; one that gave a landline before may still save the
+    // rest of its profile with it.
+    const mobile = normalizeMobile(body.mobile) ?? await unchangedMobile(garageId, body.mobile)
+    if (!mobile) return NextResponse.json({ error: 'Μη έγκυρος αριθμός κινητού' }, { status: 400 })
+
     const email = String(body.email).trim().toLowerCase()
 
     // Login and password reset both resolve a garage by EmailIndex with
@@ -175,7 +182,7 @@ async function _PUT(
         ExpressionAttributeValues: {
           ':companyName': body.companyName,
           ':email': email,
-          ':mobile': body.mobile,
+          ':mobile': mobile,
           ':address': body.address,
           // Optional here: garages registered before these existed save without them.
           ':area': typeof body.area === 'string' ? body.area.trim().slice(0, 100) : '',

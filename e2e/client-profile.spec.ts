@@ -43,6 +43,7 @@ test.describe.serial('Client Profile & Vehicles', () => {
     const data = await resp.json()
     expect(data.client.firstName).toBe('Γιώργος')
     expect(data.client.lastName).toBe('Τεστ')
+    expect(data.client.phoneNumber).toBe('+306971234567')
   })
 
   test('Cannot update another client profile', async ({ request }) => {

@@ -1,6 +1,8 @@
 /**
  * International mobile numbers: the country picker's list and the one check
- * both the form and the API apply. Stored as E.164 (`+306912345678`).
+ * every form (`PhoneInput`) and API applies. Stored as E.164
+ * (`+306912345678`), clients' and garages' alike; rows older than that rule
+ * may lack the code (scripts/normalize-phones.ts).
  */
 
 /** ISO country → calling code. Names come from `Intl.DisplayNames` in Greek. */
@@ -105,6 +107,32 @@ export function phonePasswordCandidates(typed: string): string[] {
   found.delete(typed)
   found.delete('')
   return [...found]
+}
+
+/**
+ * A mobile as any form or old caller may send it, as it is stored: E.164, a
+ * number without a country's code being Greek. Null when it is no mobile.
+ */
+export function normalizeMobile(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !/^[\d\s+().-]{6,30}$/.test(raw.trim())) return null
+  const typed = raw.trim()
+  const digits = typed.replace(/\D/g, '').replace(/^00/, '')
+  if (/^(\+|00)/.test(typed)) {
+    const e164 = `+${digits}`
+    return isValidPhoneNumber(e164) ? e164 : null
+  }
+  return toE164(DEFAULT_COUNTRY, typed)
+}
+
+/** A stored number as the picker shows it: the country, and the rest. Greek when it has no code. */
+export function splitPhoneNumber(stored: string): { iso: string; number: string } {
+  const digits = stored.replace(/\D/g, '').replace(/^00/, '')
+  if (!/^\s*(\+|00)/.test(stored)) return { iso: DEFAULT_COUNTRY, number: /^3069\d{8}$/.test(digits) ? digits.slice(2) : digits }
+  const dial = dialPrefix(digits)
+  if (!dial) return { iso: DEFAULT_COUNTRY, number: digits }
+  // Some share a code: the United States' is Canada's too, Russia's Kazakhstan's.
+  const iso = { '1': 'US', '7': 'RU' }[dial] ?? countryList().find((c) => c.dial === dial)!.iso
+  return { iso, number: digits.slice(dial.length) }
 }
 
 /** E.164, and for Greece a real mobile (69 + 8 digits). */

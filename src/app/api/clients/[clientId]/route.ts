@@ -4,6 +4,7 @@ import { GetCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { requireClientOwner } from '@/app/api/clients/requireClientOwner'
 import { withMetrics } from '@/utils/withMetrics'
 import { notifyGaragesOfChanges } from '@/utils/requestChangeNotice'
+import { normalizeMobile } from '@/utils/phone'
 import { TABLES } from '@/lib/tables'
 
 async function _GET(
@@ -135,9 +136,9 @@ async function _PUT(
     }
 
     // Optional fields: a value sets it, an empty string clears it, absent leaves it.
-    const optional: Record<string, { max: number; pattern?: RegExp; error: string }> = {
+    const optional: Record<string, { max: number; error: string }> = {
       lastName: { max: 60, error: 'Το επώνυμο έχει όριο 60 χαρακτήρες' },
-      phoneNumber: { max: 20, pattern: /^\+?[\d\s-]{6,20}$/, error: 'Μη έγκυρος αριθμός τηλεφώνου' },
+      phoneNumber: { max: 20, error: 'Μη έγκυρος αριθμός κινητού' },
       address: { max: 200, error: 'Η διεύθυνση έχει όριο 200 χαρακτήρες' },
     }
 
@@ -164,14 +165,18 @@ async function _PUT(
       if (raw !== null && typeof raw !== 'string') {
         return NextResponse.json({ error: rule.error }, { status: 400 })
       }
-      const value = (raw ?? '').trim()
+      let value = (raw ?? '').trim()
       expressionAttributeNames[`#${field}`] = field
       if (!value) {
         removeExpressions.push(`#${field}`)
         continue
       }
-      if (value.length > rule.max || (rule.pattern && !rule.pattern.test(value))) {
-        return NextResponse.json({ error: rule.error }, { status: 400 })
+      if (value.length > rule.max) return NextResponse.json({ error: rule.error }, { status: 400 })
+      // What is on file may stay as it is, should it be no mobile.
+      if (field === 'phoneNumber' && value !== current?.phoneNumber) {
+        const mobile = normalizeMobile(value)
+        if (!mobile) return NextResponse.json({ error: rule.error }, { status: 400 })
+        value = mobile
       }
       setExpressions.push(`#${field} = :${field}`)
       expressionAttributeValues[`:${field}`] = value

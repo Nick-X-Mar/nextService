@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Icon from '@/components/ui/Icon'
 import Modal from '@/components/Modal'
+import PhoneInput from '@/components/PhoneInput'
 import Spinner from '@/components/Spinner'
 import { useAuth } from '@/contexts/AuthContext'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
@@ -446,15 +447,11 @@ export default function GuestAccountPanel({ guestId, onRegistered, onSessionEnde
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className={styles.label} htmlFor="guest-phone">Τηλέφωνο</label>
-                    <input
+                    <label className={styles.label} htmlFor="guest-phone">Κινητό</label>
+                    <PhoneInput
                       id="guest-phone"
-                      type="tel"
                       value={form.phoneNumber}
-                      onChange={(e) => updateField('phoneNumber', e.target.value)}
-                      className={styles.input}
-                      placeholder="6912345678"
-                      autoComplete="tel"
+                      onChange={(phoneNumber) => updateField('phoneNumber', phoneNumber)}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

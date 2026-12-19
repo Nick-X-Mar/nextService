@@ -184,6 +184,18 @@ export async function putOffer(item: Record<string, unknown>): Promise<void> {
   await client.send(new PutCommand({ TableName: TABLES.Offers, Item: item }))
 }
 
+/** Sets fields on a garage as an older version of the app may have left them. */
+export async function setGarageFields(id: string, fields: Record<string, unknown>): Promise<void> {
+  const names = Object.keys(fields)
+  await client.send(new UpdateCommand({
+    TableName: TABLES.Garages,
+    Key: { id },
+    UpdateExpression: `SET ${names.map((_, i) => `#f${i} = :v${i}`).join(', ')}`,
+    ExpressionAttributeNames: Object.fromEntries(names.map((name, i) => [`#f${i}`, name])),
+    ExpressionAttributeValues: Object.fromEntries(names.map((name, i) => [`:v${i}`, fields[name]])),
+  }))
+}
+
 /** An EventLogs row for something a local server never does, like an SMS that went out. */
 export async function putEvent(event: Record<string, unknown>): Promise<void> {
   await client.send(new PutCommand({

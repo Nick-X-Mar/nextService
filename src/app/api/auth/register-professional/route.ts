@@ -14,6 +14,7 @@ import { randomUUID } from 'crypto'
 import { TERMS_VERSION } from '@/lib/legal'
 import { stringList } from '@/utils/stringList'
 import { businessTypes, businessTypesLabel } from '@/types/businessTypes'
+import { normalizeMobile } from '@/utils/phone'
 import { TABLES } from '@/lib/tables'
 
 const checkRateLimit = createRateLimiter('register-pro', 3, 3600000)
@@ -107,10 +108,9 @@ async function _POST(request: NextRequest) {
       }, { status: 400 })
     }
 
-    // Mobile validation (Greek format)
-    const mobileRegex = /^(\+30|0)?[0-9]{10}$/
-    const cleanMobile = mobile.replace(/\s/g, '')
-    if (!mobileRegex.test(cleanMobile)) {
+    // A mobile, not a landline: it is where the garage's SMS go.
+    const cleanMobile = normalizeMobile(mobile)
+    if (!cleanMobile) {
       return NextResponse.json({ 
         error: 'Συμπλήρωσε έναν έγκυρο αριθμό κινητού' 
       }, { status: 400 })

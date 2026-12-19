@@ -19,6 +19,7 @@ import {
   requireGuestSession,
 } from '../_lib/guestMerge'
 import { TERMS_VERSION } from '@/lib/legal'
+import { normalizeMobile } from '@/utils/phone'
 import { TABLES } from '@/lib/tables'
 
 const checkIpRate = createRateLimiter('register-requests', 10, 3600000)
@@ -135,7 +136,11 @@ async function _POST(request: NextRequest) {
       sets.push('lastName = :lastName')
       values[':lastName'] = lastName
     }
-    const phoneNumber = optionalText(body.phoneNumber, 30)
+    const typedPhone = optionalText(body.phoneNumber, 30)
+    const phoneNumber = typedPhone ? normalizeMobile(typedPhone) : null
+    if (typedPhone && !phoneNumber) {
+      return NextResponse.json({ error: 'Μη έγκυρος αριθμός κινητού' }, { status: 400 })
+    }
     if (phoneNumber) {
       sets.push('phoneNumber = :phoneNumber')
       values[':phoneNumber'] = phoneNumber

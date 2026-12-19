@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Icon from '@/components/ui/Icon'
+import PhoneInput from '@/components/PhoneInput'
 import Spinner from '@/components/Spinner'
 import { styles } from '../../../../styles/styles'
 import { GUEST_PLACEHOLDER_NAME } from '@/types/clients'
@@ -82,7 +83,7 @@ export default function UserInfoSection({ client, onUpdate }: UserInfoSectionPro
     { key: 'firstName', label: 'Όνομα', icon: 'person', type: 'text', placeholder: 'Όνομα' },
     { key: 'lastName', label: 'Επώνυμο', icon: 'badge', type: 'text', placeholder: 'Επώνυμο' },
     { key: 'email', label: 'Email', icon: 'mail', type: 'email', placeholder: 'example@email.com' },
-    { key: 'phoneNumber', label: 'Τηλέφωνο', icon: 'phone', type: 'tel', placeholder: 'π.χ. 6912345678' },
+    { key: 'phoneNumber', label: 'Κινητό', icon: 'phone_iphone', type: 'tel', placeholder: '' },
     { key: 'address', label: 'Διεύθυνση', icon: 'location_on', type: 'text', placeholder: 'Διεύθυνση', colSpan: true },
   ]
 
@@ -114,11 +115,21 @@ export default function UserInfoSection({ client, onUpdate }: UserInfoSectionPro
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {fields.map((field) => (
           <div key={field.key} className={`space-y-2 ${field.colSpan ? 'md:col-span-2' : ''}`}>
-            <label className={`${styles.labelUpper} flex items-center gap-2`}>
+            <label
+              htmlFor={field.key === 'phoneNumber' ? 'profile-phone' : undefined}
+              className={`${styles.labelUpper} flex items-center gap-2`}
+            >
               <Icon name={field.icon} size="sm" className="text-on-surface-variant" />
               {field.label}
             </label>
-            {isEditing ? (
+            {isEditing && field.key === 'phoneNumber' ? (
+              <PhoneInput
+                id="profile-phone"
+                value={formData.phoneNumber}
+                onChange={(phoneNumber) => handleInputChange('phoneNumber', phoneNumber)}
+                disabled={isSubmitting}
+              />
+            ) : isEditing ? (
               <input
                 type={field.type}
                 value={formData[field.key]}

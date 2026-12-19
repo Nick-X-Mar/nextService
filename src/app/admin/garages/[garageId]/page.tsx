@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Spinner from '@/components/Spinner'
 import BusinessTypePicker from '@/components/BusinessTypePicker'
+import PhoneInput from '@/components/PhoneInput'
 import type { BusinessType } from '@/types/businessTypes'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
 import { useConfirm } from '@/hooks/useConfirm'
@@ -246,15 +247,25 @@ export default function GarageDetailPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {FIELDS.map((field) => (
-            <label key={field.key} className={`block ${field.wide ? 'sm:col-span-2' : ''}`}>
-              <span className="block text-xs text-on-surface/60 mb-1">{field.label}</span>
-              <input
-                type="text"
-                value={form[field.key] ?? ''}
-                onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
-              />
-            </label>
+            <div key={field.key} className={field.wide ? 'sm:col-span-2' : ''}>
+              <label htmlFor={`garage-${field.key}`} className="block text-xs text-on-surface/60 mb-1">{field.label}</label>
+              {field.key === 'mobile' ? (
+                <PhoneInput
+                  id="garage-mobile"
+                  variant="compact"
+                  value={form.mobile ?? ''}
+                  onChange={(mobile) => setForm((f) => ({ ...f, mobile }))}
+                />
+              ) : (
+                <input
+                  id={`garage-${field.key}`}
+                  type="text"
+                  value={form[field.key] ?? ''}
+                  onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface"
+                />
+              )}
+            </div>
           ))}
         </div>
         {garage.benefits.length > 0 && (

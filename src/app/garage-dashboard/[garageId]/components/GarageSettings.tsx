@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { BusinessTypePicker, Input, Spinner } from '@/components'
+import { BusinessTypePicker, Input, PhoneInput, Spinner } from '@/components'
 import InlineNudge from '@/components/InlineNudge'
 import AccountDangerZone from '@/components/AccountDangerZone'
 import NotificationSettings from './NotificationSettings'
@@ -121,7 +121,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
     { icon: 'business', label: 'ΕΠΩΝΥΜΙΑ', field: 'companyName' as keyof GarageData, placeholder: 'π.χ. Συνεργείο Παπαδόπουλος', required: true },
     { icon: 'receipt_long', label: 'ΑΦΜ', field: 'tin' as keyof GarageData, placeholder: '123456789', required: true },
     { icon: 'mail', label: 'EMAIL', field: 'email' as keyof GarageData, placeholder: 'info@garage.gr', required: true, type: 'email' },
-    { icon: 'phone', label: 'ΤΗΛΕΦΩΝΟ', field: 'mobile' as keyof GarageData, placeholder: '+306984959044', required: true },
+    { icon: 'phone_iphone', label: 'ΚΙΝΗΤΟ', field: 'mobile' as keyof GarageData, placeholder: '', required: true },
     { icon: 'location_on', label: 'ΔΙΕΥΘΥΝΣΗ', field: 'address' as keyof GarageData, placeholder: 'Λεωφόρος Πατησίων 123, Αθήνα', required: true, fullWidth: true },
     { icon: 'map', label: 'ΠΕΡΙΟΧΗ', field: 'area' as keyof GarageData, placeholder: 'Κυψέλη', required: true },
     // The only part of the location a client sees before booking.
@@ -182,6 +182,14 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
                   {item.label} {item.required && '*'}
                 </label>
               </div>
+              {item.field === 'mobile' ? (
+                <PhoneInput
+                  id="garage-mobile"
+                  value={formData.mobile || ''}
+                  onChange={(mobile) => handleInputChange('mobile', mobile)}
+                  required
+                />
+              ) : (
               <Input
                 id={`garage-${item.field}`}
                 type={(item.type || 'text') as 'text' | 'email' | 'tel' | 'number' | 'time'}
@@ -190,6 +198,7 @@ export default function GarageSettings({ garageData, onUpdate }: GarageSettingsP
                 placeholder={item.placeholder}
                 required={item.required}
               />
+              )}
             </div>
           ))}
         </div>
