@@ -164,6 +164,10 @@ test.describe('What an SMS costs', () => {
       expect(any).toHaveLength(66)
       expect(smsParts(any)).toBe(1)
     }
+    // Staging's long address is left out, so that a test costs one as well.
+    const staging = firstOfferSmsText('sr-1a2b3c4d-0000-4000-8000-000000000000', 'https://dev.d3ku6yajf4j6y8.amplifyapp.com')
+    expect(staging).toBe('Νέα προσφορά για το αίτημά σου! /r/1a2b3c4d/')
+    expect(smsParts(staging)).toBe(1)
     expect(smsParts('α'.repeat(70))).toBe(1)
     expect(smsParts('α'.repeat(71))).toBe(2)
     expect(smsParts('α'.repeat(135))).toBe(3)

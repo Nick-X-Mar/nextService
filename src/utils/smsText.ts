@@ -10,8 +10,13 @@ import { requestLinkCode } from '../lib/request-link'
  * the few to spare. Hence the bare domain, which sends on to www with the path
  * kept (`apexRedirect` in src/middleware.ts), and no «NextService», which the
  * phone already shows as the sender.
+ *
+ * Staging's own address is so long that each test would cost two, so there the
+ * link is only its path (`/r/1a2b3c4d/`): enough to see that it is the right
+ * one, and to open it by hand after the address.
  */
 export function firstOfferSmsText(requestId: string, siteUrl: string = SITE_URL): string {
-  const origin = siteUrl.replace('://www.', '://')
+  const { protocol, hostname } = new URL(siteUrl)
+  const origin = /(^|\.)nextservice\.gr$/.test(hostname) ? `${protocol}//${hostname.replace(/^www\./, '')}` : ''
   return `Νέα προσφορά για το αίτημά σου! ${origin}/r/${requestLinkCode(requestId)}/`
 }
