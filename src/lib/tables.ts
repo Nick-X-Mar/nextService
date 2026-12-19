@@ -35,4 +35,5 @@ export const TABLES = {
   RequestDeclines: table('RequestDeclines'),
   GarageSettlements: table('GarageSettlements'),
   PushSubscriptions: table('PushSubscriptions'),
+  SmsMessages: table('SmsMessages'),
 } as const

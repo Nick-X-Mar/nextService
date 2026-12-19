@@ -22,7 +22,8 @@ const LAMBDA_LOG_GROUPS = [
   '/aws/lambda/nextservice-ses-event-processor',
   '/aws/lambda/nextservice-appointment-completion-sweeper',
   '/aws/lambda/nextservice-appsync-authorizer',
-  '/aws/lambda/nextservice-appsync-key-rotator'
+  '/aws/lambda/nextservice-appsync-key-rotator',
+  '/aws/lambda/nextservice-sms-sweeper'
 ]
 const APP_PATTERN = '{ $.level = "error" || $.level = "warn" }'
 const LAMBDA_PATTERN = '?ERROR ?WARN ?"Task timed out"'

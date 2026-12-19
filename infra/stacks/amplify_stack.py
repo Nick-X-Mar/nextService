@@ -173,7 +173,7 @@ class AmplifyStack(Stack):
             "PerformanceMetrics", "ErrorResolutions",
             "SiteContent", "Reviews",
             "RequestDeclines", "GarageSettlements",
-            "PushSubscriptions",
+            "PushSubscriptions", "SmsMessages",
         ]
         dynamo_resources = []
         for t in table_names:
@@ -227,6 +227,7 @@ class AmplifyStack(Stack):
                 f"arn:aws:dynamodb:{self.region}:{self.account}:table/RequestDeclines",
                 f"arn:aws:dynamodb:{self.region}:{self.account}:table/GarageSettlements",
                 f"arn:aws:dynamodb:{self.region}:{self.account}:table/PushSubscriptions",
+                f"arn:aws:dynamodb:{self.region}:{self.account}:table/SmsMessages",
             ],
         ))
 

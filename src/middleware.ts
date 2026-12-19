@@ -49,6 +49,8 @@ function getSecret(): Uint8Array {
 const PUBLIC_API_ROUTES = [
   '/api/auth/',
   '/api/webhooks/',
+  // Called by our own Lambdas, with a token each route checks for itself.
+  '/api/internal/',
   '/api/price-estimation',
   '/api/service-request',
   '/api/hot-deals',

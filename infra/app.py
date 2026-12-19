@@ -222,6 +222,7 @@ if app_url:
         alert_topic=monitoring.alert_topic,
         app_url=app_url,
         admin_email=ADMIN_EMAIL,
+        realtime_secret_name=REALTIME_SECRET_NAME,
         notifications_enabled=True,
         manage_ses_identity=config["manage_ses_identity"],
         env=env,

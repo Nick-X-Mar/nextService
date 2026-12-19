@@ -32,6 +32,7 @@ from aws_cdk import (
     CfnOutput,
     Duration,
     aws_lambda as lambda_,
+    aws_secretsmanager as secretsmanager,
     aws_lambda_event_sources as lambda_events,
     aws_events as events,
     aws_events_targets as events_targets,
@@ -68,6 +69,7 @@ class NotificationsStack(Stack):
         alert_topic: sns.ITopic,
         app_url: str,
         admin_email: str,
+        realtime_secret_name: str,
         notifications_enabled: bool = True,
         ses_from_address: str = "no-reply@nextservice.gr",
         manage_ses_identity: bool = False,
@@ -508,6 +510,53 @@ class NotificationsStack(Stack):
         )
         sweeper_error_alarm.add_alarm_action(cw_actions.SnsAction(alert_topic))
         sweeper_error_alarm.add_ok_action(cw_actions.SnsAction(alert_topic))
+
+        # ── SMS sweeper ─────────────────────────────────────────
+        # Asks the app every five minutes to send the SMS that are due
+        # (/api/internal/sms-sweep/): the rules, the texts and BulkGate are the
+        # app's. 06:00–19:59 UTC covers 09:00–21:00 in Athens in winter and in
+        # summer; the app itself keeps to the exact hours. Deploy this stack
+        # after the app's build, or it calls a route that is not there yet.
+        sms_sweeper_fn = lambda_.Function(
+            self, "SmsSweeperFn",
+            function_name="nextservice-sms-sweeper",
+            description="Asks the app to send the SMS that are due",
+            runtime=lambda_.Runtime.NODEJS_24_X,
+            handler="index.handler",
+            code=lambda_.Code.from_asset("lambdas/sms-sweeper"),
+            memory_size=128,
+            timeout=Duration.seconds(50),
+            # The next run is the retry.
+            retry_attempts=0,
+            environment={
+                "APP_URL": app_url,
+                "REALTIME_SECRET_NAME": realtime_secret_name,
+            },
+        )
+        expire_lambda_logs(sms_sweeper_fn)
+        secretsmanager.Secret.from_secret_name_v2(
+            self, "RealtimeJwtSecret", realtime_secret_name,
+        ).grant_read(sms_sweeper_fn)
+        events.Rule(
+            self, "SmsSweeperSchedule",
+            rule_name="nextservice-sms-sweeper",
+            description="Every five minutes of the Greek day: send the SMS that are due",
+            schedule=events.Schedule.cron(minute="0/5", hour="6-19"),
+            targets=[events_targets.LambdaFunction(sms_sweeper_fn)],
+        )
+        # Three in half an hour: one that fails alone is made up for by the next.
+        sms_sweeper_alarm = cw.Alarm(
+            self, "SmsSweeperErrorsAlarm",
+            alarm_name="NextService-SmsSweeper-Errors",
+            alarm_description="The SMS sweep failed three times or more in 30 min: no SMS is going out",
+            metric=sms_sweeper_fn.metric_errors(period=Duration.minutes(30), statistic="Sum"),
+            threshold=2,
+            evaluation_periods=1,
+            comparison_operator=cw.ComparisonOperator.GREATER_THAN_THRESHOLD,
+            treat_missing_data=cw.TreatMissingData.NOT_BREACHING,
+        )
+        sms_sweeper_alarm.add_alarm_action(cw_actions.SnsAction(alert_topic))
+        sms_sweeper_alarm.add_ok_action(cw_actions.SnsAction(alert_topic))
 
         # — any single error fires the alarm, since email broadcasts are
         # business-critical and silent partial failures shouldn't go unnoticed.

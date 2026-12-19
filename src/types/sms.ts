@@ -17,7 +17,7 @@ export interface AdminSmsRow {
   /** Why it was skipped, or BulkGate's error. */
   reason: string | null
   requestId: string | null
-  client: { id: string; name: string; phone: string } | null
+  to: { type: 'client' | 'garage'; id: string; name: string; phone: string } | null
   /** Credits: BulkGate's price once reported, until then one per part. */
   credits: number | null
 }

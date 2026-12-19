@@ -13,7 +13,16 @@ import StatCard from '../components/StatCard'
 
 const BULKGATE_PORTAL = 'https://portal.bulkgate.com/'
 
-const KIND_LABELS: Record<string, string> = { first_offer: 'First offer' }
+const KIND_LABELS: Record<string, string> = {
+  offer: 'New offer',
+  chat_client: 'Unread message from a garage',
+  offer_reminder: 'Offers waiting, next day',
+  new_request: 'New request',
+  chat_garage: 'Client waiting for an answer',
+  no_offers: 'No offers after a day',
+  // What the first SMS was logged as, before the sweep.
+  first_offer: 'New offer',
+}
 
 const STATUS: Record<SmsStatus, { label: string; tone: string }> = {
   delivered: { label: 'Delivered', tone: 'bg-green-100 text-green-700' },
@@ -45,14 +54,19 @@ const euro = (n: number) => `${n.toFixed(2)}€`
 const columns: Column<AdminSmsRow>[] = [
   { key: 'at', header: 'Date', sortable: true, render: (sms) => new Date(sms.at).toLocaleString() },
   {
-    key: 'client',
-    header: 'Client',
-    render: (sms) => sms.client ? (
+    key: 'to',
+    header: 'To',
+    render: (sms) => sms.to ? (
       <div>
-        <Link href={`/admin/users/${sms.client.id}/`} className="font-medium text-primary hover:underline">
-          {sms.client.name}
+        <Link
+          href={`/admin/${sms.to.type === 'client' ? 'users' : 'garages'}/${sms.to.id}/`}
+          className="font-medium text-primary hover:underline"
+        >
+          {sms.to.name}
         </Link>
-        <p className="text-xs text-on-surface/60">{sms.client.phone || 'no mobile'}</p>
+        <p className="text-xs text-on-surface/60">
+          {sms.to.type === 'client' ? 'Client' : 'Garage'} · {sms.to.phone || 'no mobile'}
+        </p>
       </div>
     ) : '-',
   },
@@ -175,7 +189,7 @@ function CreditNotice({ credit }: { credit: SmsCredit | null }) {
       <div>
         <p className="text-sm font-semibold">{title}</p>
         <p className="mt-0.5 text-xs">
-          Without credit, clients get no SMS for their first offer. Emails and notifications still go out.
+          Without credit, neither clients nor garages get an SMS. Emails and notifications still go out.
         </p>
       </div>
       <a

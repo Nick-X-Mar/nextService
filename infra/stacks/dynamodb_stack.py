@@ -418,6 +418,11 @@ class DynamoDBStack(Stack):
                 ("UserSubscriptionsIndex", ("userKey", S), ("updatedAt", S)),
             ],
         )
+        # What the SMS sweep remembers: each SMS it decided on, so that none is
+        # sent twice, and each link one carried, by the hash of its code.
+        self.sms_messages_table = self._app_table(
+            "SmsMessagesTable", "SmsMessages", ("id", S), ttl="expiresAt",
+        )
 
         # ── Outputs ─────────────────────────────────────────────
         tables = {

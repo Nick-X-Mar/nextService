@@ -4,6 +4,7 @@ import { logEvent } from '@/utils/eventLogger'
 import { log } from '@/utils/logger'
 import { refreshSmsCredit } from '@/utils/smsCredit'
 import { STAGE } from '@/lib/site-url'
+import type { SmsKind } from '@/lib/sms-texts'
 import { EventName } from '@/types/events'
 import { RECIPIENT_ERRORS, sendBulkGateSms, smsParts, toBulkGateNumber } from '@/lib/bulkgate'
 
@@ -17,16 +18,20 @@ import { RECIPIENT_ERRORS, sendBulkGateSms, smsParts, toBulkGateNumber } from '@
  *    clients are test accounts, some on real people's numbers.
  *  - a local server, or NOTIFICATIONS_ENABLED off: nobody.
  *
+ * When and to whom is the sweep's business (smsSweep.ts), its only caller.
+ *
  * Every attempt is an `sms_sent` row in EventLogs with its outcome (`sent`,
  * `skipped` and why, `failed` and BulkGate's error), never the number. Whether
  * it arrived comes later, from BulkGate (api/webhooks/bulkgate).
  */
 
-export type SmsKind = 'first_offer'
 export type SmsOutcome = 'sent' | 'skipped' | 'failed'
 
+/** `retry`: BulkGate was not there to take it, so the same SMS may be tried again. */
+export interface SmsResult { outcome: SmsOutcome; retry: boolean }
+
 export interface SmsInput {
-  /** E.164, as Clients.phoneNumber holds it. */
+  /** As Clients.phoneNumber or Garages.mobile holds it. */
   to: string | undefined
   text: string
   kind: SmsKind
@@ -37,7 +42,7 @@ export interface SmsInput {
   requestId?: string
 }
 
-export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
+export async function sendSms(input: SmsInput): Promise<SmsResult> {
   let outcome: SmsOutcome = 'skipped'
   let reason: string | undefined
   let errorType: string | undefined
@@ -98,5 +103,5 @@ export async function sendSms(input: SmsInput): Promise<SmsOutcome> {
   })
   // Sending is what spends the credit: see whether it just ran low.
   if (outcome === 'sent') await refreshSmsCredit()
-  return outcome
+  return { outcome, retry: errorType === 'unreachable' || errorType === 'server_error' }
 }

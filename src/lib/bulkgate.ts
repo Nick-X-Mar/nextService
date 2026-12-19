@@ -75,10 +75,17 @@ export const RECIPIENT_ERRORS = new Set([
   'duplicity_message',
 ])
 
-/** E.164 as Clients/Garages store it ("+30 691…") to BulkGate's digits. */
-export function toBulkGateNumber(e164: string): string | null {
-  const digits = e164.replace(/[^\d]/g, '')
-  return digits.length >= 10 && digits.length <= 15 ? digits : null
+/**
+ * A stored phone number as BulkGate takes it, digits with the country code, or
+ * null when it cannot get an SMS. Clients are stored with +30, garages and
+ * some older clients without; a garage may have given a landline.
+ */
+export function toBulkGateNumber(stored: string): string | null {
+  const international = /^\s*(\+|00)/.test(stored)
+  const digits = stored.replace(/\D/g, '').replace(/^00/, '')
+  if (/^69\d{8}$/.test(digits)) return `30${digits}`
+  if (digits.startsWith('30') && digits.length === 12) return digits.startsWith('3069') ? digits : null
+  return international && digits.length >= 10 && digits.length <= 15 ? digits : null
 }
 
 /**

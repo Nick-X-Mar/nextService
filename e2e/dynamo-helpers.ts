@@ -1,7 +1,8 @@
-import { randomUUID } from 'crypto'
+import { createHash, randomBytes, randomUUID } from 'crypto'
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { athensDatePlus } from './d-helpers'
+import { BASE_URL } from './base-url'
 import { TABLES } from '../src/lib/tables'
 
 /**
@@ -189,6 +190,28 @@ export async function putEvent(event: Record<string, unknown>): Promise<void> {
     TableName: TABLES.EventLogs,
     Item: { actorType: 'system', timestamp: new Date().toISOString(), ...event, eventId: randomUUID() },
   }))
+}
+
+/** A link as an SMS carries it (src/utils/smsLinks.ts), signing in for `days` more. Returns its code. */
+export async function putSmsLink(
+  target: { userType: 'client' | 'garage'; userId: string; requestId: string; path: string },
+  days?: number
+): Promise<string> {
+  const token = randomBytes(5).toString('hex')
+  const put = () => client.send(new PutCommand({
+    TableName: TABLES.SmsMessages,
+    Item: {
+      id: `link#${createHash('sha256').update(token).digest('hex')}`,
+      ...target,
+      ...(days === undefined ? {} : { signsInUntil: new Date(Date.now() + days * 86_400_000).toISOString() }),
+    },
+  }))
+  // The app creates the table the first time a link is opened.
+  await put().catch(async () => {
+    await fetch(`${BASE_URL}/r/0000000000/`, { redirect: 'manual' })
+    await put()
+  })
+  return token
 }
 
 /** The push endpoints a user's notifications go to (PushSubscriptions). */

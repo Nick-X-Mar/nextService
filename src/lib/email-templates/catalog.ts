@@ -603,7 +603,7 @@ export const EMAIL_DEFINITIONS: EmailDefinition[] = [
       body:
         '**Υπόλοιπο:** {υπόλοιπο}\n\n' +
         '**Φτάνει για περίπου:** {SMS} SMS\n\n' +
-        'Χωρίς υπόλοιπο οι πελάτες δεν παίρνουν SMS για την πρώτη προσφορά, μόνο email και ειδοποίηση. Η φόρτιση γίνεται στο portal.bulkgate.com, στο Top up credit.',
+        'Χωρίς υπόλοιπο οι πελάτες και τα συνεργεία δεν παίρνουν SMS, μόνο email και ειδοποιήσεις. Η φόρτιση γίνεται στο portal.bulkgate.com, στο Top up credit.',
       ctaLabel: 'Τα SMS στο admin',
       note: '',
     },

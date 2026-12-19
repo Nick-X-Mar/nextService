@@ -17,8 +17,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /**
  * The SMS of a date range, newest first, with what BulkGate reported on each
- * and what is left in the wallet. The number is read from the client's row
- * now: EventLogs never holds it.
+ * and what is left in the wallet. The number is read from the client's or the
+ * garage's row now: EventLogs never holds it.
  */
 async function _GET(request: NextRequest) {
   try {
@@ -49,9 +49,12 @@ async function _GET(request: NextRequest) {
       })),
     ])
 
-    const clients = await batchGetById(TABLES.Clients, sends.map((s) => s.clientId), {
-      projection: 'id, firstName, lastName, email, phoneNumber',
-    })
+    const [clients, garages] = await Promise.all([
+      batchGetById(TABLES.Clients, sends.map((s) => s.clientId), {
+        projection: 'id, firstName, lastName, email, phoneNumber',
+      }),
+      batchGetById(TABLES.Garages, sends.map((s) => s.garageId), { projection: 'id, companyName, mobile' }),
+    ])
     const delivery = deliveryBySms(reports)
 
     const items = sends.map((event): AdminSmsRow => {
@@ -59,6 +62,7 @@ async function _GET(request: NextRequest) {
       const outcome = String(meta.outcome ?? '')
       const reported = typeof meta.smsId === 'string' ? delivery.get(meta.smsId) : undefined
       const client = event.clientId ? clients.get(event.clientId) : undefined
+      const garage = event.garageId ? garages.get(event.garageId) : undefined
       const status: SmsStatus = outcome === 'sent' ? reported?.status ?? 'sent' : outcome === 'failed' ? 'failed' : 'skipped'
       return {
         id: event.eventId,
@@ -67,10 +71,16 @@ async function _GET(request: NextRequest) {
         status,
         reason: String(meta.errorType ?? meta.reason ?? '') || null,
         requestId: event.requestId ?? null,
-        client: event.clientId ? {
+        to: event.clientId ? {
+          type: 'client',
           id: event.clientId,
           name: [client?.firstName, client?.lastName].filter(Boolean).join(' ') || String(client?.email ?? '') || 'Guest',
           phone: String(client?.phoneNumber ?? ''),
+        } : event.garageId ? {
+          type: 'garage',
+          id: event.garageId,
+          name: String(garage?.companyName ?? event.garageId),
+          phone: String(garage?.mobile ?? ''),
         } : null,
         credits: outcome === 'sent' ? reported?.price ?? (typeof meta.parts === 'number' ? meta.parts : null) : null,
       }
