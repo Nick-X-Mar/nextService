@@ -119,6 +119,30 @@
       "data": "CompletionSweeperErrorsAlarmAA435F6F"
     }
   ],
+  "/NextService-Notifications/SmsSweeperFn/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperFn9F0D5DF4"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperSchedule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperScheduleCD416241"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperSchedule/AllowEventRuleNextServiceNotificationsSmsSweeperFn3E8EC324": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperScheduleAllowEventRuleNextServiceNotificationsSmsSweeperFn3E8EC324BAD3B460"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperErrorsAlarm/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperErrorsAlarmC2FA0187"
+    }
+  ],
   "/NextService-Notifications/BroadcastErrorsAlarm/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -203,6 +227,24 @@
       "data": "CompletionSweeperFnLogRetention2F42CB3F"
     }
   ],
+  "/NextService-Notifications/SmsSweeperFn/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperFnServiceRoleFE0CF00E"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperFn/EventInvokeConfig/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperFnEventInvokeConfig422BFB19"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperFn/LogRetention/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperFnLogRetentionB520AE71"
+    }
+  ],
   "/NextService-Notifications/SesEventProcessorFn/ServiceRole/DefaultPolicy/Resource": [
     {
       "type": "aws:cdk:logicalId",
@@ -225,6 +267,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CompletionSweeperFnServiceRoleDefaultPolicy0765FC81"
+    }
+  ],
+  "/NextService-Notifications/SmsSweeperFn/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsSweeperFnServiceRoleDefaultPolicy1BDFABF8"
     }
   ]
 }

@@ -1,16 +1,16 @@
 {
   "version": "53.0.0",
   "files": {
-    "8e812a6322fceac6b1c60ab97cdd50e5a167a2396761e6bb1550e553d3db4e84": {
+    "1a3d6e3c3b3a9237d9deeae01885d5ee5d31d352f031be4bdc518ca9e32986e0": {
       "displayName": "NextService-DynamoDB Template",
       "source": {
         "path": "NextService-DynamoDB.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "766671488262-eu-central-1-fcfe9944": {
+        "766671488262-eu-central-1-f9aeedcc": {
           "bucketName": "cdk-hnb659fds-assets-766671488262-eu-central-1",
-          "objectKey": "8e812a6322fceac6b1c60ab97cdd50e5a167a2396761e6bb1550e553d3db4e84.json",
+          "objectKey": "1a3d6e3c3b3a9237d9deeae01885d5ee5d31d352f031be4bdc518ca9e32986e0.json",
           "region": "eu-central-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::766671488262:role/cdk-hnb659fds-file-publishing-role-766671488262-eu-central-1"
         }

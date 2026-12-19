@@ -151,6 +151,14 @@
       }
     }
   ],
+  "/NextService-DynamoDB/SmsMessagesTable": [
+    {
+      "type": "aws:cdk:hasPhysicalName",
+      "data": {
+        "Ref": "SmsMessagesTable4D667FF5"
+      }
+    }
+  ],
   "/NextService-DynamoDB/ClientsTableArn": [
     {
       "type": "aws:cdk:logicalId",
@@ -329,6 +337,12 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "PushSubscriptionsTable14F60E9C"
+    }
+  ],
+  "/NextService-DynamoDB/SmsMessagesTable/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SmsMessagesTable4D667FF5"
     }
   ],
   "/NextService-DynamoDB/CDKMetadata/Default": [
