@@ -4,9 +4,10 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Icon from '@/components/ui/Icon'
+import PlusVat from '@/components/PlusVat'
 import Spinner from '@/components/Spinner'
 import { useNavigation } from '@/hooks/useNavigation'
-import type { AdminRequestList, AdminRequestRow, WaitingOn } from '@/types/adminRequests'
+import type { AdminOfferSummary, AdminRequestList, AdminRequestRow, WaitingOn } from '@/types/adminRequests'
 import { getCategoryText } from '@/utils/categoryLabels'
 import StatCard from '../components/StatCard'
 import DataTable, { type Column } from '../components/DataTable'
@@ -40,6 +41,41 @@ function statusClass(status: string): string {
   if (status === 'cancelled') return 'bg-red-100 text-red-700'
   if (status === 'pending') return 'bg-yellow-100 text-yellow-700'
   return 'bg-blue-100 text-blue-700'
+}
+
+/** How many offers a row lists under the cheapest before it only counts them. */
+const MORE_OFFERS = 2
+
+/** The cheapest offer, large, and the next ones under it. */
+function OffersCell({ offers, pending }: { offers: AdminOfferSummary[]; pending: boolean }) {
+  if (offers.length === 0) {
+    return <span data-testid="offers-cell" className={pending ? 'text-xs font-bold text-error' : 'text-xs text-on-surface/60'}>No offers</span>
+  }
+  const [cheapest, ...others] = offers
+  const hidden = others.length - MORE_OFFERS
+  return (
+    <div data-testid="offers-cell">
+      <p className="text-base font-bold whitespace-nowrap">
+        {cheapest.amount}€<PlusVat className="text-on-surface/60" />
+      </p>
+      <p className="text-xs text-on-surface/70">{cheapest.garageName}{cheapest.accepted && <Booked />}</p>
+      {others.length > 0 && (
+        <ul className="mt-1 space-y-0.5 border-t border-outline-variant/20 pt-1 text-xs text-on-surface/70">
+          {others.slice(0, MORE_OFFERS).map((offer, i) => (
+            <li key={i}>
+              <span className="font-medium text-on-surface">{offer.amount}€</span> {offer.garageName}
+              {offer.accepted && <Booked />}
+            </li>
+          ))}
+          {hidden > 0 && <li>+{hidden} more</li>}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function Booked() {
+  return <span className="ml-1 font-bold text-green-700">booked</span>
 }
 
 function RequestsPageContent() {
@@ -157,6 +193,22 @@ function RequestsPageContent() {
       ),
     },
     {
+      key: 'offers',
+      header: 'Offers',
+      render: (item) => {
+        const activity = [
+          item.messageCount > 0 && `${item.messageCount} ${item.messageCount === 1 ? 'message' : 'messages'}`,
+          item.declineCount > 0 && `${item.declineCount} declined`,
+        ].filter(Boolean).join(' · ')
+        return (
+          <div className="min-w-[8.5rem]">
+            <OffersCell offers={item.offers} pending={item.status === 'pending'} />
+            {activity && <p className="mt-1 text-xs text-on-surface/60">{activity}</p>}
+          </div>
+        )
+      },
+    },
+    {
       key: 'status',
       header: 'Status · waiting on',
       render: (item) => (
@@ -173,22 +225,6 @@ function RequestsPageContent() {
           </div>
           {item.waiting.length > 0 && <WaitingList waiting={item.waiting} />}
         </div>
-      ),
-    },
-    {
-      key: 'activity',
-      header: 'Activity',
-      render: (item) => (
-        <dl className="grid grid-cols-[auto_auto] gap-x-2 gap-y-0.5 text-xs whitespace-nowrap">
-          <dt className="text-on-surface/60">Offers</dt>
-          <dd className={item.offerCount === 0 && item.status === 'pending' ? 'font-bold text-error' : 'font-medium'}>
-            {item.offerCount}
-          </dd>
-          <dt className="text-on-surface/60">Messages</dt>
-          <dd className="font-medium">{item.messageCount}</dd>
-          <dt className="text-on-surface/60">Declined</dt>
-          <dd className="font-medium">{item.declineCount}</dd>
-        </dl>
       ),
     },
   ]

@@ -13,6 +13,15 @@ export interface RequestWaiting {
   garagePhone?: string
 }
 
+/** An offer as the request list shows it. */
+export interface AdminOfferSummary {
+  /** Net of VAT, as garages quote. */
+  amount: number
+  garageName: string
+  /** The one the client booked. */
+  accepted: boolean
+}
+
 /** One row of the admin's request list (/admin/requests). */
 export interface AdminRequestRow {
   id: string
@@ -22,6 +31,8 @@ export interface AdminRequestRow {
   client: { id: string; name: string; phone: string; email: string } | null
   vehicle: { label: string; plate: string } | null
   offerCount: number
+  /** Cheapest first, without the withdrawn ones. */
+  offers: AdminOfferSummary[]
   /** Chat messages across every garage's thread. */
   messageCount: number
   /** Garages that said they cannot take it. */

@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { TEST_GARAGE } from './helpers'
 import { newGarage } from './E-helpers'
+import { insertCompetingOffer } from './dynamo-helpers'
 import {
   adminCookie,
   athensDatePlus,
@@ -134,6 +135,32 @@ test.describe.serial('Admin requests', () => {
     const cancelled = await list(`clientId=${client.clientId}&status=cancelled`)
     expect(cancelled.total).toBe(0)
     expect(cancelled.byStatus.pending).toBe(2)
+  })
+
+  test('the list shows the cheapest offer first, and the others under it', async ({ page, request }) => {
+    const bargain = await newClient(request, 'admin-offers')
+    const id = await fileRequest(request, bargain, 'allagi-ladion')
+    await createOffer(request, garage, id, 300, [athensDatePlus(3)])
+    for (const amount of [450, 95, 380]) await insertCompetingOffer(id, amount, [athensDatePlus(3)])
+
+    const { items } = await (await request.get(`/api/admin/requests/list/?clientId=${bargain.clientId}`, {
+      headers: { Cookie: admin },
+    })).json()
+    expect(items[0].offers.map((o: { amount: number }) => o.amount)).toEqual([95, 300, 380, 450])
+
+    await signInAdmin(page, admin)
+    await page.goto(`/admin/requests/?clientId=${bargain.clientId}`)
+    const cell = page.getByTestId('offers-cell')
+    await expect(cell).toHaveText(/^95€\+ ΦΠΑ.*300€.*380€.*\+1 more$/)
+
+    // Every column is in sight on a laptop.
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect.poll(() => page.locator('table').evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0)
+
+    await page.goto(`/admin/requests/?clientId=${client.clientId}`)
+    const row = (name: string) => page.getByRole('row').filter({ hasText: name })
+    await expect(row('1 declined')).toContainText('No offers')
+    await expect(row('1 message')).toContainText('120€')
   })
 
   test('the list pages through every request', async ({ request }) => {

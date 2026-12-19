@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { dynamoDB } from '@/utils/dynamoService'
 import { ScanCommand } from '@aws-sdk/lib-dynamodb'
-import { ServiceRequestStatus } from '@/types/statuses'
+import { OfferStatus, ServiceRequestStatus } from '@/types/statuses'
 import type { AdminRequestList, AdminRequestRow, WaitingOn } from '@/types/adminRequests'
 import { batchGetById } from '@/utils/batchGetById'
 import { collectAll } from '@/utils/pagination'
@@ -18,6 +18,9 @@ const WON_STATUSES: string[] = [
   ServiceRequestStatus.IN_PROGRESS,
   ServiceRequestStatus.COMPLETED,
 ]
+
+/** Never sent, or withdrawn when the garage closed its account. */
+const OFF_THE_TABLE: string[] = [OfferStatus.DRAFT, OfferStatus.EXPIRED]
 
 function clientName(client: Record<string, unknown> | undefined): string {
   if (!client) return 'Unknown'
@@ -70,7 +73,7 @@ async function _GET(request: NextRequest) {
       })) as Promise<{ Items?: Record<string, string>[]; LastEvaluatedKey?: Record<string, unknown> }>, 'admin requests'),
       collectAll<Record<string, string>>((startKey) => dynamoDB.send(new ScanCommand({
         TableName: TABLES.Offers,
-        ProjectionExpression: 'serviceRequestId, garageId, #status, createdAt, availabilityDates, clientAvailabilityDates, clientAvailabilityProposedAt',
+        ProjectionExpression: 'serviceRequestId, garageId, offerAmount, #status, createdAt, availabilityDates, clientAvailabilityDates, clientAvailabilityProposedAt',
         ExpressionAttributeNames: { '#status': 'status' },
         ExclusiveStartKey: startKey,
       })) as Promise<{ Items?: Record<string, string>[]; LastEvaluatedKey?: Record<string, unknown> }>, 'admin request offers'),
@@ -139,6 +142,14 @@ async function _GET(request: NextRequest) {
           plate: String(vehicle.licensePlate ?? ''),
         } : null,
         offerCount: offerCounts.get(r.id) ?? 0,
+        offers: (offersByRequest.get(r.id) ?? [])
+          .filter((o) => !OFF_THE_TABLE.includes(o.status) && Number(o.offerAmount) > 0)
+          .map((o) => ({
+            amount: Number(o.offerAmount),
+            garageName: String(garages.get(o.garageId)?.companyName ?? o.garageId),
+            accepted: o.status === OfferStatus.ACCEPTED,
+          }))
+          .sort((a, b) => a.amount - b.amount),
         messageCount: messageCounts.get(r.id) ?? 0,
         declineCount: declineCounts.get(r.id) ?? 0,
         garageName: r.acceptedGarageId ? String(garages.get(r.acceptedGarageId)?.companyName ?? r.acceptedGarageId) : null,
