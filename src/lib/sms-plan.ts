@@ -5,7 +5,7 @@ import type { SmsKind } from './sms-texts'
  * Which SMS a pending request calls for right now, and to whom: the product
  * rules, with no database and no clock of their own, so the tests can ask
  * about any moment. The sweep (src/utils/smsSweep.ts) reads the rows, asks
- * this every few minutes and sends what it has not sent before.
+ * this every minute and sends what it has not sent before.
  *
  * To the client:
  *  - `offer`: an offer they have not opened. One until they open the request,

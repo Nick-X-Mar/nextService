@@ -20,7 +20,7 @@ import { ServiceRequestStatus } from '@/types/statuses'
  * Sends the SMS that are due: reads the pending requests, asks planSms()
  * (src/lib/sms-plan.ts, the rules) what each calls for, and sends what it has
  * not sent before. The only thing in the app that sends SMS; the
- * `sms-sweeper` Lambda calls it every few minutes through
+ * `sms-sweeper` Lambda calls it every minute through
  * /api/internal/sms-sweep/. So nobody who files a request or an offer waits
  * for BulkGate, and what happens within minutes is one SMS.
  */

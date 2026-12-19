@@ -6,7 +6,7 @@ import { STAGE } from '@/lib/site-url'
 import { isSmsHour } from '@/lib/sms-plan'
 
 /**
- * Sends the SMS that are due (src/utils/smsSweep.ts). Called every few minutes
+ * Sends the SMS that are due (src/utils/smsSweep.ts). Called every minute
  * by the `sms-sweeper` Lambda, with a one-minute token it signs with
  * REALTIME_JWT_SECRET, the key the stacks already share with the app. The
  * audience is its own: a browser's real-time token does not open this, nor

@@ -512,7 +512,7 @@ class NotificationsStack(Stack):
         sweeper_error_alarm.add_ok_action(cw_actions.SnsAction(alert_topic))
 
         # ── SMS sweeper ─────────────────────────────────────────
-        # Asks the app every five minutes to send the SMS that are due
+        # Asks the app every minute to send the SMS that are due
         # (/api/internal/sms-sweep/): the rules, the texts and BulkGate are the
         # app's. 06:00–19:59 UTC covers 09:00–21:00 in Athens in winter and in
         # summer; the app itself keeps to the exact hours. Deploy this stack
@@ -540,17 +540,18 @@ class NotificationsStack(Stack):
         events.Rule(
             self, "SmsSweeperSchedule",
             rule_name="nextservice-sms-sweeper",
-            description="Every five minutes of the Greek day: send the SMS that are due",
-            schedule=events.Schedule.cron(minute="0/5", hour="6-19"),
+            description="Every minute of the Greek day: send the SMS that are due",
+            schedule=events.Schedule.cron(minute="*", hour="6-19"),
             targets=[events_targets.LambdaFunction(sms_sweeper_fn)],
         )
-        # Three in half an hour: one that fails alone is made up for by the next.
+        # A third of a quarter of an hour's: one that fails alone is made up for
+        # by the next.
         sms_sweeper_alarm = cw.Alarm(
             self, "SmsSweeperErrorsAlarm",
             alarm_name="NextService-SmsSweeper-Errors",
-            alarm_description="The SMS sweep failed three times or more in 30 min: no SMS is going out",
-            metric=sms_sweeper_fn.metric_errors(period=Duration.minutes(30), statistic="Sum"),
-            threshold=2,
+            alarm_description="The SMS sweep failed five times or more in 15 min: SMS are not going out",
+            metric=sms_sweeper_fn.metric_errors(period=Duration.minutes(15), statistic="Sum"),
+            threshold=4,
             evaluation_periods=1,
             comparison_operator=cw.ComparisonOperator.GREATER_THAN_THRESHOLD,
             treat_missing_data=cw.TreatMissingData.NOT_BREACHING,

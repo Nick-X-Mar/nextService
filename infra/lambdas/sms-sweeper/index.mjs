@@ -1,5 +1,5 @@
 /**
- * Asks the app to send the SMS that are due, every few minutes.
+ * Asks the app to send the SMS that are due, every minute.
  *
  * The rules, the texts and BulkGate's credentials are the app's alone
  * (src/utils/smsSweep.ts), so unlike the other Lambdas this carries no copy of

@@ -977,7 +977,7 @@
    "Properties": {
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-766671488262-eu-central-1",
-     "S3Key": "ae4b90ed91313651624878cded74dfd2137a3ded26b4ad7e8eae14541d12b7d3.zip"
+     "S3Key": "e618a43393021e9523a40f01cef86c3b92b427a23548e16bf108faa134d2ca2e.zip"
     },
     "Description": "Asks the app to send the SMS that are due",
     "Environment": {
@@ -1004,7 +1004,7 @@
    ],
    "Metadata": {
     "aws:cdk:path": "NextService-Notifications/SmsSweeperFn/Resource",
-    "aws:asset:path": "asset.ae4b90ed91313651624878cded74dfd2137a3ded26b4ad7e8eae14541d12b7d3",
+    "aws:asset:path": "asset.e618a43393021e9523a40f01cef86c3b92b427a23548e16bf108faa134d2ca2e",
     "aws:asset:is-bundled": false,
     "aws:asset:property": "Code"
    }
@@ -1051,9 +1051,9 @@
   "SmsSweeperScheduleCD416241": {
    "Type": "AWS::Events::Rule",
    "Properties": {
-    "Description": "Every five minutes of the Greek day: send the SMS that are due",
+    "Description": "Every minute of the Greek day: send the SMS that are due",
     "Name": "nextservice-sms-sweeper",
-    "ScheduleExpression": "cron(0/5 6-19 * * ? *)",
+    "ScheduleExpression": "cron(* 6-19 * * ? *)",
     "State": "ENABLED",
     "Targets": [
      {
@@ -1101,7 +1101,7 @@
       "Fn::ImportValue": "NextService-Monitoring:ExportsOutputRefAlertTopic2720D5359ADB6D3E"
      }
     ],
-    "AlarmDescription": "The SMS sweep failed three times or more in 30 min: no SMS is going out",
+    "AlarmDescription": "The SMS sweep failed five times or more in 15 min: SMS are not going out",
     "AlarmName": "NextService-SmsSweeper-Errors",
     "ComparisonOperator": "GreaterThanThreshold",
     "Dimensions": [
@@ -1120,9 +1120,9 @@
       "Fn::ImportValue": "NextService-Monitoring:ExportsOutputRefAlertTopic2720D5359ADB6D3E"
      }
     ],
-    "Period": 1800,
+    "Period": 900,
     "Statistic": "Sum",
-    "Threshold": 2,
+    "Threshold": 4,
     "TreatMissingData": "notBreaching"
    },
    "Metadata": {
