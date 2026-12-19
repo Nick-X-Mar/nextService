@@ -5,7 +5,7 @@
  * outcome, never the secret; the number only by its last three digits.
  *
  * Dry run by default (reads the secret, sends nothing); pass --send to send.
- * Costs one credit, about 0.03€.
+ * Costs one credit, 0.04€.
  *
  * Usage (credentials from the project-local .aws/ folder; staging by default,
  * REGION=eu-south-1 for production):

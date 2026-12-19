@@ -241,11 +241,11 @@ test.describe('What an SMS costs', () => {
   })
 
   test('the admin is told under 5€, under 1€ and when no SMS is left', () => {
-    // A credit is one SMS, 0.033€: 5€ is 151.5 of them, 1€ is 30.3.
-    expect(smsCreditLevel(152)).toBe('ok')
-    expect(smsCreditLevel(151)).toBe('low')
-    expect(smsCreditLevel(31)).toBe('low')
-    expect(smsCreditLevel(30)).toBe('critical')
+    // A credit is one SMS, 0.04€: 5€ is 125 of them, 1€ is 25.
+    expect(smsCreditLevel(125)).toBe('ok')
+    expect(smsCreditLevel(124)).toBe('low')
+    expect(smsCreditLevel(25)).toBe('low')
+    expect(smsCreditLevel(24)).toBe('critical')
     expect(smsCreditLevel(1)).toBe('critical')
     expect(smsCreditLevel(0.9)).toBe('empty')
     expect(smsCreditLevel(0)).toBe('empty')

@@ -1,9 +1,11 @@
 /**
  * What BulkGate's credits are worth, and when the admin hears they are running
- * out. One credit is one SMS part to a Greek mobile from a text sender
- * (BulkGate's price list, 2026-12-19), which its site sells at 0.033€ + ΦΠΑ.
+ * out. One credit is one SMS part to a Greek mobile from a text sender, and
+ * 20€ buy 500 of them (the top-up page, 2026-12-19; no ΦΠΑ, by reverse
+ * charge). The 0.033€ on BulkGate's site is the price with its largest bonus,
+ * 21% for 1,000€ and more; a top-up of 20€ gets 3%, left out here.
  */
-export const CREDIT_EUR = 0.033
+export const CREDIT_EUR = 0.04
 
 /** Below these, in euro, the balance is `low` and then `critical`. */
 export const SMS_CREDIT_LOW_EUR = 5

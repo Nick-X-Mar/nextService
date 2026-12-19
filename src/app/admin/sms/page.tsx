@@ -163,7 +163,7 @@ export default function SmsPage() {
           icon="payments"
           label="Cost"
           value={show(totals && euro(totals.eur))}
-          subtitle={!loading && totals ? `${totals.credits} credits, + VAT` : undefined}
+          subtitle={!loading && totals ? `${totals.credits} credits` : undefined}
           color="secondary"
         />
       </div>
