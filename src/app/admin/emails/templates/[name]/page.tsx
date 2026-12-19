@@ -35,14 +35,18 @@ export default function EmailTemplateEditor() {
   const focused = useRef<{ key: FieldKey; el: HTMLInputElement | HTMLTextAreaElement } | null>(null)
 
   useEffect(() => {
+    // A load that was superseded must not land over what has been typed since.
+    let current = true
     fetch(`/api/admin/emails/templates/${name}/`)
       .then(async (res) => {
         const data = await res.json().catch(() => ({}))
+        if (!current) return
         if (!res.ok) throw new Error(data.error || 'Το email δεν βρέθηκε.')
         setEmail(data.email)
         setDraft(data.email.copy)
       })
-      .catch((err) => setLoadError(err instanceof Error ? err.message : 'Αποτυχία φόρτωσης.'))
+      .catch((err) => { if (current) setLoadError(err instanceof Error ? err.message : 'Αποτυχία φόρτωσης.') })
+    return () => { current = false }
   }, [name])
 
   // Live preview, debounced so typing doesn't fire a request per key.
