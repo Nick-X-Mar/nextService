@@ -42,6 +42,22 @@ export function parseOfferAmount(raw: unknown): number | null {
   return Math.round(raw * 100) / 100
 }
 
+const MAX_BENEFITS = 20
+const MAX_BENEFIT_LENGTH = 200
+
+/** The benefits of an offer, trimmed and without doubles, or null when they are not a list of texts. */
+export function parseBenefits(raw: unknown): string[] | null {
+  if (raw === undefined || raw === null) return []
+  if (!Array.isArray(raw)) return null
+  const out: string[] = []
+  for (const item of raw) {
+    if (typeof item !== 'string') return null
+    const text = item.trim()
+    if (text && text.length <= MAX_BENEFIT_LENGTH && !out.includes(text)) out.push(text)
+  }
+  return out.slice(0, MAX_BENEFITS)
+}
+
 /**
  * One garage, one offer per request — the id is derived from the pair, so the
  * `attribute_not_exists(id)` on the put is what enforces it, even for two

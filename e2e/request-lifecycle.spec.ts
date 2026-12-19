@@ -91,7 +91,7 @@ test.describe('Accepting an offer', () => {
 
   test('refuses a date before today and an hour that has already gone', async ({ request }) => {
     const c = await client(request)
-    const { requestId, offerId } = await requestWithOffer(request, c, {
+    const { requestId, offerId, garage } = await requestWithOffer(request, c, {
       description: 'E2E lifecycle: past date',
     })
 
@@ -103,12 +103,13 @@ test.describe('Accepting an offer', () => {
     expect(yesterday.status()).toBe(400)
     expect((await yesterday.json()).error).toContain('έχει περάσει')
 
-    // 00:00 today has always passed by the time this runs.
-    const earlierToday = await acceptOffer(request, c, requestId, {
-      offerId,
-      appointmentDate: athensToday(),
-      appointmentTime: '00:00',
+    // An offer whose day has come: 00:00 today has always passed by the time this runs.
+    const edit = await request.put('/api/offers/', {
+      headers: { Cookie: `auth-token=${garage}` },
+      data: { offerId, offerAmount: 150, availabilityDates: [athensToday()], availabilitySlots: { [athensToday()]: ['00:00'] } },
     })
+    expect(edit.status(), await edit.text()).toBe(200)
+    const earlierToday = await acceptOffer(request, c, requestId, { offerId, appointmentDate: athensToday() })
     expect(earlierToday.status()).toBe(400)
     expect((await earlierToday.json()).error).toContain('έχει περάσει')
 
@@ -193,6 +194,31 @@ test.describe('Accepting an offer the garage changed or can no longer honour', (
     })
     expect(seen.status(), await seen.text()).toBe(200)
     expect((await getServiceRequest(requestId))?.appointmentPrice).toBe(500)
+  })
+
+  test('the hour booked is the garage\'s, and one moved after the client loaded it is 409', async ({ request }) => {
+    const c = await client(request)
+    const { requestId, offerId, date, garage } = await requestWithOffer(request, c, {
+      description: 'E2E lifecycle: hour moved',
+    })
+    const edit = await request.put('/api/offers/', {
+      headers: { Cookie: `auth-token=${garage}` },
+      data: { offerId, offerAmount: 150, availabilityDates: [date], availabilitySlots: { [date]: ['12:30'] } },
+    })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    // The client's tab still says 09:00.
+    const stale = await acceptOffer(request, c, requestId, { offerId, appointmentDate: date, appointmentTime: '09:00' })
+    expect(stale.status()).toBe(409)
+    const body = await stale.json()
+    expect(body.code).toBe('OFFER_HOUR_CHANGED')
+    expect(body.error).toContain('από τις 12:30')
+    expect((await getServiceRequest(requestId))?.status).toBe('pending')
+
+    // No hour in the body at all: still the garage's that is booked.
+    const seen = await acceptOffer(request, c, requestId, { offerId, appointmentDate: date })
+    expect(seen.status(), await seen.text()).toBe(200)
+    expect((await getServiceRequest(requestId))?.appointmentTime).toBe('12:30')
   })
 
   test('in the browser, the client is told the price changed and sees the new one', async ({ page, request }) => {
@@ -758,16 +784,32 @@ test.describe('Admin assign', () => {
     })
     expect(past.status()).toBe(400)
 
-    // Another garage gets an ordinary offer the client can book by the hour.
+    const other = athensDatePlus(31)
+    for (const bad of [{ repairDuration: { amount: 0, unit: 'days' } }, { repairDuration: { amount: 2, unit: 'weeks' } }, { benefits: 'όλες' }]) {
+      const refused = await adminAssign(request, admin, requestId, {
+        garageId: TEST_GARAGE.id, price: 120, availabilityDates: [date], ...bad,
+      })
+      expect(refused.status(), JSON.stringify(bad)).toBe(400)
+    }
+
+    // Another garage gets an ordinary offer, with the hour, the benefits and
+    // the duration the admin gave; a day without an hour gets the usual one.
     const assigned = await adminAssign(request, admin, requestId, {
-      garageId: TEST_GARAGE.id, price: 120, availabilityDates: [date],
+      garageId: TEST_GARAGE.id, price: 120, availabilityDates: [date, other],
+      availabilitySlots: { [date]: ['11:30'] },
+      benefits: ['Δωρεάν έλεγχος'],
+      repairDuration: { amount: 3, unit: 'hours' },
     })
     expect(assigned.status(), await assigned.text()).toBe(200)
     const assignedId: string = (await assigned.json()).offerId
     const stored = await getOffer(assignedId)
     expect(stored?.status).toBe('pending')
     expect(stored?.offerAmount).toBe(120)
-    expect((stored?.availabilitySlots as Record<string, string[]>)[date]?.length).toBeGreaterThan(0)
+    const hours = stored?.availabilitySlots as Record<string, string[]>
+    expect(hours[date]).toEqual(['11:30'])
+    expect(hours[other]).toEqual([expect.stringMatching(/^\d{2}:\d{2}$/)])
+    expect(stored?.benefits).toEqual(['Δωρεάν έλεγχος'])
+    expect(stored?.repairDuration).toEqual({ amount: 3, unit: 'hours' })
 
     const again = await adminAssign(request, admin, requestId, {
       garageId: TEST_GARAGE.id, price: 130, availabilityDates: [date],

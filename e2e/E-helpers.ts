@@ -64,7 +64,8 @@ export async function newGarage(
     active = true,
     prefix = 'garage',
     businessTypes,
-  }: { active?: boolean; prefix?: string; businessTypes?: string[] } = {}
+    details = {},
+  }: { active?: boolean; prefix?: string; businessTypes?: string[]; details?: Record<string, unknown> } = {}
 ): Promise<TestGarage> {
   const id = `garage-e2e-${unique()}`
   const email = `e2e-${prefix}-${unique()}@test.com`
@@ -80,6 +81,7 @@ export async function newGarage(
       address: 'Οδός Δοκιμής 1, Αθήνα',
       isActive: active,
       ...(businessTypes ? { businessTypes } : {}),
+      ...details,
       createdAt: now,
       updatedAt: now,
     },

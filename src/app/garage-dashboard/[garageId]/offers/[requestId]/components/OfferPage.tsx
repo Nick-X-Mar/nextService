@@ -3,12 +3,16 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ServiceVehicleCard, LicensePhotoCard, Spinner, AvailabilityGrid, PhotoViewer } from '@/components'
+import { ServiceVehicleCard, LicensePhotoCard, Spinner, ArrivalHours, RepairDurationField, PhotoViewer } from '@/components'
+import { EMPTY_DURATION, durationDraft, durationOf } from '@/components/RepairDurationField'
 import {
-  buildDayHours,
+  arrivalHourOptions,
+  dayStart,
+  fillMissingSlots,
   sanitizeSlots,
   type AvailabilitySlots,
 } from '@/utils/availabilitySlots'
+import { MAX_REPAIR_DURATION, repairDurationLabel, type RepairDuration } from '@/utils/repairDuration'
 import { athensToday, isPastAthensDate } from '@/utils/athensTime'
 import { useNavigation } from '@/hooks/useNavigation'
 import { useAsyncTask } from '@/hooks/useAsyncTask'
@@ -89,6 +93,7 @@ interface StoredOffer {
   createdAt?: string
   benefits?: string[]
   notes?: string
+  repairDuration?: RepairDuration | null
   clientViewedAt?: string
   availabilityDates?: string[]
   availabilitySlots?: AvailabilitySlots
@@ -103,6 +108,7 @@ interface SavedOffer {
   offerAmount: number
   benefits: string[]
   notes: string
+  repairDuration: RepairDuration | null
   availabilityDates: string[]
   availabilitySlots: AvailabilitySlots
 }
@@ -119,6 +125,7 @@ const MAX_NOTES = 500
 /** What the garage last quoted for this job on this car, to start the field from. */
 interface AmountSuggestion {
   amount: number
+  repairDuration?: RepairDuration | null
   quotedAt: string | null
 }
 
@@ -161,6 +168,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
   const [offerAmount, setOfferAmount] = useState(0)
   const [selectedBenefits, setSelectedBenefits] = useState<string[]>([])
   const [notes, setNotes] = useState('')
+  const [duration, setDuration] = useState(EMPTY_DURATION)
   // Set only when the amount field was filled from it, so the hint says so.
   const [suggestion, setSuggestion] = useState<AmountSuggestion | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -172,10 +180,10 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
   const [existingOffer, setExistingOffer] = useState<StoredOffer | null>(null)
   const [savedOffer, setSavedOffer] = useState<SavedOffer | null>(null)
   const [selectedDates, setSelectedDates] = useState<Date[]>([])
-  // Per-date hourly availability. A date with no entry means "untouched",
-  // which the grid renders as no hour picked yet.
+  // From what time the car may come, per day. A day with no entry is one the
+  // garage has not touched: `cleanSlots` gives it the usual hour.
   const [availabilitySlots, setAvailabilitySlots] = useState<AvailabilitySlots>({})
-  // The garage's own working hours drive the grid rows.
+  // The garage's own working day is what the hours are chosen from.
   const [workdayHours, setWorkdayHours] = useState<{ start?: string; end?: string }>({})
   const [clientAvailabilityDates, setClientAvailabilityDates] = useState<string[]>([])
 
@@ -184,20 +192,24 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
   const { showToast } = useToast()
   const { refresh: refreshNotifications } = useNotifications()
 
-  // Sorted so the grid columns read left-to-right in date order.
+  // Sorted, so the hours read in date order.
   const selectedDateStrings = useMemo(
     () => selectedDates.map(d => format(d, 'yyyy-MM-dd')).sort(),
     [selectedDates]
   )
-  const dayHours = useMemo(
-    () => buildDayHours(workdayHours.start, workdayHours.end),
+  const hourOptions = useMemo(
+    () => arrivalHourOptions(workdayHours.start, workdayHours.end),
     [workdayHours]
   )
-  // Drop slots for dates that are no longer selected — deselecting a day and
-  // reselecting it should bring back a clean, unpicked column.
+  // The hour a day starts with: the one the other days have, when they all
+  // have the same, else when the shop opens.
+  const usualHour = useMemo(() => {
+    const given = new Set(Object.values(sanitizeSlots(availabilitySlots, selectedDateStrings)).flat())
+    return given.size === 1 ? [...given][0] : dayStart(workdayHours.start)
+  }, [availabilitySlots, selectedDateStrings, workdayHours])
   const cleanSlots = useMemo(
-    () => sanitizeSlots(availabilitySlots, selectedDateStrings),
-    [availabilitySlots, selectedDateStrings]
+    () => fillMissingSlots(sanitizeSlots(availabilitySlots, selectedDateStrings), selectedDateStrings, usualHour),
+    [availabilitySlots, selectedDateStrings, usualHour]
   )
   // Bookable from tomorrow, counted from Athens' today rather than the device's.
   const firstBookableDay = useMemo(() => addDays(toDate(athensToday()), 1), [])
@@ -259,6 +271,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
     setOfferAmount(stored.offerAmount)
     setSelectedBenefits(stored.benefits ?? [])
     setNotes(stored.notes ?? '')
+    setDuration(durationDraft(stored.repairDuration))
     setSuggestion(null)
     setSelectedDates(liveDates.map(toDate))
     setAvailabilitySlots(liveSlots)
@@ -267,6 +280,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       offerAmount: stored.offerAmount,
       benefits: stored.benefits ?? [],
       notes: stored.notes ?? '',
+      repairDuration: stored.repairDuration ?? null,
       availabilityDates: liveDates,
       availabilitySlots: liveSlots,
     })
@@ -329,6 +343,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
         // A first quote starts from what this garage charged the last time
         // for the same job on the same car; the hint under the field says so.
         setOfferAmount(suggestionData.suggestion.amount)
+        setDuration(durationDraft(suggestionData.suggestion.repairDuration))
         setSuggestion(suggestionData.suggestion)
       }
     } catch (error) {
@@ -382,7 +397,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
 
   /**
    * Adding a date the client proposed saves at once, but only that date: the
-   * saved offer gains the day (with the garage's normal hours), while any
+   * saved offer gains the day (from the usual hour), while any
    * unsaved edits in the form stay unsaved.
    */
   const addClientDate = (dateStr: string) => run(`client-date-${dateStr}`, async () => {
@@ -390,7 +405,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
     if (selectedDateStrings.includes(dateStr)) return
 
     const nextDates = Array.from(new Set([...savedOffer.availabilityDates, dateStr])).sort()
-    const nextSlots = { ...savedOffer.availabilitySlots, [dateStr]: [...dayHours] }
+    const nextSlots = { ...savedOffer.availabilitySlots, [dateStr]: [usualHour] }
 
     try {
       const response = await fetch('/api/offers/', {
@@ -411,12 +426,12 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       setSelectedDates((prev) =>
         prev.some((d) => format(d, 'yyyy-MM-dd') === dateStr) ? prev : [...prev, toDate(dateStr)]
       )
-      setAvailabilitySlots((prev) => ({ ...prev, [dateStr]: prev[dateStr] ?? [...dayHours] }))
+      setAvailabilitySlots((prev) => ({ ...prev, [dateStr]: [usualHour] }))
       showToast({
         type: 'success',
         title: 'Η ημερομηνία προστέθηκε',
-        message: 'Η ημερομηνία προστέθηκε στη διαθεσιμότητά σου.',
-        duration: 2000,
+        message: `Ο πελάτης βλέπει ότι μπορεί να φέρει το αυτοκίνητο από τις ${usualHour}.`,
+        duration: 4000,
       })
     } catch (error) {
       console.error('Error updating availability:', error)
@@ -428,13 +443,12 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
     setOfferAmount(parseInt(value) || 0)
   }
 
-  // Hours count as a change too — otherwise closing one hour left the update
-  // button disabled and the edit could never be saved.
   const hasChanges = () => {
     if (!savedOffer) return true
     if (offerAmount !== savedOffer.offerAmount) return true
     if (!sameList(selectedBenefits, savedOffer.benefits)) return true
     if (notes.trim() !== savedOffer.notes) return true
+    if (repairDurationLabel(durationOf(duration)) !== repairDurationLabel(savedOffer.repairDuration)) return true
     if (!sameList(selectedDateStrings, savedOffer.availabilityDates)) return true
     return slotsKey(cleanSlots) !== slotsKey(savedOffer.availabilitySlots)
   }
@@ -450,6 +464,17 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
       return
     }
 
+    const repairDuration = durationOf(duration)
+    if (!repairDuration) {
+      showToast({
+        type: 'error',
+        title: 'Ατελής συμπλήρωση',
+        message: `Συμπλήρωσε πόσο διαρκεί περίπου η επισκευή (έως ${MAX_REPAIR_DURATION.hours} ώρες ή ${MAX_REPAIR_DURATION.days} ημέρες).`,
+        duration: 5000
+      })
+      return
+    }
+
     const dates = selectedDateStrings.filter((d) => !isPastAthensDate(d))
     if (dates.length === 0) {
       showToast({
@@ -457,20 +482,6 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
         title: 'Ατελής συμπλήρωση',
         message: 'Διάλεξε τουλάχιστον μία ημερομηνία διαθεσιμότητας',
         duration: 4000
-      })
-      return
-    }
-
-    // Hours start unpicked, so a day the garage picked no hour on would reach
-    // the customer as a bookable date with nothing to book. Make the garage
-    // pick an hour or drop the day, rather than silently sending a dead option.
-    const emptyDates = dates.filter((d) => !cleanSlots[d]?.length)
-    if (emptyDates.length > 0) {
-      showToast({
-        type: 'error',
-        title: 'Ημέρα χωρίς ώρες',
-        message: `Δεν επέλεξες ώρα σε ${emptyDates.length === 1 ? 'μία ημερομηνία' : `${emptyDates.length} ημερομηνίες`}. Επίλεξε τουλάχιστον μία ώρα ή αφαίρεσε την ημερομηνία.`,
-        duration: 5000
       })
       return
     }
@@ -487,6 +498,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               offerAmount,
               benefits: selectedBenefits,
               notes: notes.trim(),
+              repairDuration,
               availabilityDates: dates,
               availabilitySlots: slots,
             }),
@@ -499,6 +511,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               offerAmount,
               benefits: selectedBenefits,
               notes: notes.trim(),
+              repairDuration,
               availabilityDates: dates,
               availabilitySlots: slots,
             }),
@@ -781,7 +794,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
             <p className={styles.labelUpper}>Προσφορά</p>
           </div>
 
-          {/* One field matters here — what you charge. The offer number is minted on
+          {/* What you charge and how long you keep the car. The offer number is minted on
               save and the estimate only exists for cars we have quoted before, so both
               used to sit here as greyed-out noise ("Αυτόματα", "0 EUR"). They show only
               when they actually say something. */}
@@ -802,6 +815,16 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 disabled={readOnly}
               />
             </div>
+
+            {/* A closed offer from before the question was asked has no answer to show. */}
+            {(!readOnly || existingOffer?.repairDuration) && (
+              <div>
+                <label htmlFor="repair-duration" className={`${styles.label} mb-2 block`}>
+                  Πόσο διαρκεί περίπου η επισκευή; <span className="text-tertiary">*</span>
+                </label>
+                <RepairDurationField id="repair-duration" value={duration} onChange={setDuration} disabled={readOnly} />
+              </div>
+            )}
 
             {offerNumber && (
               <div>
@@ -839,12 +862,12 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               onChange={(e) => setNotes(e.target.value.slice(0, MAX_NOTES))}
               rows={3}
               maxLength={MAX_NOTES}
-              placeholder="π.χ. Περιλαμβάνει γνήσια ανταλλακτικά και εργασία. Η δουλειά κρατά περίπου 3 ώρες."
+              placeholder="π.χ. Περιλαμβάνει γνήσια ανταλλακτικά και εργασία."
               className={`${styles.input} resize-none`}
               disabled={readOnly}
             />
             <p className="mt-1 text-[11px] text-on-surface-variant flex justify-between gap-2">
-              <span>Προαιρετικό. Τι περιλαμβάνει η τιμή, τι ανταλλακτικά, πόσο κρατά.</span>
+              <span>Προαιρετικό. Τι περιλαμβάνει η τιμή, τι ανταλλακτικά.</span>
               <span className="tabular-nums shrink-0">{notes.length}/{MAX_NOTES}</span>
             </p>
           </div>
@@ -898,38 +921,21 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
             />
           </div>
 
-          {/* Selected Dates Summary */}
-          {selectedDateStrings.length > 0 && (
-            <div className="mt-5 p-4 bg-surface-container-low rounded-xl">
-              <p className={`${styles.labelUpper} mb-3`}>Επιλεγμένες Ημερομηνίες ({selectedDateStrings.length})</p>
-              <div className="flex flex-wrap gap-2">
-                {selectedDateStrings.map((date) => (
-                  <span
-                    key={date}
-                    className="px-3 py-1.5 machined-gradient text-on-primary rounded-full text-xs font-bold"
-                  >
-                    {format(toDate(date), 'dd/MM/yyyy (EEEE)', { locale: el })}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Hourly availability. Only worth showing once there are days to
-              spread the hours across. */}
+          {/* From what time on each day. The client sees this hour and picks only the day. */}
           {selectedDateStrings.length > 0 && (
             <div className={`mt-5 pt-5 border-t border-outline-variant/10 ${readOnly ? 'opacity-50 pointer-events-none' : ''}`}>
               <div className="flex items-center gap-2 mb-2">
                 <Icon name="schedule" size="md" className="text-primary" filled />
-                <p className={styles.labelUpper}>Ώρες παραλαβής</p>
+                <p className={styles.labelUpper}>
+                  Από τι ώρα να φέρει το αυτοκίνητο; ({selectedDateStrings.length}{' '}
+                  {selectedDateStrings.length === 1 ? 'ημέρα' : 'ημέρες'})
+                </p>
               </div>
               <p className="text-xs text-secondary mb-4">
-                Ο πελάτης θα διαλέξει μία από τις διαθέσιμες ώρες.{' '}
-                {workdayHours.start || workdayHours.end ? (
-                  <>Βάσει του ωραρίου σου ({dayHours[0]} - {workdayHours.end || '18:00'}).</>
-                ) : (
+                Ο πελάτης διαλέγει μόνο την ημέρα και βλέπει την ώρα που θα ορίσεις εδώ.
+                {!workdayHours.start && !workdayHours.end && (
                   <>
-                    Όρισε το ωράριό σου στις{' '}
+                    {' '}Όρισε το ωράριό σου στις{' '}
                     <Link href={`/garage-dashboard/${garageId}/?tab=settings`} className="font-bold text-primary hover:underline">
                       Ρυθμίσεις
                     </Link>{' '}
@@ -938,9 +944,9 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 )}
               </p>
 
-              <AvailabilityGrid
+              <ArrivalHours
                 dates={selectedDateStrings}
-                hours={dayHours}
+                options={hourOptions}
                 value={cleanSlots}
                 onChange={setAvailabilitySlots}
                 disabled={readOnly}
@@ -1107,7 +1113,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               </div>
             </div>
           ) : (
-            <div className="flex gap-3 mt-5">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 mt-5">
               <button
                 onClick={() => navigate(backHref)}
                 disabled={isNavigating(backHref) || isSubmitting}

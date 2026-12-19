@@ -154,7 +154,7 @@ export function adminAssign(
   request: APIRequestContext,
   admin: string,
   requestId: string,
-  data: { garageId: string; price: unknown; availabilityDates?: string[] }
+  data: { garageId: string; price: unknown; availabilityDates?: string[] } & Record<string, unknown>
 ) {
   return request.post(`/api/admin/requests/${requestId}/assign/`, { headers: { Cookie: admin }, data })
 }

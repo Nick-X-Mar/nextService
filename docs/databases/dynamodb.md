@@ -259,10 +259,12 @@ The NextService database consists of **6 main tables** that work together to pro
 | `estimatedCost` | Number | System-estimated cost for the service | ❌ |
 | `offerAmount` | Number | Garage's offered price | ✅ |
 | `benefits` | Array of Strings | List of free benefits included in the offer | ❌ |
-| `notes` | String | The garage's note to the client — what the price includes, parts, duration (≤500 chars) | ❌ |
+| `notes` | String | The garage's note to the client — what the price includes, parts (≤500 chars) | ❌ |
+| `repairDuration` | Map | About how long the repair takes: `{ amount, unit: 'hours' \| 'days' }`; shown to the client | ❌ |
 | `clientViewedAt` | String (ISO 8601) | When the client last opened the request with this offer on it (stamped while the offer is pending); shown to the garage | ❌ |
 | `garageSeenLostAt` | String (ISO 8601) | When the garage opened the «Ο πελάτης επέλεξε άλλη προσφορά» notice for this lost offer | ❌ |
 | `availabilityDates` | Array of Strings | Available dates for service (YYYY-MM-DD format), weekends included | ❌ |
+| `availabilitySlots` | Map | Per date, the hour from which the client may bring the car: `{ 'YYYY-MM-DD': ['09:00'] }`. The garage sets it, the client picks only the day. Several hours on offers from before 2026-12: the earliest counts | ❌ |
 | `status` | String | Offer status (draft/pending/accepted/rejected) | ✅ |
 | `createdAt` | String (ISO 8601) | Offer creation timestamp | ✅ |
 | `updatedAt` | String (ISO 8601) | Last update timestamp | ✅ |

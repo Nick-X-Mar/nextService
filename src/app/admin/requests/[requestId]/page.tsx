@@ -15,6 +15,11 @@ import { WaitingOnChip, waitingFor } from '../../components/WaitingOnBadge'
 import type { RequestWaiting } from '@/types/adminRequests'
 import Spinner from '@/components/Spinner'
 import PhotoViewer, { type ViewerPhoto } from '@/components/PhotoViewer'
+import Checkbox from '@/components/Checkbox'
+import ArrivalHours from '@/components/ArrivalHours'
+import RepairDurationField, { EMPTY_DURATION, durationOf } from '@/components/RepairDurationField'
+import { arrivalHour, arrivalHourOptions, dayStart, fillMissingSlots, sanitizeSlots, type AvailabilitySlots } from '@/utils/availabilitySlots'
+import { repairDurationLabel, type RepairDuration } from '@/utils/repairDuration'
 import { isCommissionable } from '@/lib/commission-basis'
 import { completionReasonLabel, type ClientConfirmation, type CompletionReason } from '@/types/reviews'
 import { useConfirm } from '@/hooks/useConfirm'
@@ -77,6 +82,8 @@ interface RequestDetail {
     notes?: string
     clientViewedAt?: string | null
     availabilityDates: string[]
+    availabilitySlots?: AvailabilitySlots
+    repairDuration?: RepairDuration | null
     clientAvailabilityDates: string[]
     status: string
     createdAt: string
@@ -104,6 +111,9 @@ interface RequestDetail {
 interface GarageOption {
   id: string
   name: string
+  benefits: string[]
+  workdayStartTime: string
+  workdayEndTime: string
 }
 
 const statusStyles: Record<string, string> = {
@@ -134,6 +144,9 @@ export default function RequestDetailPage() {
   const [garagesLoading, setGaragesLoading] = useState(false)
   const [assignForm, setAssignForm] = useState({ garageId: '', price: '' })
   const [selectedDates, setSelectedDates] = useState<Date[]>([])
+  const [assignHours, setAssignHours] = useState<AvailabilitySlots>({})
+  const [assignBenefits, setAssignBenefits] = useState<string[]>([])
+  const [assignDuration, setAssignDuration] = useState(EMPTY_DURATION)
   const [assigning, setAssigning] = useState(false)
 
   // Cancel state
@@ -177,11 +190,30 @@ export default function RequestDetailPage() {
         const res = await fetch('/api/admin/users/garages/?limit=100&status=active')
         if (res.ok) {
           const data = await res.json()
-          setGarages((data.items || []).map((g: { id: string; name: string }) => ({ id: g.id, name: g.name })))
+          setGarages(data.items || [])
         }
       } catch { /* empty */ }
       setGaragesLoading(false)
     }
+  }
+
+  const assignGarage = garages.find((g) => g.id === assignForm.garageId)
+  const assignDates = selectedDates.map((d) => format(d, 'yyyy-MM-dd')).sort()
+  // As on the garage's own form: a day starts with the hour the others have,
+  // else with the one the shop opens at.
+  const givenHours = sanitizeSlots(assignHours, assignDates)
+  const distinctHours = [...new Set(Object.values(givenHours).flat())]
+  const assignSlots = fillMissingSlots(
+    givenHours,
+    assignDates,
+    distinctHours.length === 1 ? distinctHours[0] : dayStart(assignGarage?.workdayStartTime)
+  )
+
+  /** Another garage has other benefits and other hours. */
+  function pickGarage(garageId: string) {
+    setAssignForm((f) => ({ ...f, garageId }))
+    setAssignBenefits(garages.find((g) => g.id === garageId)?.benefits ?? [])
+    setAssignHours({})
   }
 
   async function handleAssign() {
@@ -189,25 +221,32 @@ export default function RequestDetailPage() {
       toast.warning('Επιλέξτε συνεργείο και τιμή')
       return
     }
+    const repairDuration = durationOf(assignDuration)
+    if (assignDuration.amount && !repairDuration) {
+      toast.warning('Η διάρκεια επισκευής είναι έως 48 ώρες ή 90 ημέρες')
+      return
+    }
     setAssigning(true)
     try {
-      const dates = selectedDates
-        .sort((a, b) => a.getTime() - b.getTime())
-        .map((d) => format(d, 'yyyy-MM-dd'))
-
       const res = await fetch(`/api/admin/requests/${requestId}/assign/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           garageId: assignForm.garageId,
           price: parseFloat(assignForm.price),
-          availabilityDates: dates
+          availabilityDates: assignDates,
+          availabilitySlots: assignSlots,
+          benefits: assignBenefits,
+          repairDuration
         })
       })
       if (res.ok) {
         setShowAssign(false)
         setAssignForm({ garageId: '', price: '' })
         setSelectedDates([])
+        setAssignHours({})
+        setAssignBenefits([])
+        setAssignDuration(EMPTY_DURATION)
         await fetchDetail()
       } else {
         const err = await res.json()
@@ -642,8 +681,17 @@ export default function RequestDetailPage() {
                 {offer.benefits.length > 0 && (
                   <p className="text-sm text-on-surface/70">{offer.benefits.join(' · ')}</p>
                 )}
+                {offer.repairDuration && (
+                  <p className="text-sm text-on-surface/70">Διάρκεια επισκευής: {repairDurationLabel(offer.repairDuration)}</p>
+                )}
                 {offer.availabilityDates.length > 0 && (
-                  <p className="text-xs text-on-surface/60 mt-1">Διαθεσιμότητα συνεργείου: {offer.availabilityDates.join(', ')}</p>
+                  <p className="text-xs text-on-surface/60 mt-1">
+                    Διαθεσιμότητα συνεργείου:{' '}
+                    {offer.availabilityDates.map((date) => {
+                      const hour = arrivalHour(offer.availabilitySlots, date)
+                      return hour ? `${date} από ${hour}` : date
+                    }).join(', ')}
+                  </p>
                 )}
                 {offer.clientAvailabilityDates.length > 0 && (
                   <p className="text-xs text-on-surface/60 mt-1">Προτάσεις πελάτη: {offer.clientAvailabilityDates.join(', ')}</p>
@@ -747,7 +795,8 @@ export default function RequestDetailPage() {
                 ) : (
                   <select
                     value={assignForm.garageId}
-                    onChange={(e) => setAssignForm((f) => ({ ...f, garageId: e.target.value }))}
+                    onChange={(e) => pickGarage(e.target.value)}
+                    aria-label="Συνεργείο"
                     className="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant/30 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
                   >
                     <option value="">Επιλέξτε συνεργείο...</option>
@@ -770,6 +819,35 @@ export default function RequestDetailPage() {
                   placeholder="π.χ. 150"
                   className="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant/30 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
+              </div>
+
+              {/* Benefits */}
+              {assignGarage && (
+                <div>
+                  <p className="text-xs text-on-surface/60 mb-2">Παροχές που θα δει ο πελάτης</p>
+                  {assignGarage.benefits.length > 0 ? (
+                    <div className="space-y-2">
+                      {assignGarage.benefits.map((benefit) => (
+                        <Checkbox
+                          key={benefit}
+                          label={benefit}
+                          checked={assignBenefits.includes(benefit)}
+                          onChange={(checked) =>
+                            setAssignBenefits((prev) => (checked ? [...prev, benefit] : prev.filter((b) => b !== benefit)))
+                          }
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-on-surface/70">Το συνεργείο δεν έχει δηλώσει παροχές.</p>
+                  )}
+                </div>
+              )}
+
+              {/* Repair duration */}
+              <div>
+                <label htmlFor="assign-duration" className="text-xs text-on-surface/60 block mb-1">Διάρκεια επισκευής, περίπου (προαιρετικό)</label>
+                <RepairDurationField id="assign-duration" value={assignDuration} onChange={setAssignDuration} />
               </div>
 
               {/* Availability dates */}
@@ -798,15 +876,15 @@ export default function RequestDetailPage() {
                     labels={DAY_PICKER_LABELS}
                   />
                 </div>
-                {selectedDates.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {selectedDates
-                      .sort((a, b) => a.getTime() - b.getTime())
-                      .map((date, i) => (
-                        <span key={i} className="px-2.5 py-1 bg-primary text-on-primary rounded-full text-xs font-medium">
-                          {format(date, 'dd/MM/yyyy (EEEE)', { locale: el })}
-                        </span>
-                      ))}
+                {assignDates.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-xs text-on-surface/60 mb-2">Από τι ώρα φέρνει ο πελάτης το αυτοκίνητο</p>
+                    <ArrivalHours
+                      dates={assignDates}
+                      options={arrivalHourOptions(assignGarage?.workdayStartTime, assignGarage?.workdayEndTime)}
+                      value={assignSlots}
+                      onChange={setAssignHours}
+                    />
                   </div>
                 )}
               </div>

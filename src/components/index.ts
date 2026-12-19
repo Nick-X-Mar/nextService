@@ -27,4 +27,5 @@ export { default as AttachmentPreviewStrip } from './chat/AttachmentPreviewStrip
 export { default as RequestPhotosCard } from './RequestPhotosCard'
 export { default as PhotoViewer } from './PhotoViewer'
 export type { ViewerPhoto } from './PhotoViewer'
-export { default as AvailabilityGrid } from './AvailabilityGrid'
+export { default as ArrivalHours } from './ArrivalHours'
+export { default as RepairDurationField } from './RepairDurationField'

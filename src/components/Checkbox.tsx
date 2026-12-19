@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 interface CheckboxProps {
   checked: boolean
@@ -21,6 +21,10 @@ export default function Checkbox({
   className = '',
   id
 }: CheckboxProps) {
+  // The label has to belong to the box, or tapping it does nothing.
+  const ownId = useId()
+  const inputId = id ?? ownId
+
   // Size classes
   const sizeClasses = {
     sm: 'h-4 w-4',
@@ -43,7 +47,7 @@ export default function Checkbox({
   return (
     <div className={`flex items-center ${className}`}>
       <input
-        id={id}
+        id={inputId}
         type="checkbox"
         checked={checked}
         onChange={handleChange}
@@ -52,7 +56,7 @@ export default function Checkbox({
       />
       {label && (
         <label 
-          htmlFor={id}
+          htmlFor={inputId}
           className={`ml-2 ${labelSizeClasses[size]} text-gray-700 cursor-pointer select-none`}
         >
           {label}

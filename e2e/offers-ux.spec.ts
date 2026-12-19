@@ -1,7 +1,9 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import {
   acceptOffer,
+  athensDatePlus,
   cookie,
+  loginAdmin,
   makeOffer,
   newClient,
   newGarage,
@@ -14,6 +16,7 @@ import {
 } from './E-helpers'
 import { loginAsClient } from './helpers'
 import { PASSWORD } from './E-helpers'
+import { BASE_URL } from './base-url'
 
 /**
  * What a client compares offers by, and what a garage learns back: the note on
@@ -273,7 +276,13 @@ test.describe('Choosing between offers in the browser', () => {
     const dear = await newGarage(request, { prefix: 'compare-dear' })
     const requestId = await requestFor(request, client, 'symplektis')
     // The dearer one comes in first, so cheapest-first is a real reordering.
-    expect((await offer(request, dear, requestId, { offerAmount: 420, notes: 'Κιτ LuK με ρουλεμάν.' })).status()).toBe(200)
+    const [y, m, d] = OFFER_DATES[0].split('-')
+    expect((await offer(request, dear, requestId, {
+      offerAmount: 420,
+      notes: 'Κιτ LuK με ρουλεμάν.',
+      repairDuration: { amount: 2, unit: 'days' },
+      availabilitySlots: { [OFFER_DATES[0]]: ['10:30'] },
+    })).status()).toBe(200)
     expect((await offer(request, cheap, requestId, { offerAmount: 310 })).status()).toBe(200)
 
     await loginAsClient(page, request, client.email, PASSWORD)
@@ -292,16 +301,21 @@ test.describe('Choosing between offers in the browser', () => {
     // The dearer garage's note, once its card is open.
     await titles.first().click()
     await expect(page.getByTestId('offer-notes')).toContainText('Κιτ LuK με ρουλεμάν.')
+    // How long it takes, before opening anything; the offer's internal number never.
+    await expect(page.getByTestId('offer-duration')).toHaveText(/περίπου 2 ημέρες/)
+    await expect(page.getByText(/Offer_\d|Admin_\d/)).toHaveCount(0)
 
     // Booking goes through a confirmation sheet.
-    const [y, m, d] = OFFER_DATES[0].split('-')
+    // The client picks the day and reads the hour the garage set; there is none to pick.
     await page.getByRole('button', { name: new RegExp(`${d}/${m}/${y}`) }).first().click()
-    const hour = page.getByRole('button', { name: /^\d{2}:\d{2}$/ }).first()
-    if (await hour.isVisible().catch(() => false)) await hour.click()
+    await expect(page.getByTestId('picked-day')).toContainText('Φέρε το αυτοκίνητο από τις 10:30')
+    await expect(page.getByRole('button', { name: /^\d{2}:\d{2}$/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Αποδοχή προσφοράς' }).first().click()
     const sheet = page.getByTestId('booking-confirmation')
     await expect(sheet).toContainText('E2E Συνεργείο compare-dear')
     await expect(sheet).toContainText('Δεν υπάρχει προκαταβολή')
+    await expect(sheet).toContainText('από τις 10:30')
+    await expect(sheet).toContainText('περίπου 2 ημέρες')
 
     // «Πίσω» books nothing.
     await page.getByRole('button', { name: 'Πίσω', exact: true }).click()
@@ -314,6 +328,36 @@ test.describe('Choosing between offers in the browser', () => {
     await page.getByRole('button', { name: 'Κλείσιμο ραντεβού' }).click()
     expect((await accepted).status()).toBe(200)
     await expect(sheet).toHaveCount(0)
+    const booked = await request.get(`/api/requests/${requestId}/`, { headers: cookie(client.token) })
+    expect((await booked.json()).request.appointmentTime).toBe('10:30')
+  })
+
+  test('a day that has gone is not offered, and with none left the client proposes their own', async ({ page, request }) => {
+    const client = await newClient(request, 'gone-days')
+    const garage = await newGarage(request, { prefix: 'gone-days' })
+    const requestId = await requestFor(request, client, 'symplektis')
+    const today = athensDatePlus(0)
+    const label = (date: string) => new RegExp(date.split('-').reverse().join('/'))
+    const created = await offer(request, garage, requestId, {
+      availabilityDates: [today, OFFER_DATES[0]],
+      availabilitySlots: { [today]: ['00:00'], [OFFER_DATES[0]]: ['09:30'] },
+    })
+    expect(created.status(), await created.text()).toBe(200)
+    const offerId = (await created.json()).offer.id
+
+    await loginAsClient(page, request, client.email, PASSWORD)
+    await page.goto(`/requests/${client.clientId}/details/${requestId}/`)
+    await expect(page.getByRole('button', { name: label(OFFER_DATES[0]) })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('button', { name: label(today) })).toHaveCount(0)
+
+    const edit = await request.put('/api/offers', {
+      headers: cookie(garage.token),
+      data: { offerId, offerAmount: 150, availabilityDates: [today], availabilitySlots: { [today]: ['00:00'] } },
+    })
+    expect(edit.status(), await edit.text()).toBe(200)
+    await page.reload()
+    await expect(page.getByText('Οι ημέρες που έδωσε το συνεργείο έχουν περάσει.')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('button', { name: 'Πρόσθεσε δικές σου ημερομηνίες' })).toBeVisible()
   })
 
   test('the garage writes a note, starts from its last price, and can offer a weekend day', async ({ page, request }) => {
@@ -321,13 +365,14 @@ test.describe('Choosing between offers in the browser', () => {
     const garage = await newGarage(request, { prefix: 'garage-form' })
     const car = { brand: 'Opel', model: 'Corsa' }
     const earlier = await requestFor(request, client, 'imantas', car)
-    expect((await offer(request, garage, earlier, { offerAmount: 275 })).status()).toBe(200)
+    expect((await offer(request, garage, earlier, { offerAmount: 275, repairDuration: { amount: 5, unit: 'hours' } })).status()).toBe(200)
     const requestId = await requestFor(request, client, 'imantas', car)
 
     await signInGarage(page, garage)
     await page.goto(`/garage-dashboard/${garage.id}/offers/${requestId}/`)
     await expect(page.getByTestId('offer-amount-suggestion')).toBeVisible({ timeout: 60_000 })
     await expect(page.getByPlaceholder('Ποσό σε €, χωρίς ΦΠΑ')).toHaveValue('275')
+    await expect(page.getByLabel(/Πόσο διαρκεί περίπου η επισκευή/)).toHaveValue('5')
 
     await page.getByLabel('Σημείωση προς τον πελάτη').fill('Με αντλία νερού.')
 
@@ -337,15 +382,57 @@ test.describe('Choosing between offers in the browser', () => {
     const weekendCell = page.locator('.rdp-day.bg-primary-fixed\\/40:not([data-disabled])').first()
     await expect(weekendCell).toBeVisible()
     await weekendCell.getByRole('button').click()
-    // Hours start unpicked; the grid labels each cell «<date> <hour> μη επιλεγμένη».
-    await page.getByRole('button', { name: / \d{2}:\d{2} μη επιλεγμένη$/ }).first().click()
 
     const sent = page.waitForResponse((r) => r.url().includes('/api/offers') && r.request().method() === 'POST')
     await page.getByRole('button', { name: 'Αποστολή Προσφοράς' }).click()
     const body = await (await sent).json()
     expect(body.offer.notes).toBe('Με αντλία νερού.')
     expect(body.offer.offerAmount).toBe(275)
+    expect(body.offer.repairDuration).toEqual({ amount: 5, unit: 'hours' })
+    expect(body.offer.availabilitySlots[body.offer.availabilityDates[0]]).toHaveLength(1)
     const day = new Date(`${body.offer.availabilityDates[0]}T12:00:00Z`).getUTCDay()
     expect([0, 6]).toContain(day)
   })
+})
+
+test('The admin files an offer with the garage\'s benefits, an hour a day and the duration', async ({ page, request }) => {
+  const client = await newClient(request, 'admin-assign')
+  const garage = await newGarage(request, {
+    prefix: 'admin-assign',
+    details: { benefits: ['Δωρεάν έλεγχος', 'Πλύσιμο αυτοκινήτου'], workdayStartTime: '08:30', workdayEndTime: '17:00' },
+  })
+  const requestId = await requestFor(request, client, 'symplektis')
+
+  const [name, value] = (await loginAdmin(request)).split('=')
+  await page.context().addCookies([{ name, value, url: BASE_URL }])
+  await page.goto(`/admin/requests/${requestId}/`)
+  await page.getByRole('button', { name: /Ανάθεση/ }).first().click({ timeout: 60_000 })
+  await page.getByLabel('Συνεργείο', { exact: true }).selectOption(garage.id)
+  await page.getByPlaceholder('π.χ. 150').fill('240')
+
+  // Everything the garage offers is ticked; the admin unticks what this job has not.
+  await expect(page.getByLabel('Δωρεάν έλεγχος')).toBeChecked()
+  await page.getByLabel('Πλύσιμο αυτοκινήτου').uncheck()
+  await page.getByLabel(/Διάρκεια επισκευής/).fill('3')
+
+  const days = page.locator('td[data-day]:not([data-disabled]):not([data-outside]):not([data-hidden]) button')
+  if ((await days.count()) < 2) await page.getByRole('button', { name: 'Επόμενος μήνας' }).click()
+  await days.nth(0).click()
+  await days.nth(1).click()
+  // The day starts when the shop opens, until the admin says otherwise.
+  const hours = page.getByRole('listitem').getByRole('combobox')
+  await expect(hours.nth(0)).toHaveValue('08:30')
+  await hours.nth(1).selectOption('11:00')
+
+  const sent = page.waitForResponse((r) => r.url().includes('/assign/') && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Ανάθεση & Ειδοποίηση' }).click()
+  expect((await sent).status()).toBe(200)
+
+  const [filed] = await clientOffers(request, client, requestId)
+  const dates = filed.availabilityDates as string[]
+  expect(filed.offerAmount).toBe(240)
+  expect(filed.benefits).toEqual(['Δωρεάν έλεγχος'])
+  expect(filed.repairDuration).toEqual({ amount: 3, unit: 'days' })
+  expect(filed.availabilitySlots).toEqual({ [dates[0]]: ['08:30'], [dates[1]]: ['11:00'] })
+  await expect(page.getByText('Διάρκεια επισκευής: περίπου 3 ημέρες')).toBeVisible()
 })

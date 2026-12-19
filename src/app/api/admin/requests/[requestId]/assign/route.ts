@@ -7,13 +7,15 @@ import { sendEmail } from '@/utils/emailService'
 import { EventName, EmailTemplate } from '@/types/events'
 import { withMetrics } from '@/utils/withMetrics'
 import { invalidateUnread } from '@/utils/unreadCache'
-import { buildDayHours, fillMissingSlots, parseAvailabilityDates } from '@/utils/availabilitySlots'
+import { dayStart, fillMissingSlots, parseAvailabilityDates, sanitizeSlots } from '@/utils/availabilitySlots'
+import { parseRepairDuration } from '@/utils/repairDuration'
 import {
   MAX_AVAILABILITY_DATES,
   MAX_OFFER_AMOUNT,
   REQUEST_NOT_OPEN,
   WRITE_CONFLICT,
   offerIdFor,
+  parseBenefits,
   parseOfferAmount,
   putNewOffer,
 } from '@/app/api/offers/offerWrites'
@@ -49,6 +51,14 @@ async function _POST(
       return NextResponse.json({ error: parsedDates.error }, { status: 400 })
     }
     const availabilityDates = parsedDates.dates
+    const benefits = parseBenefits(body?.benefits)
+    const repairDuration = parseRepairDuration(body?.repairDuration)
+    if (!benefits || repairDuration === undefined) {
+      return NextResponse.json(
+        { error: benefits ? 'Μη έγκυρη διάρκεια επισκευής' : 'Μη έγκυρες παροχές' },
+        { status: 400 }
+      )
+    }
 
     const [reqResult, garageResult] = await Promise.all([
       dynamoDB.send(new GetCommand({ TableName: TABLES.ServiceRequests, Key: { id: requestId } })),
@@ -89,15 +99,15 @@ async function _POST(
       estimatedCost: typeof sr.estimatedCost === 'number' ? sr.estimatedCost : 0,
       offerAmount: price,
       status: OfferStatus.PENDING,
-      benefits: [],
+      benefits,
+      ...(repairDuration ? { repairDuration } : {}),
       availabilityDates,
-      // The admin picks days, not hours. Each day is open for the garage's whole
-      // working day, as the garage's own form does for an untouched column —
-      // without slots the client would book the day with no hour at all.
+      // A day sent without an hour takes the one the shop opens at: the client
+      // reads the hour off the offer and has none to pick.
       availabilitySlots: fillMissingSlots(
-        {},
+        sanitizeSlots(body?.availabilitySlots, availabilityDates),
         availabilityDates,
-        buildDayHours(garage.workdayStartTime as string | undefined, garage.workdayEndTime as string | undefined)
+        dayStart(garage.workdayStartTime as string | undefined)
       ),
       clientAvailabilityDates: [],
       createdAt: now,

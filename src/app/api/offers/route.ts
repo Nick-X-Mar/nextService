@@ -13,6 +13,7 @@ import { createRateLimiter } from '@/utils/rateLimit'
 import { withMetrics } from '@/utils/withMetrics'
 import { invalidateUnread } from '@/utils/unreadCache'
 import { parseAvailabilityDates, sanitizeSlots } from '@/utils/availabilitySlots'
+import { parseRepairDuration } from '@/utils/repairDuration'
 import {
   MAX_AVAILABILITY_DATES,
   MAX_OFFER_AMOUNT,
@@ -23,6 +24,7 @@ import {
   isRequestOpen,
   isTransactionCancelled,
   offerIdFor,
+  parseBenefits,
   parseOfferAmount,
   putNewOffer,
   requestStillOpen,
@@ -31,9 +33,6 @@ import { TABLES } from '@/lib/tables'
 import { invalidatePlatformExamples } from '@/app/api/price-estimation/platformExamples'
 
 const checkOfferRate = createRateLimiter('offer-create', 10, 3600000)
-
-const MAX_BENEFITS = 20
-const MAX_BENEFIT_LENGTH = 200
 
 const OFFER_LOCKED = {
   success: false,
@@ -50,18 +49,6 @@ function parseNotes(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const text = raw.trim()
   return text.length <= MAX_OFFER_NOTES ? text : null
-}
-
-function parseBenefits(raw: unknown): string[] | null {
-  if (raw === undefined || raw === null) return []
-  if (!Array.isArray(raw)) return null
-  const out: string[] = []
-  for (const item of raw) {
-    if (typeof item !== 'string') return null
-    const text = item.trim()
-    if (text && text.length <= MAX_BENEFIT_LENGTH && !out.includes(text)) out.push(text)
-  }
-  return out.slice(0, MAX_BENEFITS)
 }
 
 async function _POST(request: NextRequest) {
@@ -101,6 +88,9 @@ async function _POST(request: NextRequest) {
     const notes = parseNotes(body.notes)
     if (notes === null) return badRequest(`Η σημείωση μπορεί να έχει έως ${MAX_OFFER_NOTES} χαρακτήρες`)
 
+    const repairDuration = parseRepairDuration(body.repairDuration)
+    if (repairDuration === undefined) return badRequest('Μη έγκυρη διάρκεια επισκευής')
+
     const requestRes = await dynamoDB.send(new GetCommand({
       TableName: TABLES.ServiceRequests,
       Key: { id: serviceRequestId },
@@ -136,9 +126,10 @@ async function _POST(request: NextRequest) {
       status: OfferStatus.PENDING,
       benefits,
       ...(notes ? { notes } : {}),
+      ...(repairDuration ? { repairDuration } : {}),
       availabilityDates,
-      // Hourly slots keyed by date. Sanitised against availabilityDates so a
-      // caller cannot record hours for a day this offer never included.
+      // From what time on each day. Sanitised against availabilityDates so a
+      // caller cannot record an hour for a day this offer never included.
       availabilitySlots: sanitizeSlots(body.availabilitySlots, availabilityDates),
       clientAvailabilityDates: [],
       createdAt: now,
@@ -356,6 +347,12 @@ async function _PUT(request: NextRequest) {
       if (parsed === null) return badRequest(`Η σημείωση μπορεί να έχει έως ${MAX_OFFER_NOTES} χαρακτήρες`)
       notes = parsed
     }
+    let repairDuration = parseRepairDuration(existing.repairDuration) ?? null
+    if (body.repairDuration !== undefined) {
+      const parsed = parseRepairDuration(body.repairDuration)
+      if (parsed === undefined) return badRequest('Μη έγκυρη διάρκεια επισκευής')
+      repairDuration = parsed
+    }
 
     const serviceRequestId = existing.serviceRequestId as string
     const updatedAt = new Date().toISOString()
@@ -367,7 +364,7 @@ async function _PUT(request: NextRequest) {
             Update: {
               TableName: TABLES.Offers,
               Key: { id: offerId },
-              UpdateExpression: 'SET offerAmount = :offerAmount, benefits = :benefits, notes = :notes, availabilityDates = :availabilityDates, availabilitySlots = :availabilitySlots, updatedAt = :updatedAt',
+              UpdateExpression: 'SET offerAmount = :offerAmount, benefits = :benefits, notes = :notes, repairDuration = :repairDuration, availabilityDates = :availabilityDates, availabilitySlots = :availabilitySlots, updatedAt = :updatedAt',
               // The read above is a fast path; this is what holds when the
               // client accepts in the same instant.
               ConditionExpression: '#status = :pending AND garageId = :garageId',
@@ -376,6 +373,7 @@ async function _PUT(request: NextRequest) {
                 ':offerAmount': offerAmount,
                 ':benefits': benefits,
                 ':notes': notes,
+                ':repairDuration': repairDuration,
                 ':availabilityDates': availabilityDates,
                 ':availabilitySlots': availabilitySlots,
                 ':updatedAt': updatedAt,
@@ -423,7 +421,7 @@ async function _PUT(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      offer: { ...existing, offerAmount, benefits, notes, availabilityDates, availabilitySlots, updatedAt }
+      offer: { ...existing, offerAmount, benefits, notes, repairDuration, availabilityDates, availabilitySlots, updatedAt }
     })
 
   } catch (error) {

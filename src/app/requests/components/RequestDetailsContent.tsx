@@ -15,7 +15,9 @@ import { styles } from '../../../styles/styles'
 import { ServiceRequestStatus, OfferStatus } from '../../../types/statuses'
 import type { ServiceRequest } from '../../../types/requests'
 import type { SavedCard } from '@/types/payments'
-import { slotsForDate, type AvailabilitySlots } from '@/utils/availabilitySlots'
+import { arrivalHour, isValidTime, type AvailabilitySlots } from '@/utils/availabilitySlots'
+import { repairDurationLabel, type RepairDuration } from '@/utils/repairDuration'
+import { hasAppointmentStarted } from '@/lib/appointment-window'
 import { offersSummary, sortOffers, type OfferSort } from '@/utils/offerSummary'
 import PlusVat from '@/components/PlusVat'
 import { PLUS_VAT } from '@/utils/vat'
@@ -29,10 +31,9 @@ interface Offer {
   offerAmount: number
   estimatedCost?: number
   availabilityDates?: string[]
-  /** Per-date hourly slots. Absent on offers made before slots existed. */
+  /** From what time the car may come, per day. Absent on old offers. */
   availabilitySlots?: AvailabilitySlots
   garageId?: string
-  offerNumber?: string
   status?: OfferStatus
   createdAt?: string
   updatedAt?: string
@@ -40,8 +41,10 @@ interface Offer {
   appointmentDate?: string
   appointmentPrice?: number
   benefits?: string[]
-  /** The garage's own words on the offer: what the price includes, how long it takes. */
+  /** The garage's own words on the offer: what the price includes. */
   notes?: string
+  /** About how long the garage keeps the car. Absent on old offers. */
+  repairDuration?: RepairDuration | null
 }
 
 const OFFER_SORTS: { value: OfferSort; label: string }[] = [
@@ -65,6 +68,20 @@ interface GarageSummary {
 interface OfferWithGarage extends Offer {
   garage?: GarageSummary | null
 }
+
+/**
+ * From what time the client may bring the car on that day, as the garage set
+ * it. An old offer may give none: then it is when the shop opens, if we know.
+ */
+const bringFrom = (offer: OfferWithGarage, date: string | null | undefined): string | null => {
+  if (!date) return null
+  const opens = offer.garage?.workdayStartTime
+  return arrivalHour(offer.availabilitySlots, date) ?? (isValidTime(opens) ? opens : null)
+}
+
+/** The offer's days that can still be booked: a client may open it days after it came. */
+const bookableDates = (offer: OfferWithGarage): string[] =>
+  (offer.availabilityDates ?? []).filter((date) => !hasAppointmentStarted(date, bringFrom(offer, date)))
 
 type VehicleInfo = ServiceRequest['vehicle'] | null
 
@@ -175,9 +192,6 @@ export default function RequestDetailsContent({
   const [offersError, setOffersError] = useState<string | null>(null)
   const [expandedOfferId, setExpandedOfferId] = useState<string | null>(null)
   const [selectedOfferDates, setSelectedOfferDates] = useState<Record<string, string | null>>({})
-  // Chosen hour per offer. Only meaningful when the offer carries slots — an
-  // older offer has none and books at day granularity, as before.
-  const [selectedOfferTimes, setSelectedOfferTimes] = useState<Record<string, string | null>>({})
   const [customPickerOpen, setCustomPickerOpen] = useState<Record<string, boolean>>({})
   const [customDatesByOffer, setCustomDatesByOffer] = useState<Record<string, Date[]>>({})
   const [customDateErrors, setCustomDateErrors] = useState<Record<string, string | null>>({})
@@ -272,13 +286,6 @@ export default function RequestDetailsContent({
       ...prev,
       [offerId]: date
     }))
-    // The hours belong to the previous date — keeping one selected would book
-    // a time the garage never offered on the new day.
-    setSelectedOfferTimes((prev) => ({ ...prev, [offerId]: null }))
-  }
-
-  const handleSelectOfferTime = (offerId: string, time: string) => {
-    setSelectedOfferTimes((prev) => ({ ...prev, [offerId]: time }))
   }
 
   const handleToggleCustomPicker = (offerId: string) => {
@@ -461,7 +468,7 @@ export default function RequestDetailsContent({
     paymentIntentId?: string
   ): Promise<'ok' | 'conflict' | 'error'> => {
     const selectedDate = selectedOfferDates[offer.id]
-    const selectedTime = selectedOfferTimes[offer.id]
+    const seenHour = bringFrom(offer, selectedDate)
 
     try {
       setAcceptError(null)
@@ -474,10 +481,10 @@ export default function RequestDetailsContent({
         // refuses (409) if the garage has changed it since this was loaded.
         expectedAmount: offer.offerAmount
       }
-      // Omitted entirely for offers with no published hours, so the route can
-      // tell "day-granularity offer" from "client skipped the hour".
-      if (selectedTime) {
-        payload.appointmentTime = selectedTime
+      // The hour on screen, for the same reason: the garage sets it, and may
+      // have moved it since.
+      if (seenHour) {
+        payload.appointmentTime = seenHour
       }
       if (paymentIntentId) {
         payload.paymentIntentId = paymentIntentId
@@ -512,7 +519,7 @@ export default function RequestDetailsContent({
         typeof data.request?.appointmentPrice === 'number' ? data.request.appointmentPrice : offer.offerAmount
       // The booked hour is part of the appointment — it used to be dropped here, so
       // the confirmation banner read "από τις 09:00" for a 14:00 booking until reload.
-      const appointmentTime: string | null = data.request?.appointmentTime ?? selectedTime ?? null
+      const appointmentTime: string | null = data.request?.appointmentTime ?? seenHour
       const updatedRequest: ServiceRequest = {
         ...request,
         status: ServiceRequestStatus.APPOINTMENT,
@@ -580,12 +587,6 @@ export default function RequestDetailsContent({
       return
     }
 
-    const hoursForDate = slotsForDate(offer.availabilitySlots, selectedDate)
-    if (hoursForDate !== null && hoursForDate.length > 0 && !selectedOfferTimes[offer.id]) {
-      setAcceptError('Διάλεξε ώρα για το ραντεβού πριν αποδεχτείς την προσφορά.')
-      return
-    }
-
     if (paymentsEnabled) {
       // Open payment modal
       setPendingOffer(offer)
@@ -648,8 +649,8 @@ export default function RequestDetailsContent({
 
   const mountedRef = useRef(true)
   // Read by loadOffers, which must not be rebuilt on every pick.
-  const selectionsRef = useRef({ dates: selectedOfferDates, times: selectedOfferTimes })
-  selectionsRef.current = { dates: selectedOfferDates, times: selectedOfferTimes }
+  const selectedDatesRef = useRef(selectedOfferDates)
+  selectedDatesRef.current = selectedOfferDates
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -733,20 +734,14 @@ export default function RequestDetailsContent({
           }
           return sortedOffers[0]?.id ?? null
         })
-        // A picked date and hour survive a reload only while the garage still
-        // offers them.
+        // A picked date survives a reload only while the garage still offers it.
         const nextDates: Record<string, string | null> = {}
-        const nextTimes: Record<string, string | null> = {}
         sortedOffers.forEach((offer) => {
-          const date = keepSelections ? selectionsRef.current.dates[offer.id] : null
-          const keepDate = !!date && (offer.availabilityDates ?? []).includes(date)
+          const date = keepSelections ? selectedDatesRef.current[offer.id] : null
+          const keepDate = !!date && bookableDates(offer).includes(date)
           nextDates[offer.id] = keepDate ? date : null
-          const time = keepDate ? selectionsRef.current.times[offer.id] : null
-          const hours = keepDate && date ? slotsForDate(offer.availabilitySlots, date) : null
-          nextTimes[offer.id] = time && hours?.includes(time) ? time : null
         })
         setSelectedOfferDates(nextDates)
-        setSelectedOfferTimes(nextTimes)
         if (keepSelections) return
         setCustomPickerOpen(() => {
           const next: Record<string, boolean> = {}
@@ -1034,24 +1029,18 @@ export default function RequestDetailsContent({
           ) : (
             <div className="space-y-3">
               {displayedOffers.map((offer, index) => {
-                const availabilityDates = offer.availabilityDates || []
+                const givenDates = offer.availabilityDates || []
+                const availabilityDates = isOpenForOffers ? bookableDates(offer) : givenDates
                 const hasAvailability = availabilityDates.length > 0
                 const selectedDate = selectedOfferDates[offer.id] || null
-                const selectedTime = selectedOfferTimes[offer.id] || null
-                // null => this offer has no slot data at all (made before the
-                // feature); [] => the garage closed every hour that day.
-                const offerHours = selectedDate
-                  ? slotsForDate(offer.availabilitySlots, selectedDate)
-                  : null
-                // Only demand an hour when the offer actually publishes hours.
-                const needsTime = offerHours !== null && offerHours.length > 0
+                const hour = bringFrom(offer, selectedDate)
+                const duration = repairDurationLabel(offer.repairDuration)
                 // Only an open request can take an offer. Testing "not an appointment"
                 // left the button live on cancelled and completed requests.
                 const canAcceptOffer =
                   isOpenForOffers &&
                   hasAvailability &&
                   Boolean(selectedDate) &&
-                  (!needsTime || Boolean(selectedTime)) &&
                   offer.status !== OfferStatus.ACCEPTED &&
                   offer.status !== OfferStatus.REJECTED
                 const isExpanded = expandedOfferId === offer.id
@@ -1094,6 +1083,12 @@ export default function RequestDetailsContent({
                           <Icon name="location_on" size="sm" />
                           {offer.garage?.municipality || 'Δεν έχει δηλωθεί'}
                         </p>
+                        {duration && (
+                          <p className="text-sm text-on-surface-variant mt-1 flex items-center gap-1" data-testid="offer-duration">
+                            <Icon name="schedule" size="sm" />
+                            Διάρκεια επισκευής: {duration}
+                          </p>
+                        )}
                       </div>
                       <div className="text-right flex items-start justify-end gap-2">
                         <div>
@@ -1108,7 +1103,7 @@ export default function RequestDetailsContent({
                           <p className="text-xs font-bold text-green-700 mt-1 flex items-center gap-1 justify-end">
                             <Icon name="event_available" size="sm" className="text-green-600" />
                             {formatAvailabilityDate(request.appointmentDate)}
-                            {request.appointmentTime ? `, ${request.appointmentTime}` : ''}
+                            {request.appointmentTime ? `, από τις ${request.appointmentTime}` : ''}
                           </p>
                         )}
                         {/* `offer.estimatedCost &&` alone printed a bare "0" under the
@@ -1158,21 +1153,9 @@ export default function RequestDetailsContent({
                         </div>
 
                         {/* Availability header */}
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
-                            Διαθεσιμότητα συνεργείου
-                            {offer.garage?.workdayStartTime && (
-                              <span className="normal-case tracking-normal font-semibold text-on-surface-variant/80">
-                                {' '}— από τις {offer.garage.workdayStartTime}
-                              </span>
-                            )}
-                          </p>
-                          {offer.offerNumber && (
-                            <span className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
-                              {offer.offerNumber}
-                            </span>
-                          )}
-                        </div>
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                          Διαθεσιμότητα συνεργείου
+                        </p>
 
                         {/* Availability dates */}
                         {availabilityDates.length > 0 ? (
@@ -1212,75 +1195,29 @@ export default function RequestDetailsContent({
                                 )
                               })}
                             </div>
-                            {/* Hours the garage left open on that date. Null
-                                means the offer predates slots, so we keep the
-                                old "from HH:MM" wording instead of showing an
-                                empty hour list. */}
-                            {selectedDate && offerHours !== null && (
-                              <div className="space-y-2">
-                                <p className="text-sm text-on-surface-variant">
-                                  {!isOpenForOffers
-                                    ? 'Ώρες συνεργείου:'
-                                    : 'Διάλεξε ώρα παραλαβής:'}
-                                </p>
-                                {offerHours.length === 0 ? (
-                                  <p className="text-sm text-on-surface-variant">
-                                    Το συνεργείο δεν έχει διαθέσιμες ώρες αυτή την ημέρα.
-                                  </p>
-                                ) : (
-                                  <div className="flex flex-wrap gap-2">
-                                    {offerHours.map((time) => {
-                                      const isTimeSelected = selectedTime === time
-                                      const isClosed = !isOpenForOffers
-                                      return (
-                                        <button
-                                          key={time}
-                                          type="button"
-                                          disabled={isClosed}
-                                          onClick={(event) => {
-                                            event.stopPropagation()
-                                            handleSelectOfferTime(offer.id, time)
-                                          }}
-                                          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${
-                                            isTimeSelected
-                                              ? 'bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-lg shadow-primary/20'
-                                              : isClosed
-                                                ? 'bg-surface-container border border-outline-variant/10 text-on-surface-variant/40 cursor-not-allowed'
-                                                : 'bg-surface-container border border-outline-variant/20 text-on-surface hover:border-primary/30'
-                                          }`}
-                                        >
-                                          {time}
-                                        </button>
-                                      )
-                                    })}
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
                             {selectedDate && (
-                              <div className="mt-2 p-3 bg-primary/5 border border-primary/10 rounded-xl text-sm text-on-surface flex items-center gap-2 flex-wrap">
-                                <Icon name="event_available" filled size="sm" className="text-primary" />
-                                Έχεις επιλέξει:{' '}
-                                <span className="font-bold text-primary">
-                                  {formatAvailabilityDate(selectedDate)}
-                                  {selectedTime
-                                    ? `, στις ${selectedTime}`
-                                    : offerHours === null && offer.garage?.workdayStartTime
-                                      ? `, από τις ${offer.garage.workdayStartTime}`
-                                      : ''}
-                                </span>
-                                {isOpenForOffers && (
-                                  <span className="text-xs text-on-surface-variant">
-                                    (μπορείς να αλλάξεις επιλογή)
-                                  </span>
-                                )}
+                              <div
+                                className="mt-2 p-3 bg-primary/5 border border-primary/10 rounded-xl text-sm text-on-surface flex items-start gap-2"
+                                data-testid="picked-day"
+                              >
+                                <Icon name="event_available" filled size="sm" className="text-primary mt-0.5" />
+                                <div>
+                                  <p className="font-bold text-primary">{formatAvailabilityDate(selectedDate)}</p>
+                                  {hour && (
+                                    <p className="text-base font-bold">Φέρε το αυτοκίνητο από τις {hour}</p>
+                                  )}
+                                  {isOpenForOffers && (
+                                    <p className="text-xs text-on-surface-variant">Μπορείς να διαλέξεις άλλη ημέρα.</p>
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
                         ) : (
                           <p className="text-sm text-on-surface-variant">
-                            Το συνεργείο δεν έχει δηλώσει ακόμη διαθέσιμες ημερομηνίες για την προσφορά αυτή.
+                            {givenDates.length > 0
+                              ? 'Οι ημέρες που έδωσε το συνεργείο έχουν περάσει. Πρότεινέ του δικές σου.'
+                              : 'Το συνεργείο δεν έχει δηλώσει ακόμη διαθέσιμες ημερομηνίες για την προσφορά αυτή.'}
                           </p>
                         )}
 
@@ -1307,7 +1244,7 @@ export default function RequestDetailsContent({
                         )}
 
                         {/* Custom date picker toggle */}
-                        {hasAvailability && isOpenForOffers && (
+                        {givenDates.length > 0 && isOpenForOffers && (
                           <>
                             <button
                               type="button"
@@ -1484,7 +1421,7 @@ export default function RequestDetailsContent({
                       Τετάρτη, το Σάββατο) — "στις Τετάρτη" read wrong. */}
                   {request.appointmentDate ? `: ${formatAvailabilityDate(request.appointmentDate)}` : ''}
                   {request.appointmentTime
-                    ? `, στις ${request.appointmentTime}`
+                    ? `, από τις ${request.appointmentTime}`
                     : acceptedGarage?.workdayStartTime
                       ? `, από τις ${acceptedGarage.workdayStartTime}`
                       : ''}.
@@ -1709,7 +1646,8 @@ export default function RequestDetailsContent({
       >
         {confirmOffer && (() => {
           const date = selectedOfferDates[confirmOffer.id]
-          const time = selectedOfferTimes[confirmOffer.id]
+          const hour = bringFrom(confirmOffer, date)
+          const duration = repairDurationLabel(confirmOffer.repairDuration)
           return (
             <div className="space-y-4" data-testid="booking-confirmation">
               <div className="rounded-xl bg-surface-container-low p-4 space-y-2">
@@ -1725,7 +1663,13 @@ export default function RequestDetailsContent({
                 {date && (
                   <p className="text-sm text-on-surface flex items-center gap-1">
                     <Icon name="event" size="sm" className="text-primary" />
-                    {formatAvailabilityDate(date)}{time ? `, ${time}` : ''}
+                    {formatAvailabilityDate(date)}{hour ? `, από τις ${hour}` : ''}
+                  </p>
+                )}
+                {duration && (
+                  <p className="text-sm text-on-surface flex items-center gap-1">
+                    <Icon name="schedule" size="sm" className="text-primary" />
+                    Διάρκεια επισκευής: {duration}
                   </p>
                 )}
                 <p className="text-sm text-on-surface flex items-center gap-1">

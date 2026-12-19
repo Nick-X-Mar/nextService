@@ -45,7 +45,7 @@ async function _GET(request: NextRequest) {
           IndexName: 'GarageOffersIndex',
           KeyConditionExpression: 'garageId = :garageId',
           ExpressionAttributeValues: { ':garageId': garageId },
-          ProjectionExpression: 'id, serviceRequestId, offerAmount, createdAt',
+          ProjectionExpression: 'id, serviceRequestId, offerAmount, repairDuration, createdAt',
           ExclusiveStartKey: startKey,
         })),
         `offers of ${garageId}`
@@ -76,7 +76,7 @@ async function _GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      suggestion: match ? { amount: match.offerAmount, quotedAt: match.createdAt ?? null } : null,
+      suggestion: match ? { amount: match.offerAmount, repairDuration: match.repairDuration ?? null, quotedAt: match.createdAt ?? null } : null,
     })
   } catch (error) {
     console.error('Error building offer suggestion:', error)

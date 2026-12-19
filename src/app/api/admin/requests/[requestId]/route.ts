@@ -162,6 +162,8 @@ async function _GET(
         notes: o.notes || '',
         clientViewedAt: o.clientViewedAt ?? null,
         availabilityDates: o.availabilityDates || [],
+        availabilitySlots: o.availabilitySlots || {},
+        repairDuration: o.repairDuration ?? null,
         clientAvailabilityDates: o.clientAvailabilityDates || [],
         status: o.status,
         createdAt: o.createdAt

@@ -61,7 +61,7 @@ export interface EmailDefinition {
 /** Every link in every email is built from SITE_URL and nothing else. */
 export const link = (path: string) => `${SITE_URL}${path.startsWith('/') ? '' : '/'}${path}`
 
-/** `2026-10-28` (or `2026-10-28, 10:00`) → `28/10/2026` (`28/10/2026, 10:00`). */
+/** `2026-10-28` (or `2026-10-28, από τις 10:00`) → `28/10/2026` (`28/10/2026, από τις 10:00`). */
 export const greekDate = (value?: string) =>
   (value || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, (_, y, m, d) => `${d}/${m}/${y}`)
 
@@ -188,13 +188,13 @@ export const EMAIL_DEFINITIONS: EmailDefinition[] = [
     sentBy: 'app',
     variables: [
       field('garageName', 'συνεργείο', 'Επωνυμία συνεργείου', 'Auto Fix Παπαδόπουλος'),
-      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, 10:00'),
+      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, από τις 10:00'),
       field('appointmentPrice', 'ποσό', 'Συμφωνημένο ποσό (χωρίς ΦΠΑ)', '180'),
     ],
     example: {
       ...EXAMPLE_IDS,
       garageName: 'Auto Fix Παπαδόπουλος',
-      appointmentDate: '2026-11-05, 10:00',
+      appointmentDate: '2026-11-05, από τις 10:00',
       appointmentPrice: '180',
     },
     copy: {
@@ -218,14 +218,14 @@ export const EMAIL_DEFINITIONS: EmailDefinition[] = [
     variables: [
       field('depositAmount', 'προκαταβολή', 'Προκαταβολή', '27'),
       field('garageName', 'συνεργείο', 'Επωνυμία συνεργείου', 'Auto Fix Παπαδόπουλος'),
-      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, 10:00'),
+      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, από τις 10:00'),
       field('remainingAmount', 'υπόλοιπο', 'Υπόλοιπο στο συνεργείο', '153'),
     ],
     example: {
       ...EXAMPLE_IDS,
       depositAmount: '27',
       garageName: 'Auto Fix Παπαδόπουλος',
-      appointmentDate: '2026-11-05, 10:00',
+      appointmentDate: '2026-11-05, από τις 10:00',
       remainingAmount: '153',
     },
     copy: {
@@ -370,9 +370,9 @@ export const EMAIL_DEFINITIONS: EmailDefinition[] = [
     sentBy: 'app',
     variables: [
       field('offerAmount', 'ποσό', 'Ποσό προσφοράς (χωρίς ΦΠΑ)', '180'),
-      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, 10:00'),
+      date('appointmentDate', 'ημερομηνία', 'Ημερομηνία και ώρα ραντεβού', '05/11/2026, από τις 10:00'),
     ],
-    example: { ...EXAMPLE_IDS, offerAmount: '180', appointmentDate: '2026-11-05, 10:00' },
+    example: { ...EXAMPLE_IDS, offerAmount: '180', appointmentDate: '2026-11-05, από τις 10:00' },
     copy: {
       subject: 'Η προσφορά σου έγινε δεκτή',
       heading: 'Συγχαρητήρια!',

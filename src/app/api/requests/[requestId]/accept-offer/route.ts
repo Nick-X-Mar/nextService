@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { dynamoDB } from '@/utils/dynamoService'
 import { GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb'
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb'
-import { isValidTime, isSlotAvailable, slotsForDate, type AvailabilitySlots } from '@/utils/availabilitySlots'
+import { arrivalHour, isValidTime, type AvailabilitySlots } from '@/utils/availabilitySlots'
 import { athensDateTime, isPastAthensDate } from '@/utils/athensTime'
 import { ServiceRequestStatus, OfferStatus } from '@/types/statuses'
 import { logEvent } from '@/utils/eventLogger'
@@ -90,7 +90,7 @@ async function _PATCH(
     }
 
     const body = await request.json().catch(() => null)
-    const { offerId, appointmentDate, appointmentTime, paymentIntentId } = body || {}
+    const { offerId, appointmentDate, appointmentTime: seenTime, paymentIntentId } = body || {}
     // The price the client was looking at when it pressed accept — older
     // clients send it as `appointmentPrice`. It is never what gets booked (that
     // is the garage's stored figure); it is only compared against it, so a
@@ -139,7 +139,7 @@ async function _PATCH(
       )
     }
 
-    if (appointmentTime !== undefined && !isValidTime(appointmentTime)) {
+    if (seenTime !== undefined && !isValidTime(seenTime)) {
       return NextResponse.json(
         { success: false, error: 'appointmentTime must be in format HH:MM' },
         { status: 400 }
@@ -154,15 +154,6 @@ async function _PATCH(
         { success: false, error: 'Η ημερομηνία του ραντεβού έχει περάσει.' },
         { status: 400 }
       )
-    }
-    if (appointmentTime) {
-      const startsAt = athensDateTime(appointmentDate, appointmentTime)
-      if (!startsAt || startsAt.getTime() <= Date.now()) {
-        return NextResponse.json(
-          { success: false, error: 'Η ώρα του ραντεβού έχει περάσει. Διάλεξε άλλη ώρα.' },
-          { status: 400 }
-        )
-      }
     }
 
     // Authorization: only the owning client can accept an offer
@@ -254,19 +245,27 @@ async function _PATCH(
       )
     }
 
-    const offeredSlots = acceptedOffer.availabilitySlots as AvailabilitySlots | undefined
-    const hoursForDate = slotsForDate(offeredSlots, appointmentDate)
-    // hoursForDate === null means the offer predates slots and books by day.
-    if (hoursForDate !== null && hoursForDate.length > 0) {
-      if (!appointmentTime) {
+    // The hour is the garage's, read from the offer and not from the body: the
+    // client picks a day. The body says which hour they were looking at, so that
+    // one the garage has changed meanwhile is shown to them before it is booked.
+    // An offer that gives none (from before hours) takes the one sent, if any.
+    const offeredHour = arrivalHour(acceptedOffer.availabilitySlots as AvailabilitySlots | undefined, appointmentDate)
+    if (offeredHour && seenTime && seenTime !== offeredHour) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'OFFER_HOUR_CHANGED',
+          error: `Το συνεργείο άλλαξε την ώρα: φέρε το αυτοκίνητο από τις ${offeredHour}. Δες το και πάτησε ξανά.`,
+        },
+        { status: 409 }
+      )
+    }
+    const appointmentTime: string | undefined = offeredHour ?? seenTime
+    if (appointmentTime) {
+      const startsAt = athensDateTime(appointmentDate, appointmentTime)
+      if (!startsAt || startsAt.getTime() <= Date.now()) {
         return NextResponse.json(
-          { success: false, error: 'Διάλεξε ώρα για το ραντεβού' },
-          { status: 400 }
-        )
-      }
-      if (!isSlotAvailable(offeredSlots, appointmentDate, appointmentTime)) {
-        return NextResponse.json(
-          { success: false, error: 'Η ώρα δεν είναι διαθέσιμη σε αυτή την προσφορά' },
+          { success: false, error: 'Η ώρα του ραντεβού έχει περάσει. Διάλεξε άλλη ημέρα.' },
           { status: 400 }
         )
       }
@@ -616,7 +615,7 @@ async function notifyAcceptanceParticipants(args: {
     // folded into it rather than adding a variable every template would have
     // to learn about.
     const appointmentLabel = args.appointmentTime
-      ? `${args.appointmentDate}, ${args.appointmentTime}`
+      ? `${args.appointmentDate}, από τις ${args.appointmentTime}`
       : args.appointmentDate
 
     const clientEmail = clientRes.Item?.email as string | undefined
@@ -669,7 +668,7 @@ async function notifyAcceptanceParticipants(args: {
       await pushToUser('garage', args.garageId, {
         title: 'Κλείστηκε ραντεβού',
         body: [
-          args.appointmentTime ? `${day}, ${args.appointmentTime}` : day,
+          args.appointmentTime ? `${day}, από τις ${args.appointmentTime}` : day,
           args.appointmentPrice !== undefined ? withPlusVat(`${args.appointmentPrice}€`) : '',
         ].filter(Boolean).join(' · '),
         url: `/garage-dashboard/${args.garageId}/?tab=appointments`,

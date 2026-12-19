@@ -540,9 +540,9 @@ Save/Cancel buttons appear only when changes are detected.
 
 | Field | Type | Required | Constraints |
 |-------|------|----------|-------------|
-| Available Dates | calendar (multi-select) | Yes (min 1) | Monday–Friday only; tomorrow through 2 weeks out; weekends disabled; past dates disabled |
-
-Selected dates shown as orange chips below the calendar. Format: "dd/MM/yyyy (Day)" in Greek.
+| Available Dates | calendar (multi-select) | Yes (min 1) | Tomorrow through 2 months out; weekends allowed, tinted |
+| From what time | one hour per date | Yes (pre-filled) | Half hours of the garage's working day; one list sets every date. The client picks only the date and reads «Φέρε το αυτοκίνητο από τις HH:MM» |
+| Repair duration | number + hours/days | Yes | Up to 48 hours or 90 days; shown to the client as «περίπου 2 ημέρες» |
 
 **Section 5 — Benefits (if garage has any):**
 - Checkboxes for each garage benefit
@@ -760,7 +760,9 @@ derived on read, never stored.
 | offerAmount | number | Yes | Garage's proposed price (€) |
 | status | enum | auto | Default: `PENDING` |
 | benefits | string[] | No | Selected garage benefits for this offer |
-| availabilityDates | string[] | Yes | Garage-proposed dates (YYYY-MM-DD, Mon–Fri, next 2 weeks) |
+| availabilityDates | string[] | Yes | Garage-proposed dates (YYYY-MM-DD, next 2 months) |
+| availabilitySlots | map | No | Per date, the hour from which the client may bring the car |
+| repairDuration | { amount, unit } | No | About how long the repair takes (hours or days) |
 | clientAvailabilityDates | string[] | No | Client-selected dates when accepting |
 | appointmentDate | string | No | Final confirmed date |
 | appointmentPrice | number | No | Final confirmed price |

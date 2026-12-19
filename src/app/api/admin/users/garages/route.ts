@@ -6,6 +6,7 @@ import { collectAll } from '@/utils/pagination'
 import { withMetrics } from '@/utils/withMetrics'
 import { TABLES } from '@/lib/tables'
 import { businessTypesLabel } from '@/types/businessTypes'
+import { stringList } from '@/utils/stringList'
 
 async function _GET(request: NextRequest) {
   try {
@@ -28,6 +29,10 @@ async function _GET(request: NextRequest) {
       createdAt: String(item.createdAt || ''),
       isActive: item.isActive === true,
       commissionPercent: garageCommissionPercent(item),
+      // What the admin's "assign to garage" form starts from.
+      benefits: stringList(item.benefits),
+      workdayStartTime: String(item.workdayStartTime || ''),
+      workdayEndTime: String(item.workdayEndTime || ''),
     }))
 
     // Filter by status
