@@ -15,6 +15,7 @@ import EstimatedCostCard from './EstimatedCostCard'
 import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, missingForSubmit, useGuestAccount } from './GuestAccount'
 import MissingFields from './MissingFields'
 import { useFieldTracking } from '@/hooks/useFieldTracking'
+import { useStepExitTracking } from '@/hooks/useStepExitTracking'
 import Image from 'next/image'
 import { track } from '@/lib/track'
 
@@ -50,7 +51,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
   const submittingRef = useRef(false)
   // The grey button was tapped: from then on the form says what is missing.
   const [submitTried, setSubmitTried] = useState(false)
-  const { estimate, isLoading: isEstimatingPrice } = usePriceEstimate(savedData)
+  const { estimate } = usePriceEstimate(savedData)
 
   // One object URL per photo, released when the set changes. Minting them inline in
   // render made a new blob URL — and reloaded every thumbnail — on each keystroke in
@@ -99,6 +100,9 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
   const missing = submitTried || account.isReady
     ? missingForSubmit(account, photos.length ? [] : [{ label: 'Φωτογραφία της ζημιάς', target: 'damage-photos-section' }])
     : []
+
+  // Leaving this step without sending: how long they stayed, and where they went.
+  const stepFinished = useStepExitTracking('car_specs', savedData.category)
 
   // Where in this step people stop: each field, the first time it holds a value.
   useFieldTracking('car_specs', savedData.category, {
@@ -161,6 +165,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
 
       // The request exists from here on; nothing below may lose it or resend it.
       createdFor = serviceResult.clientId
+      stepFinished()
       clearFormData()
       if (serviceResult.isNewAccount) account.onSignedIn(serviceResult.clientId)
 
@@ -267,7 +272,7 @@ export default function BodyWorkPhotosForm({ savedData }: BodyWorkPhotosFormProp
         </div>
 
         {/* Estimated cost card */}
-        <EstimatedCostCard estimate={estimate} isLoading={isEstimatingPrice} />
+        <EstimatedCostCard estimate={estimate} />
 
         {/* Main form area */}
         <div className="mt-6 space-y-6">

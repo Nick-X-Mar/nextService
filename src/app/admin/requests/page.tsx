@@ -34,7 +34,8 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hours / 24)}d ago`
 }
 
-const selectClass = 'px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface'
+// max-w-full: an option's label grows with its count, and a select is as wide as its longest.
+const selectClass = 'max-w-full px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-sm text-on-surface'
 
 function statusClass(status: string): string {
   if (status === 'completed') return 'bg-green-100 text-green-700'

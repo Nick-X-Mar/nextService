@@ -3,6 +3,7 @@ import {
   acceptOffer,
   athensDatePlus,
   cookie,
+  eventsAbout,
   loginAdmin,
   makeOffer,
   newClient,
@@ -124,6 +125,10 @@ test('The garage sees when the client opened its offer', async ({ request }) => 
   const viewedAt = (await mine())?.clientViewedAt
   expect(typeof viewedAt).toBe('string')
   expect(Date.now() - Date.parse(viewedAt as string)).toBeLessThan(60_000)
+
+  // And it is on the request's timeline, with how many offers were live.
+  const [opened] = await eventsAbout(requestId, 'client_viewed_offers')
+  expect(opened).toMatchObject({ clientId: client.clientId, metadata: { offers: 1 } })
 })
 
 test('A garage that lost is told the client chose another offer — not whose, not for how much', async ({ request }) => {
@@ -257,6 +262,30 @@ test.describe('The request form counts each field', () => {
     }
   })
 
+  test('leaving a step, and the steps of a booking, are recorded only as they should be', async ({ request }) => {
+    const left = { step: 'car_specs', category: 'symplektis', seconds: 14, how: 'navigated', to: '/car-details/' }
+    expect((await request.post('/api/track/', { data: { eventName: 'form_step_left', metadata: left } })).status()).toBe(200)
+    for (const metadata of [
+      { ...left, email: 'someone@example.com' },
+      { ...left, how: 'teleported' },
+      { ...left, seconds: -1 },
+      { ...left, to: 'https://elsewhere.example/' },
+    ]) {
+      const bad = await request.post('/api/track/', { data: { eventName: 'form_step_left', metadata } })
+      expect(bad.status(), JSON.stringify(metadata)).toBe(400)
+    }
+
+    // A booking step goes on a request's timeline, so only its own client may file one.
+    const client = await newClient(request, 'track-booking')
+    const stranger = await newClient(request, 'track-stranger')
+    const requestId = await requestFor(request, client, 'symplektis')
+    const booking = { eventName: 'booking_started', metadata: { requestId, offerId: 'offer_x', outcome: 'no_day' } }
+    expect((await request.post('/api/track/', { data: booking, headers: { Cookie: '' } })).status()).toBe(400)
+    expect((await request.post('/api/track/', { data: booking, headers: cookie(stranger.token) })).status()).toBe(400)
+    expect((await request.post('/api/track/', { data: booking, headers: cookie(client.token) })).status()).toBe(200)
+    expect(await eventsAbout(requestId, 'booking_started')).toHaveLength(1)
+  })
+
   test('the admin report lists both steps field by field', async ({ request }) => {
     const login = await request.post('/api/admin/auth/login/', {
       data: { email: process.env.ADMIN_EMAIL || 'admin@nextservice.gr', password: process.env.ADMIN_PASSWORD || 'admin123' },
@@ -331,6 +360,12 @@ test.describe('Choosing between offers in the browser', () => {
     await expect(sheet).toHaveCount(0)
     const booked = await request.get(`/api/requests/${requestId}/`, { headers: cookie(client.token) })
     expect((await booked.json()).request.appointmentTime).toBe('10:30')
+
+    // Each step is on the request's timeline: two presses to book, the sheet closed once, the booking.
+    const outcomes = async (name: string) => (await eventsAbout(requestId, name)).map((e) => (e.metadata as { outcome?: string } | undefined)?.outcome)
+    expect(await outcomes('booking_started')).toEqual(['sheet', 'sheet'])
+    expect(await eventsAbout(requestId, 'booking_sheet_closed')).toHaveLength(1)
+    expect((await eventsAbout(requestId, 'client_viewed_offers')).length).toBeGreaterThan(0)
   })
 
   test('a day that has gone is not offered, and with none left the client proposes their own', async ({ page, request }) => {

@@ -1,7 +1,7 @@
 import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { test, expect, type APIRequestContext } from '@playwright/test'
-import { cookie, loginAdmin, newClient, newGarage, newRequest } from './E-helpers'
+import { cookie, eventsAbout, loginAdmin, newClient, newGarage, newRequest } from './E-helpers'
 import { setClientFields } from './b-helpers'
 import { putEvent, putSmsLink } from './dynamo-helpers'
 import { smsParts, toBulkGateNumber } from '../src/lib/bulkgate'
@@ -175,9 +175,14 @@ test.describe("An SMS's link", () => {
     const requestId = await newRequest(request, client)
     const target = { userType: 'client', userId: client.clientId, requestId, path: `/requests/${client.clientId}/details/${requestId}/` } as const
     await page.goto(`/r/${await putSmsLink(target, 1)}/`)
-    await page.waitForURL(`**${target.path}`)
+    await page.waitForURL(`**${target.path}?from=sms`)
     expect((await (await page.request.get('/api/auth/me/')).json()).user.id).toBe(client.clientId)
     await expect(page.getByText('E2E chat/alerts').first()).toBeVisible()
+
+    // The tap is on the request's timeline, and the page it opened says an SMS brought it.
+    await expect.poll(async () => (await eventsAbout(requestId, 'sms_link_opened')).map((e) => (e.metadata as { outcome: string }).outcome))
+      .toEqual(['signed_in'])
+    await expect.poll(async () => (await eventsAbout(requestId, 'sms_link_opened'))[0]?.clientId).toBe(client.clientId)
   })
 
   test('goes through the login page after that week, and always for a garage', async ({ request }) => {
@@ -189,13 +194,23 @@ test.describe("An SMS's link", () => {
     const path = `/requests/${client.clientId}/details/${requestId}/`
     const old = await putSmsLink({ userType: 'client', userId: client.clientId, requestId, path }, -1)
     expect(await open(old)).toBe(`/login/?next=${encodeURIComponent(`/r/${old}/`)}`)
-    expect(await open(old, cookie(client.token))).toBe(path)
+    expect(await open(old, cookie(client.token))).toBe(`${path}?from=sms`)
 
     const garage = await newGarage(request, { prefix: 'sms-garage' })
     const offers = `/garage-dashboard/${garage.id}/offers/${requestId}/`
     const work = await putSmsLink({ userType: 'garage', userId: garage.id, requestId, path: offers })
     expect(await open(work)).toBe(`/login/?next=${encodeURIComponent(`/r/${work}/`)}`)
-    expect(await open(work, cookie(garage.token))).toBe(offers)
+    expect(await open(work, cookie(garage.token))).toBe(`${offers}?from=sms`)
+
+    const outcomes = (await eventsAbout(requestId, 'sms_link_opened'))
+      .map((e) => `${e.actorType}:${(e.metadata as { outcome: string }).outcome}`).sort()
+    expect(outcomes).toEqual(['client:login', 'client:signed_in_already', 'garage:login', 'garage:signed_in_already'])
+
+    // A messaging app drawing the link's preview opens it too, and says so.
+    const preview = (e: Record<string, unknown>) => (e.metadata as { preview: boolean }).preview
+    expect((await eventsAbout(requestId, 'sms_link_opened')).filter(preview)).toHaveLength(0)
+    await open(old, { Cookie: '', 'User-Agent': 'WhatsApp/2.23.20 A' })
+    expect((await eventsAbout(requestId, 'sms_link_opened')).filter(preview)).toHaveLength(1)
   })
 
   test('never replaces another session, and opens nothing once the request is not theirs', async ({ request }) => {

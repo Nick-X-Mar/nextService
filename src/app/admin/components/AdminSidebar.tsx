@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 
 const navItems = [
   { icon: 'dashboard', label: 'Dashboard', href: '/admin/dashboard' },
+  { icon: 'history', label: 'Activity', href: '/admin/activity' },
   { icon: 'local_offer', label: 'Hot Deals', href: '/admin/hot-deals' },
   { icon: 'article', label: 'Content', href: '/admin/content' },
   { icon: 'mail', label: 'Emails', href: '/admin/emails' },

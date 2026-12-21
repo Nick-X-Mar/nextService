@@ -28,7 +28,7 @@ import {
   putOffer,
   unfreezeCommissionRate,
 } from './dynamo-helpers'
-import { newGarage, summary } from './E-helpers'
+import { eventsAbout, newGarage, summary } from './E-helpers'
 import { athensToday } from '../src/utils/athensTime'
 
 /**
@@ -74,6 +74,9 @@ test.describe('Accepting an offer', () => {
     expect(forged.status()).toBe(409)
     expect((await forged.json()).code).toBe('OFFER_AMOUNT_CHANGED')
     expect((await getServiceRequest(requestId))?.status).toBe('pending')
+    // The refusal is on the request's timeline, with its reason.
+    const [refused] = await eventsAbout(requestId, 'offer_accept_failed')
+    expect(refused).toMatchObject({ offerId, clientId: c.clientId, metadata: { status: 409, code: 'OFFER_AMOUNT_CHANGED' } })
 
     const resp = await acceptOffer(request, c, requestId, {
       offerId,

@@ -7,6 +7,8 @@ import { EventName } from '@/types/events'
 import { signToken, setAuthCookie } from '@/utils/auth'
 import { createRateLimiter } from '@/utils/rateLimit'
 import { withMetrics } from '@/utils/withMetrics'
+import { withFailureEvent } from '@/utils/failureEvents'
+import { visitorKey } from '@/utils/visitorKey'
 import { TABLES } from '@/lib/tables'
 
 /** The fields this route reads off a Clients/Garages record. */
@@ -189,4 +191,14 @@ async function _POST(request: NextRequest) {
   }
 }
 
-export const POST = withMetrics(_POST)
+// A refused sign-in, with where it was tried from and what the page said. Never the
+// email or password typed; the daily visitor key ties it to the rest of the visit.
+export const POST = withMetrics(withFailureEvent(EventName.LoginFailed, _POST, (request, _context, body) => ({
+  actorType: body?.userType === 'garage' ? 'garage' : 'client',
+  visitId: visitorKey(request),
+  source: 'api/auth/login',
+  metadata: {
+    userType: body?.userType === 'garage' ? 'garage' : 'client',
+    anyAccountType: body?.anyAccountType === true || undefined,
+  },
+})))

@@ -8,6 +8,8 @@ import { invalidateUnread } from '@/utils/unreadCache'
 import { TABLES } from '@/lib/tables'
 import { collectAll } from '@/utils/pagination'
 import { OfferStatus } from '@/types/statuses'
+import { logEvent } from '@/utils/eventLogger'
+import { EventName } from '@/types/events'
 
 /**
  * Marks a standing notification as dealt with.
@@ -61,7 +63,18 @@ async function _POST(request: NextRequest) {
         UpdateExpression: 'SET clientOffersSeenAt = :now',
         ExpressionAttributeValues: { ':now': now },
       }))
-      await markOffersViewed(id, now)
+      const offers = await markOffersViewed(id, now)
+      // Each time the client has the offers in front of them, on the request's timeline.
+      if (offers > 0) {
+        await logEvent({
+          eventName: EventName.ClientViewedOffers,
+          actorType: 'client',
+          actorId: auth.userId,
+          clientId: auth.userId,
+          requestId: id,
+          metadata: { offers },
+        })
+      }
     } else if (kind === 'accepted' || kind === 'dates') {
       if (auth.userType !== 'garage') {
         return NextResponse.json({ error: 'Δεν έχεις πρόσβαση' }, { status: 403 })
@@ -131,28 +144,27 @@ function offersOn(requestId: string) {
 /**
  * The client has the offers in front of them: each still-live offer records
  * when it was last looked at. An offer that has meanwhile been accepted or
- * closed keeps what it had.
+ * closed keeps what it had. Answers how many were live.
  */
-async function markOffersViewed(requestId: string, now: string): Promise<void> {
-  const offers = await offersOn(requestId)
+async function markOffersViewed(requestId: string, now: string): Promise<number> {
+  const live = (await offersOn(requestId)).filter((offer) => offer.status === OfferStatus.PENDING)
   await Promise.all(
-    offers
-      .filter((offer) => offer.status === OfferStatus.PENDING)
-      .map(async (offer) => {
-        try {
-          await dynamoDB.send(new UpdateCommand({
-            TableName: TABLES.Offers,
-            Key: { id: offer.id },
-            UpdateExpression: 'SET clientViewedAt = :now',
-            ConditionExpression: '#status = :pending',
-            ExpressionAttributeNames: { '#status': 'status' },
-            ExpressionAttributeValues: { ':now': now, ':pending': OfferStatus.PENDING },
-          }))
-        } catch (err) {
-          if (!(err instanceof ConditionalCheckFailedException)) throw err
-        }
-      })
+    live.map(async (offer) => {
+      try {
+        await dynamoDB.send(new UpdateCommand({
+          TableName: TABLES.Offers,
+          Key: { id: offer.id },
+          UpdateExpression: 'SET clientViewedAt = :now',
+          ConditionExpression: '#status = :pending',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: { ':now': now, ':pending': OfferStatus.PENDING },
+        }))
+      } catch (err) {
+        if (!(err instanceof ConditionalCheckFailedException)) throw err
+      }
+    })
   )
+  return live.length
 }
 
 export const POST = withMetrics(_POST)

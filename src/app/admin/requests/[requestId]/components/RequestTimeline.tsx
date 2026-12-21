@@ -11,6 +11,9 @@ interface TimelineEvent {
   actorName?: string
   source?: string
   metadata?: Record<string, unknown>
+  /** The event worded by the API (src/lib/activity.ts); the label otherwise. */
+  text?: string
+  tone?: 'good' | 'bad' | 'neutral'
 }
 
 interface RequestTimelineProps {
@@ -41,7 +44,16 @@ const EVENT_VIZ: Record<string, { icon: string; color: string; label?: string }>
   payment_succeeded:                   { icon: 'paid',               color: 'text-emerald-600',label: 'Πληρωμή επιτυχής' },
   payment_failed:                      { icon: 'error',              color: 'text-red-600',    label: 'Πληρωμή απέτυχε' },
   payment_abandoned:                   { icon: 'history_toggle_off', color: 'text-amber-700',  label: 'Πληρωμή εγκαταλείφθηκε' },
-  wallet_credited:                     { icon: 'account_balance_wallet', color: 'text-emerald-600', label: 'Πορτοφόλι πιστώθηκε' }
+  wallet_credited:                     { icon: 'account_balance_wallet', color: 'text-emerald-600', label: 'Πορτοφόλι πιστώθηκε' },
+  sms_sent:                            { icon: 'chat',               color: 'text-cyan-700' },
+  sms_delivery_reported:               { icon: 'check_circle',       color: 'text-cyan-700' },
+  sms_link_opened:                     { icon: 'link',               color: 'text-blue-600' },
+  push_sent:                           { icon: 'notifications',      color: 'text-cyan-700' },
+  client_login:                        { icon: 'login',              color: 'text-blue-500' },
+  client_viewed_offers:                { icon: 'visibility',         color: 'text-blue-600' },
+  booking_started:                     { icon: 'touch_app',          color: 'text-emerald-600' },
+  booking_sheet_closed:                { icon: 'close',              color: 'text-red-500' },
+  offer_accept_failed:                 { icon: 'error',              color: 'text-red-600' },
 }
 
 function actorBadgeStyle(type: string): string {
@@ -134,7 +146,7 @@ export default function RequestTimeline({ requestId }: RequestTimelineProps) {
         <ol className="divide-y divide-outline-variant/10">
           {events.map((e) => {
             const viz = EVENT_VIZ[e.eventName] || { icon: 'history', color: 'text-secondary' }
-            const label = viz.label || e.eventName
+            const label = e.text || viz.label || e.eventName
             const hasMeta = e.metadata && Object.keys(e.metadata).length > 0
             const isExpanded = expanded.has(e.eventId)
             return (
@@ -145,7 +157,7 @@ export default function RequestTimeline({ requestId }: RequestTimelineProps) {
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-on-surface">{label}</span>
+                      <span className={`text-sm font-semibold ${e.tone === 'bad' ? 'text-red-700' : 'text-on-surface'}`}>{label}</span>
                       <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded ${actorBadgeStyle(e.actorType)}`}>
                         {e.actorType}
                       </span>

@@ -4,6 +4,7 @@ import { newGuest } from './b-helpers'
 import { adminPost, adminSession, api, createClientWithRequest, emailLogsFor, getRow, makeLegacyGuest, registerPendingGarage } from './a-helpers'
 import { clientEmailLogs, publishedSiteOrigin } from './r-helpers'
 import { TABLES } from '../src/lib/tables'
+import { eventsSince } from './E-helpers'
 
 test.describe('Authentication flows', () => {
 
@@ -29,9 +30,17 @@ test.describe('Authentication flows', () => {
   })
 
   test('Client login with wrong password fails', async ({ request }) => {
+    const since = new Date().toISOString()
     const { status, data } = await loginViaAPI(request, 'nonexistent@test.com', 'wrongpass', 'client')
     expect(status).toBe(401)
     expect(data.success).toBeFalsy()
+
+    // On record, with what the page said and never what was typed.
+    const [failed] = await eventsSince('login_failed', since)
+    expect(failed?.metadata).toMatchObject({ userType: 'client', status: 401, error: 'Λάθος email ή κωδικός πρόσβασης' })
+    expect(failed?.visitId).toBeTruthy()
+    expect(JSON.stringify(failed)).not.toContain('nonexistent@test.com')
+    expect(JSON.stringify(failed)).not.toContain('wrongpass')
   })
 
   test('Garage login works', async ({ request }) => {

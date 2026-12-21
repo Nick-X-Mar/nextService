@@ -22,6 +22,8 @@ import { BatchGetCommand, DeleteCommand, GetCommand, PutCommand, QueryCommand, S
 import { dynamoDB } from '@/utils/dynamoService'
 import { ensurePushSubscriptionsTable } from '@/utils/ensurePushSubscriptionsTable'
 import { log } from '@/utils/logger'
+import { logEvent } from '@/utils/eventLogger'
+import { EventName } from '@/types/events'
 import { TABLES } from '@/lib/tables'
 import { getCategoryText } from '@/utils/categoryLabels'
 import { garageTakesCategory } from '@/types/businessTypes'
@@ -189,7 +191,9 @@ export async function pushToUser(userType: PushUserType, userId: string, message
     if (!keys) return
     await ensurePushSubscriptionsTable()
     const rows = await subscriptionsOf(userType, userId)
+    if (rows.length === 0) return
     const payload = JSON.stringify(message)
+    const tally = { sent: 0, failed: 0, removed: 0 }
 
     await Promise.all(rows.map(async (row) => {
       try {
@@ -203,13 +207,16 @@ export async function pushToUser(userType: PushUserType, userId: string, message
             timeout: 8000,
           }
         )
+        tally.sent++
       } catch (error) {
         const status = error instanceof WebPushError ? error.statusCode : undefined
         // Unsubscribed, expired, or the browser's data cleared: the row is dead.
         if (status === 404 || status === 410) {
+          tally.removed++
           await dynamoDB.send(new DeleteCommand({ TableName: TABLES.PushSubscriptions, Key: { subscriptionId: row.subscriptionId } }))
           return
         }
+        tally.failed++
         log.warn('[push] A push service refused a notification', {
           error,
           status,
@@ -218,9 +225,34 @@ export async function pushToUser(userType: PushUserType, userId: string, message
         })
       }
     }))
+    await logPush(userType, userId, message, rows.length, tally)
   } catch (error) {
     log.warn('[push] pushToUser failed', { error, userType })
   }
+}
+
+/**
+ * One row per notification and account (never its text): what kind, how many of the
+ * account's devices took it, and the request it was about, so it shows on that
+ * request's timeline. The kind is the tag's first word: offers, booking, chat, request.
+ */
+function logPush(
+  userType: PushUserType,
+  userId: string,
+  message: PushMessage,
+  devices: number,
+  tally: { sent: number; failed: number; removed: number }
+): Promise<void> {
+  const requestId = /sr-[0-9a-f-]{36}/.exec(`${message.tag ?? ''} ${message.url}`)?.[0]
+  return logEvent({
+    eventName: EventName.PushSent,
+    actorType: 'system',
+    clientId: userType === 'client' ? userId : undefined,
+    garageId: userType === 'garage' ? userId : undefined,
+    requestId,
+    source: 'pushService',
+    metadata: { kind: (message.tag ?? '').split('-')[0] || undefined, devices, ...tally },
+  })
 }
 
 /**

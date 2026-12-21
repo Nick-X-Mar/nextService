@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { track } from '@/lib/track'
 import Icon from '@/components/ui/Icon'
 import { DayPicker } from 'react-day-picker'
 import { DAY_PICKER_LABELS } from '@/lib/day-picker'
@@ -583,9 +584,11 @@ export default function RequestDetailsContent({
     const selectedDate = selectedOfferDates[offer.id]
 
     if (!selectedDate) {
+      track('booking_started', { requestId: request.id, offerId: offer.id, outcome: 'no_day' })
       setAcceptError('Διάλεξε ημερομηνία για το ραντεβού πριν αποδεχτείς την προσφορά.')
       return
     }
+    track('booking_started', { requestId: request.id, offerId: offer.id, outcome: paymentsEnabled ? 'payment' : 'sheet' })
 
     if (paymentsEnabled) {
       // Open payment modal
@@ -622,6 +625,12 @@ export default function RequestDetailsContent({
       setAcceptError(null)
       setConfirmOffer(offer)
     }
+  }
+
+  /** The sheet closed without a booking: on the request's timeline. */
+  const closeConfirm = () => {
+    if (confirmOffer) track('booking_sheet_closed', { requestId: request.id, offerId: confirmOffer.id })
+    setConfirmOffer(null)
   }
 
   const handleConfirmBooking = async () => {
@@ -1626,14 +1635,14 @@ export default function RequestDetailsContent({
       {/* The last look before booking: what, when, how much, and what happens next. */}
       <Modal
         isOpen={!!confirmOffer}
-        onClose={() => { if (!acceptingOfferId) setConfirmOffer(null) }}
+        onClose={() => { if (!acceptingOfferId) closeConfirm() }}
         title="Επιβεβαίωση ραντεβού"
         size="sm"
         footer={
           <>
             <Button
               variant="secondary"
-              onClick={() => setConfirmOffer(null)}
+              onClick={closeConfirm}
               disabled={!!acceptingOfferId}
             >
               Πίσω

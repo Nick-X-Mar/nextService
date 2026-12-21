@@ -131,7 +131,7 @@ flowchart TD
 - Calls `/api/price-estimation` with car details
 - Looks the car up in past quotes (`src/lib/price-lookup.ts`) and answers only on an exact
   match: same category, brand and model, model year ±1, same fuel, engine cc ±150, same
-  turbo/4x4 (the engine gate is skipped for bodywork, where the form never asks for it)
+  turbo/4x4 (the engine gate is skipped for bodywork, where the form never asks for it, and for parking sensors, whose quotes never record an engine)
 - Shows the lowest of those past prices as "Εκτιμώμενο κόστος από X€"; with no match the
   response is `estimation: null` and no price is shown at all
 

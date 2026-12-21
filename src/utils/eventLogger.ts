@@ -41,6 +41,10 @@ export function logEvent(input: LogEventInput): Promise<void> {
   for (const [key, value] of Object.entries(record)) {
     if (value !== undefined) item[key] = value
   }
+  // And from the metadata, where an optional field is left undefined as often as not.
+  if (record.metadata) {
+    item.metadata = Object.fromEntries(Object.entries(record.metadata).filter(([, value]) => value !== undefined))
+  }
 
   // DynamoDB TTL attribute — Unix epoch SECONDS (not ms). Items past this
   // time get cleaned up automatically by DynamoDB within ~48h.

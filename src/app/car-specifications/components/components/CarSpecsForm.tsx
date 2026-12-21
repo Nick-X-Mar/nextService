@@ -16,6 +16,7 @@ import LicenseSample from './LicenseSample'
 import GuestAccountFields, { GuestTermsCheckbox, isEmailValid, missingForSubmit, useGuestAccount } from './GuestAccount'
 import MissingFields, { type MissingField } from './MissingFields'
 import { useFieldTracking } from '@/hooks/useFieldTracking'
+import { useStepExitTracking } from '@/hooks/useStepExitTracking'
 import { useFileDrop } from '@/hooks/useFileDrop'
 import { track } from '@/lib/track'
 
@@ -92,7 +93,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const { estimate, isLoading: isEstimatingPrice } = usePriceEstimate(savedData)
+  const { estimate } = usePriceEstimate(savedData)
 
   // Load saved data on component mount
   useEffect(() => {
@@ -177,6 +178,9 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
     : []
 
   // Where in this step people stop: each field, the first time it holds a value.
+  // Leaving this step without sending: how long they stayed, and where they went.
+  const stepFinished = useStepExitTracking('car_specs', savedData.category)
+
   useFieldTracking('car_specs', savedData.category, {
     signed_in: account.isLoggedIn,
     email: !account.isLoggedIn && isEmailValid(account.email),
@@ -290,6 +294,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
       // The request exists from here on. The draft goes first, so neither "Πίσω" nor
       // the next request can resubmit or inherit it.
       createdFor = result.clientId
+      stepFinished()
       clearFormData()
 
       // A brand-new account was just registered inline and the server set its auth
@@ -385,7 +390,7 @@ export default function CarSpecsForm({ savedData }: CarSpecsFormProps) {
         </div>
 
         {/* Estimated cost card */}
-        <EstimatedCostCard estimate={estimate} isLoading={isEstimatingPrice} />
+        <EstimatedCostCard estimate={estimate} />
 
         {createdRequest && (
           <div role="alert" className="mt-6 bg-error-container/60 border border-error/20 rounded-2xl p-4 flex items-start gap-3">

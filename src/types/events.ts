@@ -30,9 +30,21 @@ export const EventName = {
   CarSpecsStarted: 'car_specs_started',
   /** A field of the request form first holds a usable value — see useFieldTracking. */
   FormFieldFilled: 'form_field_filled',
+  /**
+   * A form step was left without finishing it: { step, category, seconds, how, to? }.
+   * `how` is `navigated` (another page of the site, `to`) or `closed` (the page went away).
+   */
+  FormStepLeft: 'form_step_left',
+  /**
+   * What the estimate said for a car (api/price-estimation): the car (no plate, no VIN)
+   * and { found, price?, pastJobs? }. One per lookup, so per car the visitor typed.
+   */
+  PriceEstimated: 'price_estimated',
 
   // Phase B — Request creation (client side)
   ServiceRequestSubmitted: 'service_request_submitted',
+  /** The request form's submit was refused: { status, code?, error?, category }. */
+  ServiceRequestFailed: 'service_request_failed',
   DamagePhotosUploaded: 'damage_photos_uploaded',
   ClientAvailabilityDatesSubmitted: 'client_availability_dates_submitted',
   RequestDetailsChanged: 'request_details_changed',
@@ -46,6 +58,14 @@ export const EventName = {
   OfferUpdated: 'offer_updated',
   OfferClientAvailabilityProposed: 'offer_client_availability_proposed',
   OfferAccepted: 'offer_accepted',
+  /** Booking was refused (accept-offer answered 4xx/5xx): { status, code?, error? }. */
+  OfferAcceptFailed: 'offer_accept_failed',
+  /** The client opened a request page with offers on it: { offers } (live ones). */
+  ClientViewedOffers: 'client_viewed_offers',
+  /** The client pressed to book an offer: { outcome: 'sheet' | 'no_day' | 'payment' }. */
+  BookingStarted: 'booking_started',
+  /** The booking confirmation sheet was closed without booking. */
+  BookingSheetClosed: 'booking_sheet_closed',
   OfferRejected: 'offer_rejected',
   GarageDeclinedRequest: 'garage_declined_request',
 
@@ -66,6 +86,8 @@ export const EventName = {
 
   // Phase F — Account recovery
   PasswordResetRequested: 'password_reset_requested',
+  /** A sign-in was refused: { userType, reason } — never the email that was typed. */
+  LoginFailed: 'login_failed',
   PasswordResetCompleted: 'password_reset_completed',
 
   // Phase G — Account lifecycle
@@ -87,6 +109,14 @@ export const EventName = {
   SmsSent: 'sms_sent',
   SmsDeliveryReported: 'sms_delivery_reported',
   SmsCreditDropped: 'sms_credit_dropped',
+  /**
+   * An SMS link (/r/<code>/) was opened: { outcome, preview }. A messaging app that
+   * fetches the link to draw its preview opens it too, a second after delivery and with
+   * no page visit after it; `preview` flags the fetchers that say who they are.
+   */
+  SmsLinkOpened: 'sms_link_opened',
+  /** A web push went out to one account's devices: { kind, devices, sent, failed, removed }. */
+  PushSent: 'push_sent',
 
   // Phase I — Admin tools
   // Fired when an admin sends a test email to verify the SES events

@@ -15,6 +15,7 @@ import { requireClient } from '@/utils/requireAuth'
 import { generatePresignedUrls, presignPhotoRecords } from '@/utils/s3Service'
 import { createRateLimiter } from '@/utils/rateLimit'
 import { withMetrics } from '@/utils/withMetrics'
+import { withFailureEvent } from '@/utils/failureEvents'
 import { broadcastRequestUpdate } from '@/utils/requestBroadcast'
 import { invalidateUnread } from '@/utils/unreadCache'
 import { rejectPendingOffersOn } from '@/app/api/offers/offerWrites'
@@ -696,4 +697,15 @@ async function notifyAcceptanceParticipants(args: {
   }
 }
 
-export const PATCH = withMetrics(_PATCH)
+// A booking that did not go through is on the request's timeline with the reason
+// the client was shown (the hour moved, the price changed, the garage is gone…).
+export const PATCH = withMetrics(withFailureEvent(EventName.OfferAcceptFailed, _PATCH, async (request, { params }, body) => {
+  const clientId = request.headers.get('x-user-type') === 'client' ? request.headers.get('x-user-id') ?? undefined : undefined
+  return {
+    actorType: 'client',
+    actorId: clientId,
+    clientId,
+    requestId: (await params).requestId,
+    offerId: typeof body?.offerId === 'string' ? body.offerId.slice(0, 80) : undefined,
+  }
+}))

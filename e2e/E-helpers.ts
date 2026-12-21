@@ -242,6 +242,22 @@ export async function eventsAbout(requestId: string, eventName: string): Promise
   return res.Items ?? []
 }
 
+/**
+ * EventLogs rows of one event since `since` (an ISO time taken before the action), for
+ * events with no request to find them by: the suite runs one test at a time, and every
+ * local visit shares one daily visitor key.
+ */
+export async function eventsSince(eventName: string, since: string): Promise<Record<string, unknown>[]> {
+  const res = await ddb.send(new QueryCommand({
+    TableName: TABLES.EventLogs,
+    IndexName: 'EventNameIndex',
+    KeyConditionExpression: 'eventName = :e AND #ts >= :since',
+    ExpressionAttributeNames: { '#ts': 'timestamp' },
+    ExpressionAttributeValues: { ':e': eventName, ':since': since },
+  }))
+  return res.Items ?? []
+}
+
 /** Moves an appointment's slot into the past (request and accepted offer) so it can be closed. */
 export async function ageAppointment(requestId: string, offerId: string, daysAgo = 2): Promise<string> {
   const date = athensDatePlus(-daysAgo)

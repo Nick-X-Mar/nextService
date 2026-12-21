@@ -40,15 +40,11 @@ export interface PriceEstimate {
  */
 export function usePriceEstimate(vehicle: PriceEstimateVehicle | null) {
   const [estimate, setEstimate] = useState<PriceEstimate | null>(null)
-  // Starts true when there is a car to price, so the card shows the spinner instead of
-  // flashing "δεν έχουμε τιμή" in the frame before the first fetch starts.
-  const [isLoading, setIsLoading] = useState(() => Boolean(vehicle?.category && vehicle?.brand))
 
   const { category, brand, model, modelYear, engineCC, fuelType, isAutomatic, is4x4, isTurbo } = vehicle || {}
 
   const fetchEstimate = useCallback(async () => {
     if (!category || !brand) return
-    setIsLoading(true)
     try {
       const response = await fetch('/api/price-estimation/', {
         method: 'POST',
@@ -63,8 +59,6 @@ export function usePriceEstimate(vehicle: PriceEstimateVehicle | null) {
       saveFormData({ estimatedPrice: next?.estimatedCost ?? null })
     } catch (error) {
       console.error('Price estimation error:', error)
-    } finally {
-      setIsLoading(false)
     }
   }, [category, brand, model, modelYear, engineCC, fuelType, isAutomatic, is4x4, isTurbo])
 
@@ -72,5 +66,5 @@ export function usePriceEstimate(vehicle: PriceEstimateVehicle | null) {
     fetchEstimate()
   }, [fetchEstimate])
 
-  return { estimate, isLoading }
+  return { estimate }
 }

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { freshClient, getRow, mechanicalRequest } from './b-helpers'
+import { freshClient, getRow, mechanicalRequest, seedDraft } from './b-helpers'
+import { eventsSince } from './E-helpers'
 import { api, newGarage, OFFER_DATES, unique } from './p-helpers'
 import { TABLES } from '../src/lib/tables'
 
@@ -80,6 +81,18 @@ test.describe('Estimate on bodywork and on the stored request', () => {
     expect(data.estimation?.estimatedCost).toBeGreaterThan(0)
   })
 
+  // The only VW Polo sensors quote in price-examples.json: a 2020, 45€, with no engine
+  // on record, like every sensors quote. A sensor goes on the bumper whatever the engine.
+  test('Parking sensors are priced without any engine details', async ({ request }) => {
+    const POLO = { category: 'aisthitires', brand: 'Volkswagen', model: 'Polo', modelYear: '2020', engineCC: '1600', fuelType: 'diesel' }
+    for (const car of [POLO, { ...POLO, modelYear: '2021', engineCC: '1000', fuelType: 'petrol', isTurbo: true }]) {
+      const data = await (await request.post('/api/price-estimation/', { data: car })).json()
+      expect(data.estimation?.estimatedCost, JSON.stringify(car)).toBe(45)
+    }
+    // Still the same car: another generation gets nothing.
+    expect((await (await request.post('/api/price-estimation/', { data: { ...POLO, modelYear: '2012' } })).json()).estimation).toBeNull()
+  })
+
   test('The request stores the server\'s estimate, not the one the browser sends', async ({ playwright, request }) => {
     const { api } = await freshClient(playwright, 'estimate')
     const expected = (await (await request.post('/api/price-estimation/', { data: PEUGEOT_206 })).json()).estimation
@@ -158,4 +171,43 @@ test('An unreadable or empty body is a 400, not a 500', async ({ request }) => {
     })
     expect(resp.status(), JSON.stringify(data)).toBe(400)
   }
+})
+
+test.describe('What step 2 shows, and what is recorded of it', () => {
+  test('no card without a price; the lookup and leaving the step are on record', async ({ page }) => {
+    const since = new Date().toISOString()
+    // A car never quoted, so the lookup has nothing to say.
+    await seedDraft(page, {
+      owner: 'guest',
+      category: 'symplektis',
+      brand: 'Ferrari',
+      model: 'F40',
+      modelYear: '1990',
+      engineCC: '2900',
+      fuelType: 'petrol',
+    }, '/car-details/')
+    await expect(page.getByPlaceholder('2020')).toHaveValue('1990')
+    const looked = page.waitForResponse((r) => r.url().includes('/api/price-estimation/'))
+    await page.getByRole('button', { name: 'ΣΥΝΕΧΕΙΑ' }).click()
+    await page.waitForURL('**/car-specifications/**')
+    await expect(page.getByRole('heading', { name: 'Τεχνικά Στοιχεία' })).toBeVisible()
+    expect((await (await looked).json()).estimation).toBeNull()
+
+    // Nothing at all where a price would be: not «no estimate», not a spinner.
+    await expect(page.getByText(/Εκτιμωμενο Κοστος|Χωρις Εκτιμηση|επαρκή στοιχεία|Υπολογισμός/i)).toHaveCount(0)
+
+    // What the lookup said, with the car as typed.
+    await expect.poll(async () => (await eventsSince('price_estimated', since))
+      .some((e) => (e.metadata as Record<string, unknown>).brand === 'Ferrari')).toBe(true)
+    const [lookup] = (await eventsSince('price_estimated', since)).filter((e) => (e.metadata as Record<string, unknown>).brand === 'Ferrari')
+    expect(lookup.metadata).toMatchObject({ category: 'symplektis', model: 'F40', year: 1990, cc: 2900, fuel: 'petrol', found: false })
+    expect(lookup.visitId).toBeTruthy()
+
+    // Back to step 1: how long they stayed on step 2, and where they went.
+    await page.goBack()
+    await page.waitForURL('**/car-details/**')
+    await expect.poll(async () => (await eventsSince('form_step_left', since)).map((e) => e.metadata)).toContainEqual(
+      expect.objectContaining({ step: 'car_specs', category: 'symplektis', how: 'navigated', to: '/car-details/' })
+    )
+  })
 })

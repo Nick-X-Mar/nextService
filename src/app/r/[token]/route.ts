@@ -36,16 +36,24 @@ export async function GET(
   const home = () => to(auth ? '/app/open/' : '/login/')
 
   let response: NextResponse
+  let link: SmsLink | null = null
+  let outcome: LinkOutcome = 'failed'
   try {
-    const link = await readSmsLink(token)
+    link = await readSmsLink(token)
     if (!link) {
       const address = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-      response = mayMiss(address) ? home() : new NextResponse(null, { status: 429 })
+      // Past the limit it is someone guessing codes: nothing worth a row.
+      if (!mayMiss(address)) return new NextResponse(null, { status: 429 })
+      response = home()
+      outcome = 'unknown'
     } else if (auth) {
-      response = auth.userType === link.userType && auth.userId === link.userId ? to(link.path) : home()
+      const theirs = auth.userType === link.userType && auth.userId === link.userId
+      response = theirs ? to(fromSms(link.path)) : home()
+      outcome = theirs ? 'signed_in_already' : 'other_account'
     } else if (link.signsInUntil && link.signsInUntil > new Date().toISOString() && await stillTheirs(link)) {
-      response = to(link.path)
+      response = to(fromSms(link.path))
       setAuthCookie(response, await signToken({ userId: link.userId, userType: 'client' }))
+      outcome = 'signed_in'
       await logEvent({
         eventName: EventName.ClientLogin,
         actorType: 'client',
@@ -56,13 +64,48 @@ export async function GET(
       })
     } else {
       response = to(`/login/?next=${encodeURIComponent(`/r/${token}/`)}`)
+      outcome = 'login'
     }
   } catch (err) {
     console.error('[r] could not open an SMS link:', err)
     response = home()
   }
+  await logOpened(request, link, outcome)
   await flushLogs()
   return response
+}
+
+/**
+ * What became of the tap: `signed_in` (the link signed its client in), `signed_in_already`,
+ * `login` (a garage's link, or a client's after its week), `other_account` (someone else
+ * is signed in on that phone), `unknown` (no such code), `failed`.
+ */
+type LinkOutcome = 'signed_in' | 'signed_in_already' | 'login' | 'other_account' | 'unknown' | 'failed'
+
+/**
+ * Messaging apps fetch a link to draw its preview, and the fetch opens it like a tap.
+ * The ones that say who they are; Android's own Messages app does not, which shows as
+ * an open a second after delivery with no page visit (`from=sms`) after it.
+ */
+const PREVIEW_AGENT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|viber|slack|discord|skype|okhttp|curl|wget|python|go-http|java\//i
+
+function logOpened(request: NextRequest, link: SmsLink | null, outcome: LinkOutcome): Promise<void> {
+  const userAgent = request.headers.get('user-agent') || ''
+  return logEvent({
+    eventName: EventName.SmsLinkOpened,
+    actorType: link?.userType ?? 'client',
+    actorId: link?.userId,
+    clientId: link?.userType === 'client' ? link.userId : undefined,
+    garageId: link?.userType === 'garage' ? link.userId : undefined,
+    requestId: link?.requestId,
+    source: 'sms-link',
+    metadata: { outcome, preview: !userAgent || PREVIEW_AGENT.test(userAgent) },
+  })
+}
+
+/** The page the link leads to says the visit came from an SMS (`visit_started.from`). */
+function fromSms(path: string): string {
+  return `${path}${path.includes('?') ? '&' : '?'}from=sms`
 }
 
 /** The account is open and the request is still its own (a guest's moves when their account is merged). */

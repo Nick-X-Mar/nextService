@@ -843,18 +843,12 @@ All brands also have an "Άλλο" (Other) option for custom text entry. Same fo
 
 ## 12. Price Estimation Logic
 
-Automatic price estimation shown during service request creation.
+Shown on step 2 of the request form, as «Εκτιμώμενο κόστος από X€ + ΦΠΑ» with the cars it is based on. It is a lookup over past quotes, not a formula (`src/lib/price-lookup.ts`): the spreadsheets' quotes (`src/data/price-examples.json`) and every offer sent on the platform, all net of VAT.
 
-**Base prices by category:** service €120, fanopeia €80, oils €60, disk €150.
-
-**Adjustments:**
-- Year ≥ 2020: +€30 | Year ≥ 2015: +€15 | Year < 2010: −€20
-- CC ≥ 2000: +€25 | CC ≥ 1500: +€10 | CC < 1000: −€15
-- Diesel: +€20
-- Automatic: +€25
-- 4x4: +€30
-
-**Final range:** €80–€350. Popular brands (Toyota, VW, BMW, Mercedes, Audi, Ford) show "high confidence" with 15–40 similar cars. Others show "medium confidence" with 5–20 similar cars.
+- It answers only for the same car: same category, brand and model, model year ±1, and the same fuel, engine cc ±150 and turbo/4x4. The engine is not compared for bodywork and parking sensors, where it has nothing to do with the job.
+- The figure is the lowest of the matching quotes.
+- With no match there is no estimate, and step 2 shows no price card at all (not a «no estimate» message, and no spinner while it looks).
+- Each lookup is recorded (`price_estimated`) with the car and the answer, so the admin can see what each visitor was shown (`/admin/activity`).
 
 ---
 

@@ -19,6 +19,7 @@ import { useNavigation } from '@/hooks/useNavigation'
 import { useConfirm } from '@/hooks/useConfirm'
 import { track } from '@/lib/track'
 import { useFieldTracking } from '@/hooks/useFieldTracking'
+import { useStepExitTracking } from '@/hooks/useStepExitTracking'
 import { OTHER_CATEGORY } from '@/utils/categoryLabels'
 
 // Greek to Latin phonetic transliteration for search matching
@@ -408,6 +409,9 @@ export default function CarBrandModelSelector({ category }: { category: string }
     isYearValid(modelYear) &&
     (isBodywork || (isCCValid(engineCC) && fuelType !== ''))
 
+  // Leaving this step for anywhere but step 2: how long they stayed, and where they went.
+  const stepFinished = useStepExitTracking('car_details', category)
+
   // Where in this step people stop: each field, the first time it holds a value.
   useFieldTracking('car_details', category, {
     description: description.trim() !== '',
@@ -436,6 +440,7 @@ export default function CarBrandModelSelector({ category }: { category: string }
       isTurbo
     })
     track('car_details_completed', { brand: currentBrand, model: currentModel, isBrandOther, isModelOther, category })
+    stepFinished()
 
     // Every category continues to step 2. Bodywork used to submit from here, with no
     // email or password for a guest — the API stored the request, then refused it.

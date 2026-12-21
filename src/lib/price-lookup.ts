@@ -71,9 +71,11 @@ const CC_TOLERANCE = 150
 /**
  * Categories where the engine has nothing to do with the job, so the strict engine gate
  * would only reject good matches. The vehicle form does not even ask for cc, fuel, turbo
- * or drivetrain on these — see `isBodywork` in CarBrandModelSelector.
+ * or drivetrain on bodywork — see `isBodywork` in CarBrandModelSelector. Parking sensors
+ * are fitted to the bumper whatever the engine, and none of their past quotes records
+ * one: with the gate, no sensors job could ever be priced.
  */
-const ENGINE_IRRELEVANT = new Set(['oliki-vafi', 'meriki-vafi', 'fanopeia'])
+const ENGINE_IRRELEVANT = new Set(['oliki-vafi', 'meriki-vafi', 'fanopeia', 'aisthitires'])
 
 /** Same normalisation the build script applies, so the keys line up. */
 function normalize(s: string): string {

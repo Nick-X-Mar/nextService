@@ -91,6 +91,8 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const url = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin)
   if (url.origin !== self.location.origin) return
+  // The page it opens says a notification brought it (`visit_started.from`).
+  url.searchParams.set('from', 'push')
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })

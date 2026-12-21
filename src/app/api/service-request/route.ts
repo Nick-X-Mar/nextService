@@ -12,6 +12,8 @@ import { getAuth } from '@/utils/requireAuth'
 import { signToken, setAuthCookie } from '@/utils/auth'
 import { createRateLimiter } from '@/utils/rateLimit'
 import { withMetrics } from '@/utils/withMetrics'
+import { withFailureEvent } from '@/utils/failureEvents'
+import { visitorKey } from '@/utils/visitorKey'
 import { broadcastNewRequest } from '@/utils/requestBroadcast'
 import { pushNewRequestToGarages } from '@/utils/pushService'
 import { getCategoryText, OTHER_CATEGORY } from '@/utils/categoryLabels'
@@ -21,7 +23,6 @@ import { GUEST_PLACEHOLDER_NAME } from '@/types/clients'
 import { randomUUID } from 'crypto'
 import { TERMS_VERSION } from '@/lib/legal'
 import { TABLES } from '@/lib/tables'
-import { visitorKey } from '@/utils/visitorKey'
 import { withPlusVat } from '@/utils/vat'
 
 // Same budget as /api/auth/register: this route registers guests inline, so
@@ -598,7 +599,21 @@ async function _POST(request: NextRequest) {
   }
 }
 
-export const POST = withMetrics(_POST)
+// A refused submit is filed under the visitor's daily key next to the form's steps,
+// with what the form was told. Only the job and the car: the body also carries the
+// person's email, mobile and the car's numbers.
+export const POST = withMetrics(withFailureEvent(EventName.ServiceRequestFailed, _POST, (request, _context, body) => {
+  const auth = getAuth(request)
+  const clientId = auth?.userType === 'client' ? auth.userId : undefined
+  const short = (value: unknown) => (typeof value === 'string' ? value.slice(0, 40) : undefined)
+  return {
+    actorType: 'client',
+    actorId: clientId,
+    clientId,
+    visitId: visitorKey(request),
+    metadata: { category: short(body?.category), brand: short(body?.brand), model: short(body?.model) },
+  }
+}))
 
 /** A signed-in client's email and name, for the confirmation and admin mails. Never throws. */
 async function clientRow(clientId: string): Promise<Record<string, unknown> | undefined> {
