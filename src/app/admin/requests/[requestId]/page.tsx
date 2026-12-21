@@ -3,22 +3,15 @@
 import { useEffect, useState, useCallback } from 'react'
 import Image from 'next/image'
 import { useParams, useRouter } from 'next/navigation'
-import { DayPicker } from 'react-day-picker'
-import { DAY_PICKER_LABELS } from '@/lib/day-picker'
 import { getCategoryText } from '@/utils/categoryLabels'
 import { REQUEST_STATUS_LABELS, ServiceRequestStatus } from '@/types/statuses'
-import { addDays, addMonths, isWeekend, format } from 'date-fns'
-import { el } from 'date-fns/locale'
-import 'react-day-picker/dist/style.css'
 import RequestTimeline from './components/RequestTimeline'
+import OfferFormModal, { type EditableOffer, type GarageOption, type OfferFormValues } from './components/OfferFormModal'
 import { WaitingOnChip, waitingFor } from '../../components/WaitingOnBadge'
 import type { RequestWaiting } from '@/types/adminRequests'
 import Spinner from '@/components/Spinner'
 import PhotoViewer, { type ViewerPhoto } from '@/components/PhotoViewer'
-import Checkbox from '@/components/Checkbox'
-import ArrivalHours from '@/components/ArrivalHours'
-import RepairDurationField, { EMPTY_DURATION, durationOf } from '@/components/RepairDurationField'
-import { arrivalHour, arrivalHourOptions, dayStart, fillMissingSlots, sanitizeSlots, type AvailabilitySlots } from '@/utils/availabilitySlots'
+import { arrivalHour, type AvailabilitySlots } from '@/utils/availabilitySlots'
 import { repairDurationLabel, type RepairDuration } from '@/utils/repairDuration'
 import { isCommissionable } from '@/lib/commission-basis'
 import { completionReasonLabel, type ClientConfirmation, type CompletionReason } from '@/types/reviews'
@@ -108,14 +101,6 @@ interface RequestDetail {
   }>
 }
 
-interface GarageOption {
-  id: string
-  name: string
-  benefits: string[]
-  workdayStartTime: string
-  workdayEndTime: string
-}
-
 const statusStyles: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700',
   appointment: 'bg-blue-100 text-blue-700',
@@ -138,16 +123,11 @@ export default function RequestDetailPage() {
   const [data, setData] = useState<RequestDetail | null>(null)
   const [loading, setLoading] = useState(true)
 
-  // Assign modal state
+  // The offer form: a new offer for a garage, or a garage's offer changed on its behalf
   const [showAssign, setShowAssign] = useState(false)
+  const [editingOffer, setEditingOffer] = useState<EditableOffer | null>(null)
   const [garages, setGarages] = useState<GarageOption[]>([])
   const [garagesLoading, setGaragesLoading] = useState(false)
-  const [assignForm, setAssignForm] = useState({ garageId: '', price: '' })
-  const [selectedDates, setSelectedDates] = useState<Date[]>([])
-  const [assignHours, setAssignHours] = useState<AvailabilitySlots>({})
-  const [assignBenefits, setAssignBenefits] = useState<string[]>([])
-  const [assignDuration, setAssignDuration] = useState(EMPTY_DURATION)
-  const [assigning, setAssigning] = useState(false)
 
   // Cancel state
   const [cancelling, setCancelling] = useState(false)
@@ -182,78 +162,76 @@ export default function RequestDetailPage() {
     setCancelling(false)
   }
 
-  async function openAssignModal() {
+  async function loadGarages() {
+    if (garages.length > 0) return
+    setGaragesLoading(true)
+    try {
+      const res = await fetch('/api/admin/users/garages/?limit=100&status=active')
+      if (res.ok) {
+        const data = await res.json()
+        setGarages(data.items || [])
+      }
+    } catch { /* empty */ }
+    setGaragesLoading(false)
+  }
+
+  function openAssignModal() {
     setShowAssign(true)
-    if (garages.length === 0) {
-      setGaragesLoading(true)
-      try {
-        const res = await fetch('/api/admin/users/garages/?limit=100&status=active')
-        if (res.ok) {
-          const data = await res.json()
-          setGarages(data.items || [])
-        }
-      } catch { /* empty */ }
-      setGaragesLoading(false)
-    }
+    void loadGarages()
   }
 
-  const assignGarage = garages.find((g) => g.id === assignForm.garageId)
-  const assignDates = selectedDates.map((d) => format(d, 'yyyy-MM-dd')).sort()
-  // As on the garage's own form: a day starts with the hour the others have,
-  // else with the one the shop opens at.
-  const givenHours = sanitizeSlots(assignHours, assignDates)
-  const distinctHours = [...new Set(Object.values(givenHours).flat())]
-  const assignSlots = fillMissingSlots(
-    givenHours,
-    assignDates,
-    distinctHours.length === 1 ? distinctHours[0] : dayStart(assignGarage?.workdayStartTime)
-  )
-
-  /** Another garage has other benefits and other hours. */
-  function pickGarage(garageId: string) {
-    setAssignForm((f) => ({ ...f, garageId }))
-    setAssignBenefits(garages.find((g) => g.id === garageId)?.benefits ?? [])
-    setAssignHours({})
+  function openEditModal(offer: EditableOffer) {
+    setEditingOffer(offer)
+    void loadGarages()
   }
 
-  async function handleAssign() {
-    if (!assignForm.garageId || !assignForm.price) {
-      toast.warning('Επιλέξτε συνεργείο και τιμή')
-      return
-    }
-    const repairDuration = durationOf(assignDuration)
-    if (assignDuration.amount && !repairDuration) {
-      toast.warning('Η διάρκεια επισκευής είναι έως 48 ώρες ή 90 ημέρες')
-      return
-    }
-    setAssigning(true)
+  async function handleAssign(values: OfferFormValues): Promise<boolean> {
     try {
       const res = await fetch(`/api/admin/requests/${requestId}/assign/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          garageId: assignForm.garageId,
-          price: parseFloat(assignForm.price),
-          availabilityDates: assignDates,
-          availabilitySlots: assignSlots,
-          benefits: assignBenefits,
-          repairDuration
+          garageId: values.garageId,
+          price: values.price,
+          availabilityDates: values.availabilityDates,
+          availabilitySlots: values.availabilitySlots,
+          benefits: values.benefits,
+          repairDuration: values.repairDuration
         })
       })
       if (res.ok) {
-        setShowAssign(false)
-        setAssignForm({ garageId: '', price: '' })
-        setSelectedDates([])
-        setAssignHours({})
-        setAssignBenefits([])
-        setAssignDuration(EMPTY_DURATION)
         await fetchDetail()
-      } else {
-        const err = await res.json()
-        toast.error(err.error || 'Αποτυχία ανάθεσης')
+        return true
       }
+      const err = await res.json()
+      toast.error(err.error || 'Αποτυχία ανάθεσης')
     } catch { toast.error('Αποτυχία ανάθεσης') }
-    setAssigning(false)
+    return false
+  }
+
+  async function handleEdit(offerId: string, values: OfferFormValues): Promise<boolean> {
+    try {
+      const res = await fetch(`/api/admin/requests/${requestId}/offers/${offerId}/`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          offerAmount: values.price,
+          availabilityDates: values.availabilityDates,
+          availabilitySlots: values.availabilitySlots,
+          benefits: values.benefits,
+          repairDuration: values.repairDuration,
+          notes: values.notes
+        })
+      })
+      if (res.ok) {
+        await fetchDetail()
+        toast.success('Η προσφορά άλλαξε')
+        return true
+      }
+      const err = await res.json()
+      toast.error(err.error || 'Αποτυχία αποθήκευσης')
+    } catch { toast.error('Αποτυχία αποθήκευσης') }
+    return false
   }
 
   if (loading) {
@@ -699,6 +677,17 @@ export default function RequestDetailPage() {
                 <p className="text-xs text-on-surface/60 mt-1">
                   {new Date(offer.createdAt).toLocaleString('el-GR')}
                 </p>
+                {/* A garage that calls with new days or another price: the admin types them in for it. */}
+                {offer.status === 'pending' && data.status === 'pending' && (
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(offer)}
+                    className="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-outline-variant/30 text-xs font-medium text-on-surface hover:bg-surface-container transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">edit</span>
+                    Επεξεργασία
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -780,134 +769,23 @@ export default function RequestDetailPage() {
       {/* Timeline */}
       <RequestTimeline requestId={requestId} />
 
-      {/* Assign Modal */}
       {showAssign && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowAssign(false)}>
-          <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/20 w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold font-headline text-on-surface mb-4">Ανάθεση σε Συνεργείο</h2>
-
-            <div className="space-y-4">
-              {/* Garage select */}
-              <div>
-                <label className="text-xs text-on-surface/60 block mb-1">Συνεργείο</label>
-                {garagesLoading ? (
-                  <div className="h-10 bg-surface-container rounded-lg animate-pulse" />
-                ) : (
-                  <select
-                    value={assignForm.garageId}
-                    onChange={(e) => pickGarage(e.target.value)}
-                    aria-label="Συνεργείο"
-                    className="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant/30 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
-                  >
-                    <option value="">Επιλέξτε συνεργείο...</option>
-                    {garages.map((g) => (
-                      <option key={g.id} value={g.id}>{g.name}</option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              {/* Price */}
-              <div>
-                <label className="text-xs text-on-surface/60 block mb-1">Τιμή (€)</label>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  value={assignForm.price}
-                  onChange={(e) => setAssignForm((f) => ({ ...f, price: e.target.value }))}
-                  placeholder="π.χ. 150"
-                  className="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant/30 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-              </div>
-
-              {/* Benefits */}
-              {assignGarage && (
-                <div>
-                  <p className="text-xs text-on-surface/60 mb-2">Παροχές που θα δει ο πελάτης</p>
-                  {assignGarage.benefits.length > 0 ? (
-                    <div className="space-y-2">
-                      {assignGarage.benefits.map((benefit) => (
-                        <Checkbox
-                          key={benefit}
-                          label={benefit}
-                          checked={assignBenefits.includes(benefit)}
-                          onChange={(checked) =>
-                            setAssignBenefits((prev) => (checked ? [...prev, benefit] : prev.filter((b) => b !== benefit)))
-                          }
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-on-surface/70">Το συνεργείο δεν έχει δηλώσει παροχές.</p>
-                  )}
-                </div>
-              )}
-
-              {/* Repair duration */}
-              <div>
-                <label htmlFor="assign-duration" className="text-xs text-on-surface/60 block mb-1">Διάρκεια επισκευής, περίπου (προαιρετικό)</label>
-                <RepairDurationField id="assign-duration" value={assignDuration} onChange={setAssignDuration} />
-              </div>
-
-              {/* Availability dates */}
-              <div>
-                <label className="text-xs text-on-surface/60 block mb-1">Διαθέσιμες ημ/νίες (έως 2 μήνες, Σαββατοκύριακα με απαλό χρώμα)</label>
-                <div className="flex justify-center mt-2">
-                  <DayPicker
-                    mode="multiple"
-                    selected={selectedDates}
-                    onSelect={(dates) => setSelectedDates(dates || [])}
-                    locale={el}
-                    disabled={[
-                      { before: addDays(new Date(), 1) },
-                      { after: addMonths(new Date(), 2) }
-                    ]}
-                    modifiers={{ weekend: isWeekend }}
-                    fromDate={addDays(new Date(), 1)}
-                    toDate={addMonths(new Date(), 2)}
-                    className="border border-outline-variant/20 rounded-xl p-3 bg-surface-container-lowest"
-                    modifiersClassNames={{
-                      selected: '!bg-primary !text-on-primary hover:!bg-primary/90 !rounded-lg',
-                      today: '!font-bold !text-primary',
-                      weekend: 'bg-primary-fixed/40 rounded-lg'
-                    }}
-                    styles={{ caption_label: { fontWeight: 700 } }}
-                    labels={DAY_PICKER_LABELS}
-                  />
-                </div>
-                {assignDates.length > 0 && (
-                  <div className="mt-4">
-                    <p className="text-xs text-on-surface/60 mb-2">Από τι ώρα φέρνει ο πελάτης το αυτοκίνητο</p>
-                    <ArrivalHours
-                      dates={assignDates}
-                      options={arrivalHourOptions(assignGarage?.workdayStartTime, assignGarage?.workdayEndTime)}
-                      value={assignSlots}
-                      onChange={setAssignHours}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                onClick={() => setShowAssign(false)}
-                className="px-4 py-2 text-sm text-on-surface/70 hover:text-on-surface transition-colors"
-              >
-                Ακύρωση
-              </button>
-              <button
-                onClick={handleAssign}
-                disabled={assigning || !assignForm.garageId || !assignForm.price}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-              >
-                {assigning && <Spinner size="sm" />}
-                {assigning ? 'Ανάθεση...' : 'Ανάθεση & Ειδοποίηση'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <OfferFormModal
+          garages={garages}
+          garagesLoading={garagesLoading}
+          onClose={() => setShowAssign(false)}
+          onSubmit={handleAssign}
+        />
+      )}
+      {editingOffer && (
+        <OfferFormModal
+          key={editingOffer.id}
+          offer={editingOffer}
+          garages={garages}
+          garagesLoading={garagesLoading}
+          onClose={() => setEditingOffer(null)}
+          onSubmit={(values) => handleEdit(editingOffer.id, values)}
+        />
       )}
       {viewing && (
         <PhotoViewer photos={viewing.photos} startIndex={viewing.index} onClose={() => setViewing(null)} />

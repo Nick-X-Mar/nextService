@@ -827,6 +827,55 @@ test.describe('Admin assign', () => {
   })
 })
 
+test.describe('Admin edit', () => {
+  test('changes a garage\'s pending offer for it: new days and hours, price, duration — and nothing once it is booked', async ({ request }) => {
+    const c = await client(request)
+    const admin = await adminCookie(request)
+    const shop = await newGarage(request, { prefix: 'lifecycle-edit' })
+    const requestId = await createRequest(request, c, 'E2E lifecycle: admin edit')
+    const offerId = await createOffer(request, shop.token, requestId, 120, [athensDatePlus(30)])
+    // As it happened in production: every day the garage gave has gone.
+    const gone = athensDatePlus(-3)
+    await putOffer({ ...(await getOffer(offerId)), availabilityDates: [gone], availabilitySlots: { [gone]: ['09:00'] } })
+
+    const edit = (data: Record<string, unknown>, onRequest = requestId, cookie = admin) =>
+      request.put(`/api/admin/requests/${onRequest}/offers/${offerId}/`, { headers: { Cookie: cookie }, data })
+    const first = athensDatePlus(7)
+    const second = athensDatePlus(8)
+
+    // Only on its own request, only days to come, and only for the admin.
+    expect((await edit({ offerAmount: 120, availabilityDates: [first] }, 'sr-not-its-request')).status()).toBe(404)
+    expect((await edit({ offerAmount: 120, availabilityDates: [gone] })).status()).toBe(400)
+    expect([401, 403]).toContain((await edit({ offerAmount: 120, availabilityDates: [first] }, requestId, `auth-token=${c.token}`)).status())
+
+    const saved = await edit({
+      offerAmount: 110,
+      availabilityDates: [first, second],
+      availabilitySlots: { [first]: ['09:00'], [second]: ['10:30'] },
+      repairDuration: { amount: 1, unit: 'days' },
+    })
+    expect(saved.status(), await saved.text()).toBe(200)
+    expect(await getOffer(offerId)).toMatchObject({
+      status: 'pending',
+      garageId: shop.id,
+      offerAmount: 110,
+      availabilityDates: [first, second],
+      availabilitySlots: { [first]: ['09:00'], [second]: ['10:30'] },
+      repairDuration: { amount: 1, unit: 'days' },
+    })
+
+    // The client books a new day, at the hour the admin gave for it.
+    const booked = await acceptOffer(request, c, requestId, { offerId, appointmentDate: second, expectedAmount: 110 })
+    expect(booked.status(), await booked.text()).toBe(200)
+    expect(await getServiceRequest(requestId)).toMatchObject({ appointmentDate: second, appointmentTime: '10:30', appointmentPrice: 110 })
+
+    const late = await edit({ offerAmount: 90 })
+    expect(late.status()).toBe(409)
+    expect((await late.json()).code).toBe('OFFER_LOCKED')
+    expect((await getOffer(offerId))?.offerAmount).toBe(110)
+  })
+})
+
 test.describe('Admin cancel', () => {
   test('refuses a completed job', async ({ request }) => {
     const c = await client(request)

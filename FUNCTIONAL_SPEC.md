@@ -554,6 +554,8 @@ Save/Cancel buttons appear only when changes are detected.
 - "Ενημέρωση Προσφοράς" (Update Offer) — for existing offers (disabled if no changes)
 - Cancel → return to dashboard
 
+**On the garage's behalf:** a garage that gives new days or another price by phone has the admin type them in. On `/admin/requests/{requestId}`, each pending offer on a pending request has «Επεξεργασία», which opens the same form as «Ανάθεση σε Συνεργείο» filled with the offer: price, benefits, duration, the garage's note, and the days with their hours. Days that have passed drop out. The write and its rules are the garage's own edit (only while the offer is pending and the request takes offers); the event log records it as the admin's.
+
 ---
 
 ## 7. Chat System

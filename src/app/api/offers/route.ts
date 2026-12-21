@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { GetCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb'
+import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb'
 import { dynamoDB } from '@/utils/dynamoService'
 import { collectAll } from '@/utils/pagination'
 import { OfferStatus, ServiceRequestStatus } from '@/types/statuses'
@@ -20,35 +20,19 @@ import {
   MAX_OFFER_NOTES,
   REQUEST_NOT_OPEN,
   WRITE_CONFLICT,
-  failedTransactItem,
-  isRequestOpen,
-  isTransactionCancelled,
   offerIdFor,
   parseBenefits,
+  parseNotes,
   parseOfferAmount,
   putNewOffer,
-  requestStillOpen,
+  updatePendingOffer,
 } from './offerWrites'
 import { TABLES } from '@/lib/tables'
-import { invalidatePlatformExamples } from '@/app/api/price-estimation/platformExamples'
 
 const checkOfferRate = createRateLimiter('offer-create', 10, 3600000)
 
-const OFFER_LOCKED = {
-  success: false,
-  code: 'OFFER_LOCKED',
-  error: 'Η προσφορά δεν μπορεί πλέον να αλλάξει — ο πελάτης έχει ήδη απαντήσει ή το αίτημα έκλεισε.',
-}
-
 function badRequest(error: string) {
   return NextResponse.json({ success: false, error }, { status: 400 })
-}
-
-function parseNotes(raw: unknown): string | null {
-  if (raw === undefined || raw === null) return ''
-  if (typeof raw !== 'string') return null
-  const text = raw.trim()
-  return text.length <= MAX_OFFER_NOTES ? text : null
 }
 
 async function _POST(request: NextRequest) {
@@ -298,131 +282,24 @@ async function _PUT(request: NextRequest) {
 
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object') return badRequest('Μη έγκυρο αίτημα')
-
-    // `status` is deliberately not read: only the client's acceptance (or a
-    // competitor's) moves an offer out of pending. Taking it from here is what
-    // let an edit flip an accepted offer back to pending and drop the
-    // appointment off the garage's dashboard.
     const { offerId } = body
     if (typeof offerId !== 'string' || !offerId) return badRequest('Λείπει η προσφορά')
 
-    const offerAmount = parseOfferAmount(body.offerAmount)
-    if (offerAmount === null) {
-      return badRequest(`Το ποσό της προσφοράς πρέπει να είναι θετικό και έως ${MAX_OFFER_AMOUNT.toLocaleString('el-GR')} €`)
-    }
-
-    const existingRes = await dynamoDB.send(new GetCommand({ TableName: TABLES.Offers, Key: { id: offerId } }))
-    const existing = existingRes.Item
-    if (!existing) {
-      return NextResponse.json({ success: false, error: 'Η προσφορά δεν βρέθηκε' }, { status: 404 })
-    }
-    if (existing.garageId !== garageId) {
-      return NextResponse.json({ success: false, error: 'Δεν έχεις πρόσβαση σε αυτόν τον πόρο' }, { status: 403 })
-    }
-    if (existing.status !== OfferStatus.PENDING) {
-      return NextResponse.json(OFFER_LOCKED, { status: 409 })
-    }
-
-    // Anything the caller leaves out keeps its stored value. Defaulting an
-    // omitted field to empty is how a price-only edit used to wipe the hours.
-    let availabilityDates = (existing.availabilityDates as string[] | undefined) ?? []
-    if (body.availabilityDates !== undefined) {
-      const parsed = parseAvailabilityDates(body.availabilityDates, MAX_AVAILABILITY_DATES)
-      if ('error' in parsed) return badRequest(parsed.error)
-      availabilityDates = parsed.dates
-    }
-    const availabilitySlots = sanitizeSlots(
-      body.availabilitySlots !== undefined ? body.availabilitySlots : existing.availabilitySlots,
-      availabilityDates
-    )
-    let benefits = (existing.benefits as string[] | undefined) ?? []
-    if (body.benefits !== undefined) {
-      const parsed = parseBenefits(body.benefits)
-      if (parsed === null) return badRequest('Μη έγκυρες παροχές')
-      benefits = parsed
-    }
-    let notes = typeof existing.notes === 'string' ? existing.notes : ''
-    if (body.notes !== undefined) {
-      const parsed = parseNotes(body.notes)
-      if (parsed === null) return badRequest(`Η σημείωση μπορεί να έχει έως ${MAX_OFFER_NOTES} χαρακτήρες`)
-      notes = parsed
-    }
-    let repairDuration = parseRepairDuration(existing.repairDuration) ?? null
-    if (body.repairDuration !== undefined) {
-      const parsed = parseRepairDuration(body.repairDuration)
-      if (parsed === undefined) return badRequest('Μη έγκυρη διάρκεια επισκευής')
-      repairDuration = parsed
-    }
-
-    const serviceRequestId = existing.serviceRequestId as string
-    const updatedAt = new Date().toISOString()
-
-    try {
-      await dynamoDB.send(new TransactWriteCommand({
-        TransactItems: [
-          {
-            Update: {
-              TableName: TABLES.Offers,
-              Key: { id: offerId },
-              UpdateExpression: 'SET offerAmount = :offerAmount, benefits = :benefits, notes = :notes, repairDuration = :repairDuration, availabilityDates = :availabilityDates, availabilitySlots = :availabilitySlots, updatedAt = :updatedAt',
-              // The read above is a fast path; this is what holds when the
-              // client accepts in the same instant.
-              ConditionExpression: '#status = :pending AND garageId = :garageId',
-              ExpressionAttributeNames: { '#status': 'status' },
-              ExpressionAttributeValues: {
-                ':offerAmount': offerAmount,
-                ':benefits': benefits,
-                ':notes': notes,
-                ':repairDuration': repairDuration,
-                ':availabilityDates': availabilityDates,
-                ':availabilitySlots': availabilitySlots,
-                ':updatedAt': updatedAt,
-                ':pending': OfferStatus.PENDING,
-                ':garageId': garageId,
-              },
-            },
-          },
-          requestStillOpen(serviceRequestId),
-        ],
-      }))
-    } catch (error) {
-      if (!isTransactionCancelled(error)) throw error
-      const failed = failedTransactItem(error)
-      if (failed === 0) return NextResponse.json(OFFER_LOCKED, { status: 409 })
-      if (failed === 1) return NextResponse.json(REQUEST_NOT_OPEN, { status: 409 })
-
-      const [stored, open] = await Promise.all([
-        dynamoDB.send(new GetCommand({ TableName: TABLES.Offers, Key: { id: offerId }, ConsistentRead: true })),
-        isRequestOpen(serviceRequestId),
-      ])
-      if (stored.Item?.status !== OfferStatus.PENDING || stored.Item?.garageId !== garageId) {
-        return NextResponse.json(OFFER_LOCKED, { status: 409 })
-      }
-      if (!open) return NextResponse.json(REQUEST_NOT_OPEN, { status: 409 })
-      return NextResponse.json(WRITE_CONFLICT, { status: 409 })
-    }
-
-    // A changed price or new dates are news to the client; the garage's own
-    // counts read the same row. The new price is also a past job for the estimate.
-    invalidateUnread('garage', garageId)
-    invalidatePlatformExamples()
-    await invalidateRequestOwner(serviceRequestId)
+    const result = await updatePendingOffer(offerId, body, garageId)
+    if (!result.ok) return NextResponse.json(result.body, { status: result.status })
 
     await logEvent({
       eventName: EventName.OfferUpdated,
       actorType: 'garage',
       actorId: garageId,
       garageId,
-      requestId: serviceRequestId,
+      requestId: result.serviceRequestId,
       offerId,
       source: 'api/offers',
-      metadata: { offerAmount, status: OfferStatus.PENDING }
+      metadata: { offerAmount: result.offerAmount, status: OfferStatus.PENDING }
     })
 
-    return NextResponse.json({
-      success: true,
-      offer: { ...existing, offerAmount, benefits, notes, repairDuration, availabilityDates, availabilitySlots, updatedAt }
-    })
+    return NextResponse.json({ success: true, offer: result.offer })
 
   } catch (error) {
     console.error('Error updating offer:', error)
@@ -431,21 +308,6 @@ async function _PUT(request: NextRequest) {
       success: false,
       error: 'Δεν ήταν δυνατή η ενημέρωση της προσφοράς'
     }, { status: 500 })
-  }
-}
-
-/** Drops the cached alert summary of the client who owns a request. */
-async function invalidateRequestOwner(serviceRequestId: string): Promise<void> {
-  try {
-    const res = await dynamoDB.send(new GetCommand({
-      TableName: TABLES.ServiceRequests,
-      Key: { id: serviceRequestId },
-      ProjectionExpression: 'clientId',
-    }))
-    if (typeof res.Item?.clientId === 'string') invalidateUnread('client', res.Item.clientId)
-  } catch (err) {
-    // Only a badge that lags by the cache TTL — never worth failing the edit.
-    console.error('[offers] could not resolve the client to invalidate:', err)
   }
 }
 

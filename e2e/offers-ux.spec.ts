@@ -17,6 +17,7 @@ import {
 import { loginAsClient } from './helpers'
 import { PASSWORD } from './E-helpers'
 import { BASE_URL } from './base-url'
+import { getOffer, putOffer } from './dynamo-helpers'
 
 /**
  * What a client compares offers by, and what a garage learns back: the note on
@@ -435,4 +436,53 @@ test('The admin files an offer with the garage\'s benefits, an hour a day and th
   expect(filed.repairDuration).toEqual({ amount: 3, unit: 'days' })
   expect(filed.availabilitySlots).toEqual({ [dates[0]]: ['08:30'], [dates[1]]: ['11:00'] })
   await expect(page.getByText('Διάρκεια επισκευής: περίπου 3 ημέρες')).toBeVisible()
+})
+
+test('The admin gives a garage\'s offer new days, by phone for the garage, once its own have gone', async ({ page, request }) => {
+  const client = await newClient(request, 'admin-edit')
+  const garage = await newGarage(request, { prefix: 'admin-edit' })
+  const requestId = await requestFor(request, client, 'symplektis')
+  const offerId = await makeOffer(request, garage, requestId)
+  // One of its days has gone by the time the garage calls.
+  const gone = athensDatePlus(-2)
+  const kept = OFFER_DATES[0]
+  await putOffer({
+    ...(await getOffer(offerId)),
+    availabilityDates: [gone, kept],
+    availabilitySlots: { [gone]: ['09:00'], [kept]: ['09:00'] },
+  })
+
+  const [name, value] = (await loginAdmin(request)).split('=')
+  await page.context().addCookies([{ name, value, url: BASE_URL }])
+  await page.goto(`/admin/requests/${requestId}/`)
+  await page.getByRole('button', { name: 'Επεξεργασία' }).click({ timeout: 60_000 })
+  const form = page.getByRole('dialog', { name: 'Επεξεργασία προσφοράς' })
+  await expect(form.getByText('Μία ημέρα της προσφοράς έχει περάσει και φεύγει.')).toBeVisible()
+  await expect(form.getByLabel(/Τιμή/)).toHaveValue('150')
+
+  // The day still to come stays picked; the admin adds one and sets the hour for both.
+  const picked = form.locator('td[data-day][data-selected]')
+  await expect(picked).toHaveCount(1)
+  const free = form.locator('td[data-day]:not([data-disabled]):not([data-outside]):not([data-hidden]):not([data-selected])')
+  const added = await free.first().getAttribute('data-day')
+  await free.first().locator('button').click()
+  await form.getByLabel('Ώρα για όλες τις ημέρες').selectOption('11:00')
+  await form.getByLabel(/Τιμή/).fill('140')
+
+  const saved = page.waitForResponse((r) => r.url().includes(`/offers/${offerId}/`) && r.request().method() === 'PUT')
+  await form.getByRole('button', { name: 'Αποθήκευση' }).click()
+  expect((await saved).status()).toBe(200)
+  await expect(form).toBeHidden()
+
+  const dates = [added!, kept].sort()
+  const stored = await getOffer(offerId)
+  expect(stored).toMatchObject({
+    status: 'pending',
+    garageId: garage.id,
+    offerAmount: 140,
+    availabilityDates: dates,
+    availabilitySlots: { [dates[0]]: ['11:00'], [dates[1]]: ['11:00'] },
+  })
+  await expect(page.getByText(`${dates[0]} από 11:00, ${dates[1]} από 11:00`)).toBeVisible()
+  await expect(page.getByText('140€ + ΦΠΑ')).toBeVisible()
 })
