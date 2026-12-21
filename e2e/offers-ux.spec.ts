@@ -420,10 +420,14 @@ test('The admin files an offer with the garage\'s benefits, an hour a day and th
   if ((await days.count()) < 2) await page.getByRole('button', { name: 'Επόμενος μήνας' }).click()
   await days.nth(0).click()
   await days.nth(1).click()
-  // The day starts when the shop opens, until the admin says otherwise.
+  // The day starts when the shop opens, until the admin says otherwise; the
+  // first hour picked goes to every day, and after that a pick is its own day's.
   const hours = page.getByRole('listitem').getByRole('combobox')
   await expect(hours.nth(0)).toHaveValue('08:30')
   await hours.nth(1).selectOption('11:00')
+  await expect(hours.nth(0)).toHaveValue('11:00')
+  await hours.nth(0).selectOption('08:30')
+  await expect(hours.nth(1)).toHaveValue('11:00')
 
   const sent = page.waitForResponse((r) => r.url().includes('/assign/') && r.request().method() === 'POST')
   await page.getByRole('button', { name: 'Ανάθεση & Ειδοποίηση' }).click()
@@ -467,6 +471,10 @@ test('The admin gives a garage\'s offer new days, by phone for the garage, once 
   const added = await free.first().getAttribute('data-day')
   await free.first().locator('button').click()
   await form.getByLabel('Ώρα για όλες τις ημέρες').selectOption('11:00')
+  // The offer had its hours already: a day's own pick changes that day alone.
+  const perDay = form.getByRole('listitem').getByRole('combobox')
+  await perDay.nth(0).selectOption('12:00')
+  await expect(perDay.nth(1)).toHaveValue('11:00')
   await form.getByLabel(/Τιμή/).fill('140')
 
   const saved = page.waitForResponse((r) => r.url().includes(`/offers/${offerId}/`) && r.request().method() === 'PUT')
@@ -481,8 +489,8 @@ test('The admin gives a garage\'s offer new days, by phone for the garage, once 
     garageId: garage.id,
     offerAmount: 140,
     availabilityDates: dates,
-    availabilitySlots: { [dates[0]]: ['11:00'], [dates[1]]: ['11:00'] },
+    availabilitySlots: { [dates[0]]: ['12:00'], [dates[1]]: ['11:00'] },
   })
-  await expect(page.getByText(`${dates[0]} από 11:00, ${dates[1]} από 11:00`)).toBeVisible()
+  await expect(page.getByText(`${dates[0]} από 12:00, ${dates[1]} από 11:00`)).toBeVisible()
   await expect(page.getByText('140€ + ΦΠΑ')).toBeVisible()
 })

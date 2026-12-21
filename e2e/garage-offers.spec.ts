@@ -646,7 +646,7 @@ test.describe.serial('Offer form sends hours', () => {
     srId = await createRequest(request, cToken, cId, 'E2E offer form')
   })
 
-  test('Every day has an hour, one list sets them all, and the repair needs a duration', async ({ page, request }) => {
+  test('Every day has an hour, the first one picked goes to them all, and the repair needs a duration', async ({ page, request }) => {
     await loginAsGarage(page, request)
     await page.goto(`/garage-dashboard/${TEST_GARAGE.id}/offers/${srId}/`)
     await expect(page.getByRole('heading', { name: 'Νέα Προσφορά' })).toBeVisible({ timeout: 20_000 })
@@ -667,12 +667,19 @@ test.describe.serial('Offer form sends hours', () => {
     await expect(perDay).toHaveCount(2)
     for (const day of await perDay.all()) await expect(day).toHaveValue(/^\d{2}:\d{2}$/)
 
-    // One pick for every day, then another hour for the second alone.
-    await all.selectOption('10:30')
+    // The first hour picked, on any day, goes to every day; after that a pick is its own day's.
+    await perDay.nth(1).selectOption('10:30')
     await expect(perDay.nth(0)).toHaveValue('10:30')
     await expect(perDay.nth(1)).toHaveValue('10:30')
     await perDay.nth(1).selectOption('12:00')
     await expect(perDay.nth(0)).toHaveValue('10:30')
+    await expect(perDay.nth(1)).toHaveValue('12:00')
+    // The first row sets them all again.
+    await all.selectOption('11:00')
+    await expect(perDay.nth(0)).toHaveValue('11:00')
+    await expect(perDay.nth(1)).toHaveValue('11:00')
+    await perDay.nth(1).selectOption('12:00')
+    await expect(perDay.nth(0)).toHaveValue('11:00')
 
     // Without the duration it is refused in the form, nothing reaches the API.
     const duration = page.getByLabel(/Πόσο διαρκεί περίπου η επισκευή/)
@@ -693,7 +700,7 @@ test.describe.serial('Offer form sends hours', () => {
     const stored = await getOffer(body.offer.id)
     const dates = stored?.availabilityDates as string[]
     expect(dates).toHaveLength(2)
-    expect(stored?.availabilitySlots).toEqual({ [dates[0]]: ['10:30'], [dates[1]]: ['12:00'] })
+    expect(stored?.availabilitySlots).toEqual({ [dates[0]]: ['11:00'], [dates[1]]: ['12:00'] })
     expect(stored?.repairDuration).toEqual({ amount: 2, unit: 'days' })
 
     // And it lands on the offers tab the dashboard actually reads.
@@ -721,7 +728,8 @@ test.describe.serial('Offer form sends hours', () => {
 
     const update = page.getByRole('button', { name: 'Ενημέρωση Προσφοράς' })
     await expect(update).toBeDisabled()
-    await page.getByRole('listitem').getByRole('combobox').first().selectOption('11:00')
+    // The offer has its hours already: the first day's pick is that day's alone.
+    await page.getByRole('listitem').getByRole('combobox').first().selectOption('10:30')
     await expect(update).toBeEnabled()
 
     const sent = page.waitForResponse((r) => r.url().includes('/api/offers') && r.request().method() === 'PUT')
@@ -731,7 +739,7 @@ test.describe.serial('Offer form sends hours', () => {
 
     const stored = await getOffer(body.offer.id)
     const dates = stored?.availabilityDates as string[]
-    expect(stored?.availabilitySlots).toEqual({ [dates[0]]: ['11:00'], [dates[1]]: ['12:00'] })
+    expect(stored?.availabilitySlots).toEqual({ [dates[0]]: ['10:30'], [dates[1]]: ['12:00'] })
     expect(stored?.repairDuration).toEqual({ amount: 2, unit: 'days' })
   })
 })

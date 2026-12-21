@@ -933,6 +933,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
               </div>
               <p className="text-xs text-secondary mb-4">
                 Ο πελάτης διαλέγει μόνο την ημέρα και βλέπει την ώρα που θα ορίσεις εδώ.
+                {!existingOffer && selectedDateStrings.length > 1 && ' Η πρώτη ώρα που διαλέγεις μπαίνει σε όλες τις ημέρες· μετά άλλαξε μόνο όποια θέλεις.'}
                 {!workdayHours.start && !workdayHours.end && (
                   <>
                     {' '}Όρισε το ωράριό σου στις{' '}
@@ -950,6 +951,7 @@ export default function OfferPage({ garageId, requestId }: OfferPageProps) {
                 value={cleanSlots}
                 onChange={setAvailabilitySlots}
                 disabled={readOnly}
+                chosen={Boolean(existingOffer)}
               />
             </div>
           )}

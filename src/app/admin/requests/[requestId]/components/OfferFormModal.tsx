@@ -249,12 +249,16 @@ export default function OfferFormModal({ offer, garages, garagesLoading, onClose
             )}
             {dates.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs text-on-surface/60 mb-2">Από τι ώρα φέρνει ο πελάτης το αυτοκίνητο</p>
+                <p className="text-xs text-on-surface/60 mb-2">
+                  Από τι ώρα φέρνει ο πελάτης το αυτοκίνητο
+                  {!editing && dates.length > 1 && '. Η πρώτη ώρα που διαλέγετε μπαίνει σε όλες τις ημέρες· μετά αλλάζει μόνο όποια αλλάξετε.'}
+                </p>
                 <ArrivalHours
                   dates={dates}
                   options={arrivalHourOptions(garage?.workdayStartTime, garage?.workdayEndTime)}
                   value={slots}
                   onChange={setHours}
+                  chosen={editing}
                 />
               </div>
             )}
